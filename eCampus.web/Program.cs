@@ -3,7 +3,8 @@ using eCampus.web.Models.EAcademie;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data.Seed;
-
+using eCampus.web.Services.Admin;
+using eCampus.web.Services.ETextBook;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1) Connexion SQLite
@@ -25,7 +26,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
-
+// Services métier
+builder.Services.AddScoped<CompteService>();
+builder.Services.AddScoped<CahierTexteService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage
