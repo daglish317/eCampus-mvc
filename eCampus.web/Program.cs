@@ -29,6 +29,7 @@ builder.Services.AddControllersWithViews();
 // Services métier
 builder.Services.AddScoped<CompteService>();
 builder.Services.AddScoped<CahierTexteService>();
+builder.Services.AddScoped<EntreeCahierService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage
