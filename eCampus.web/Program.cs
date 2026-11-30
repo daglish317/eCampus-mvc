@@ -30,6 +30,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CompteService>();
 builder.Services.AddScoped<CahierTexteService>();
 builder.Services.AddScoped<EntreeCahierService>();
+builder.Services.AddScoped<DecisionCahierService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage

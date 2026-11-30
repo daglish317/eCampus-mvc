@@ -1,4 +1,6 @@
+using eCampus.web.Common;
 using eCampus.web.Models.EAcademie;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace eCampus.web.Tests.Infrastructure;
@@ -161,5 +163,35 @@ public static class DonneesTest
         await contexte.SaveChangesAsync();
 
         return seance;
+    }
+
+    // Crée un compte responsable pédagogique avec son rôle
+    public static async Task<ApplicationUser> CreerResponsablePedagogiqueAsync(
+        this ServiceTestFactory factory,
+        string email = "responsable@ecampus.local",
+        string nom = "Sow",
+        string prenom = "Aminata")
+    {
+        var utilisateur = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            Nom = nom,
+            Prenom = prenom
+        };
+
+        var creation = await factory.UserManager.CreateAsync(utilisateur, "Responsable@2026!");
+        if (!creation.Succeeded)
+            throw new InvalidOperationException(
+                "Échec de création du compte responsable : " +
+                string.Join(", ", creation.Errors.Select(e => e.Description)));
+
+        if (!await factory.RoleManager.RoleExistsAsync(Roles.ResponsablePedagogique))
+            await factory.RoleManager.CreateAsync(new IdentityRole(Roles.ResponsablePedagogique));
+
+        await factory.UserManager.AddToRoleAsync(utilisateur, Roles.ResponsablePedagogique);
+
+        return utilisateur;
     }
 }
