@@ -42,6 +42,12 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 
     await DbSeeder.InitialiserAsync(scope.ServiceProvider);
+
+    // Données de démonstration, uniquement en développement
+    if (app.Environment.IsDevelopment())
+    {
+        await DbSeederDeveloppement.InitialiserAsync(scope.ServiceProvider);
+    }
 }
 
 // 3) Seed des rôles + admin au démarrage
