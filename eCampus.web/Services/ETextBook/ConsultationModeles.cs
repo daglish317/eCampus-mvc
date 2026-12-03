@@ -2,19 +2,17 @@ using eCampus.web.Models.ETextBook;
 
 namespace eCampus.web.Services.ETextBook;
 
-// Ligne de la liste des séances d'un programme, avec l'état du cahier
+// Ligne de la liste des séances, avec l'état du cahier
 public record LigneSeanceCahier
 {
     public int SeanceId { get; init; }
+    public int ProgrammeId { get; init; }
+    public string Matiere { get; init; } = string.Empty;
     public DateTime Date { get; init; }
     public TimeSpan HeureDebut { get; init; }
     public TimeSpan Duree { get; init; }
     public string Salle { get; init; } = string.Empty;
-
-    // Null si aucune entrée n'a encore été créée pour cette séance
     public int? EntreeCahierId { get; init; }
-
-    // NonRempli quand EntreeCahierId est null
     public StatutCahier Statut { get; init; }
 }
 
@@ -68,4 +66,16 @@ public record SuiviHeures
     public int NombreNonRemplies { get; init; }
     public TimeSpan HeuresPrevues { get; init; }
     public TimeSpan HeuresRealisees { get; init; }
+}
+
+// Ligne de la liste des programmes (consultation responsable)
+public record LigneProgramme
+{
+    public int ProgrammeId { get; init; }
+    public string Matiere { get; init; } = string.Empty;
+    public string CodeMatiere { get; init; } = string.Empty;
+    public string Niveau { get; init; } = string.Empty;
+    public string Semestre { get; init; } = string.Empty;
+    public string AnneeAcademique { get; init; } = string.Empty;
+    public bool EstActif { get; init; }
 }

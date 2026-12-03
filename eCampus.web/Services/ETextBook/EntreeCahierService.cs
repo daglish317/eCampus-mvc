@@ -28,19 +28,51 @@ public class EntreeCahierService
         if (seance is null)
             return Resultat<EntreeCahier>.Echec("La séance est introuvable.");
 
-        // RG09.7 : seul l'enseignant de la séance peut remplir son cahier
+        // Seul l'enseignant titulaire de la séance peut remplir son cahier
         if (seance.EnseignantId != enseignant.Id)
             return Resultat<EntreeCahier>.Echec("Vous n'êtes pas l'enseignant de cette séance.");
 
-        // RG07.4 : l'enseignant doit être affecté au programme à la date de la séance
+        // L'enseignant doit être affecté au programme à la date de la séance
         if (!await EstAffecteAsync(enseignant.Id, seance.ProgrammeId, seance.Date))
             return Resultat<EntreeCahier>.Echec("Vous n'êtes pas affecté à ce programme pour cette date.");
 
+        // La séance doit être publiée pour être à disposition de l'enseignant
+        if (!seance.EstPubliee)
+            return Resultat<EntreeCahier>.Echec("Cette séance n'est pas encore publiée.");
+
+        // Le programme hebdomadaire parent doit aussi être publié
+        var hebdomadaire = await _context.ProgrammesHebdomadaires.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == seance.ProgrammeHebdomadaireId);
+
+        if (hebdomadaire is null || !hebdomadaire.EstPubliee)
+            return Resultat<EntreeCahier>.Echec("Le programme hebdomadaire de cette séance n'est pas publié.");
+
+        // On ne renseigne pas un cours qui n'a pas encore eu lieu
+        if (seance.Date.Date > DateTime.Today)
+            return Resultat<EntreeCahier>.Echec("Impossible de remplir le cahier d'une séance à venir.");
+
+        // Un programme clôturé fige son cahier
+        var programme = await _context.Programmes.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == seance.ProgrammeId);
+
+        if (programme is null || !programme.EstActif)
+            return Resultat<EntreeCahier>.Echec("Le programme de cette séance n'est plus actif.");
+
         var entree = await _context.EntreesCahier.FirstOrDefaultAsync(e => e.SeanceId == seanceId);
         if (entree != null)
-            return Resultat<EntreeCahier>.Ok(entree);
+        {
+            // Remplacement en cours d'année : le nouveau titulaire reprend le brouillon.
+            // Une entrée déjà soumise ou validée garde son auteur d'origine (traçabilité).
+            if (entree.EnseignantId != enseignant.Id && EstReprisePossible(entree.Statut))
+            {
+                entree.EnseignantId = enseignant.Id;
+                await _context.SaveChangesAsync();
+            }
 
-        // Le cahier parent est créé si nécessaire (RG07.1)
+            return Resultat<EntreeCahier>.Ok(entree);
+        }
+
+        // Le cahier parent est créé si nécessaire
         var cahier = await _cahierTexteService.ObtenirOuCreerAsync(seance.ProgrammeId);
         if (!cahier.Succes)
             return Resultat<EntreeCahier>.Echec(cahier.MessageErreur!);
@@ -63,7 +95,7 @@ public class EntreeCahierService
         }
         catch (DbUpdateException)
         {
-            // RG09.1 : l'index unique a refusé un doublon créé par un appel simultané
+            // L'index unique a refusé un doublon créé par un appel simultané
             _context.Entry(entree).State = EntityState.Detached;
 
             entree = await _context.EntreesCahier.FirstOrDefaultAsync(e => e.SeanceId == seanceId);
@@ -104,7 +136,7 @@ public class EntreeCahierService
 
         var entree = controle.Valeur!;
 
-        // RG09.2 : le contenu enseigné est obligatoire pour soumettre
+        // Le contenu enseigné est obligatoire pour soumettre
         if (string.IsNullOrWhiteSpace(entree.ContenuEnseigne))
             return Resultat.Echec("Le contenu enseigné est obligatoire avant la soumission.");
 
@@ -115,7 +147,11 @@ public class EntreeCahierService
         return Resultat.Ok();
     }
 
-    // --- Contrôles internes réutilisés par Enregistrer et Soumettre ---
+    // --- Contrôles internes ---
+
+    // La reprise n'est possible que sur un travail non encore transmis
+    private static bool EstReprisePossible(StatutCahier statut)
+        => statut is StatutCahier.EnPreparation or StatutCahier.Retourne;
 
     private async Task<Resultat<EntreeCahier>> VerifierModificationAsync(int entreeId, string applicationUserId)
     {
@@ -130,14 +166,12 @@ public class EntreeCahierService
         if (entree.EnseignantId != enseignant.Id)
             return Resultat<EntreeCahier>.Echec("Vous n'êtes pas l'auteur de cette entrée.");
 
-        // RG09.8 : une entrée validée est figée
         if (entree.Statut == StatutCahier.Valide)
             return Resultat<EntreeCahier>.Echec("Une entrée validée ne peut plus être modifiée.");
 
         if (entree.Statut == StatutCahier.EnAttente)
             return Resultat<EntreeCahier>.Echec("Une entrée en attente de validation ne peut pas être modifiée.");
 
-        // Statuts restants autorisés : EnPreparation et Retourne (RG10.6)
         return Resultat<EntreeCahier>.Ok(entree);
     }
 

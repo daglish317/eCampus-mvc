@@ -123,12 +123,14 @@ public static class DonneesTest
     }
 
     // Crée une séance, avec le programme hebdomadaire requis
+        // Crée une séance, avec le programme hebdomadaire requis
     public static async Task<Seance> CreerSeanceAsync(
         this ServiceTestFactory factory,
         Programme programme,
         Enseignant enseignant,
         DateTime? date = null,
-        bool estPubliee = true)
+        bool estPubliee = true,
+        bool hebdoPublie = true)
     {
         var contexte = factory.Context;
 
@@ -141,7 +143,7 @@ public static class DonneesTest
                 NiveauId = programme.NiveauId,
                 CheminFichier = "uploads/programmes/test.pdf",
                 DateImport = new DateTime(2026, 9, 1),
-                EstPubliee = true
+                EstPubliee = hebdoPublie
             };
             contexte.ProgrammesHebdomadaires.Add(hebdomadaire);
             await contexte.SaveChangesAsync();

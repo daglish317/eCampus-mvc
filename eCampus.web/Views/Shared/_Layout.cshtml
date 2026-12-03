@@ -34,6 +34,28 @@
                         Accueil
                     </a>
 
+                    @* Module e-TextBook : espace enseignant *@
+                    @if (User.IsInRole(Roles.Enseignant))
+                    {
+                        <a asp-area="ETextBook" asp-controller="Cahiers" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Mes cahiers
+                        </a>
+                    }
+
+                    @* Module e-TextBook : espace responsable pédagogique *@
+                    @if (User.IsInRole(Roles.ResponsablePedagogique))
+                    {
+                        <a asp-area="ETextBook" asp-controller="Validation" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Cahiers à valider
+                        </a>
+                        <a asp-area="ETextBook" asp-controller="Suivi" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Suivi des cahiers
+                          </a>
+                    }
+
                     @* Liens réservés à l'administrateur système *@
                     @if (User.IsInRole(Roles.AdministrateurSysteme))
                     {
@@ -67,6 +89,22 @@
                    class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
                     Accueil
                 </a>
+
+                @if (User.IsInRole(Roles.Enseignant))
+                {
+                    <a asp-area="ETextBook" asp-controller="Cahiers" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Mes cahiers
+                    </a>
+                }
+
+                @if (User.IsInRole(Roles.ResponsablePedagogique))
+                {
+                    <a asp-area="ETextBook" asp-controller="Validation" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Cahiers à valider
+                    </a>
+                }
 
                 @if (User.IsInRole(Roles.AdministrateurSysteme))
                 {

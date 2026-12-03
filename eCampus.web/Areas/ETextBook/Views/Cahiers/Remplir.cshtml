@@ -1,0 +1,76 @@
+@model RemplirCahierViewModel
+@{
+    ViewData["Title"] = "Cahier de texte";
+}
+
+<div class="mx-auto max-w-3xl px-4 py-8">
+    <h1 class="mb-2 text-2xl font-bold">Cahier du @Model.DateSeance.ToString("dd/MM/yyyy")</h1>
+    <p class="mb-6 text-sm text-slate-600">Statut : @Model.Statut</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.CommentaireRetour))
+    {
+        <div class="mb-6 rounded-md border border-amber-300 bg-amber-50 p-4">
+            <h2 class="text-sm font-semibold text-amber-900">Motif du retour</h2>
+            <p class="text-sm text-amber-800">@Model.CommentaireRetour</p>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="mb-4 rounded-md bg-red-50 p-4">
+            <ul class="list-disc pl-5 text-sm text-red-700">
+                @foreach (var erreur in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@erreur.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form asp-action="Enregistrer" method="post" class="space-y-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="EntreeCahierId" />
+        <input type="hidden" asp-for="SeanceId" />
+        <input type="hidden" asp-for="DateSeance" />
+        <input type="hidden" asp-for="Statut" />
+
+        <div>
+            <label asp-for="ContenuEnseigne" class="block text-sm font-medium"></label>
+            <textarea asp-for="ContenuEnseigne" rows="5" readonly="@(!Model.EstModifiable)"
+                      class="w-full rounded-md border border-slate-300 p-2 text-sm"></textarea>
+            <span asp-validation-for="ContenuEnseigne" class="text-sm text-red-600"></span>
+        </div>
+
+        <div>
+            <label asp-for="ActivitesRealisees" class="block text-sm font-medium"></label>
+            <textarea asp-for="ActivitesRealisees" rows="3" readonly="@(!Model.EstModifiable)"
+                      class="w-full rounded-md border border-slate-300 p-2 text-sm"></textarea>
+        </div>
+
+        <div>
+            <label asp-for="ActivitesPrevues" class="block text-sm font-medium"></label>
+            <textarea asp-for="ActivitesPrevues" rows="3" readonly="@(!Model.EstModifiable)"
+                      class="w-full rounded-md border border-slate-300 p-2 text-sm"></textarea>
+        </div>
+
+        @if (Model.EstModifiable)
+        {
+            <button type="submit" class="rounded-md bg-slate-700 px-4 py-2 text-sm text-white">
+                Enregistrer le brouillon
+            </button>
+        }
+    </form>
+
+    @if (Model.EstModifiable)
+    {
+        <form asp-action="Soumettre" method="post" class="mt-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.EntreeCahierId" />
+            <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">
+                Soumettre au responsable
+            </button>
+        </form>
+    }
+
+    <a asp-action="Index" class="mt-6 inline-block text-blue-700 underline">Retour à mes séances</a>
+</div>
