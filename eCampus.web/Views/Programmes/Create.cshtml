@@ -1,0 +1,41 @@
+@using eCampus.web.Models.EAcademie
+@model Programme
+
+@{
+    ViewData["Title"] = "Ajouter au programme";
+    var matiere = ViewBag.Matiere as Matiere;
+}
+
+<h1>Ajouter @matiere.Libelle au programme</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <input type="hidden" asp-for="MatiereId" />
+            <input type="hidden" asp-for="AnneeAcademiqueId" />
+            
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="NiveauId" class="control-label">Niveau</label>
+                <select asp-for="NiveauId" class="form-control" asp-items="ViewBag.NiveauId">
+                    <option value="">-- Sélectionner un niveau --</option>
+                </select>
+                <span asp-validation-for="NiveauId" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="SemestreId" class="control-label">Semestre</label>
+                <select asp-for="SemestreId" class="form-control" asp-items="ViewBag.SemestreId">
+                    <option value="">-- Sélectionner un semestre --</option>
+                </select>
+                <span asp-validation-for="SemestreId" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <input type="submit" value="Ajouter" class="btn btn-primary" />
+                <a asp-action="Index" asp-route-matiereId="@matiere.Id" class="btn btn-secondary">Retour</a>
+            </div>
+        </form>
+    </div>
+</div>

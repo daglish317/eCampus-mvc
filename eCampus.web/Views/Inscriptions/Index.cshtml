@@ -1,0 +1,37 @@
+@using eCampus.web.Models.EAcademie
+@model IEnumerable<Inscription>
+
+@{
+    ViewData["Title"] = "Inscriptions";
+    var classe = ViewBag.Classe as Classe;
+    var annee = ViewBag.Annee as AnneeAcademique;
+}
+
+<h1>Étudiants de la classe @classe.Libelle (@classe.Niveau.Libelle)</h1>
+<h4>Année académique : @annee.Libelle</h4>
+
+<p>
+    <a asp-action="Create" asp-route-classeId="@classe.Id" class="btn btn-primary">Inscrire un étudiant</a>
+    <a asp-controller="Classes" asp-action="Index" asp-route-niveauId="@classe.NiveauId" class="btn btn-secondary">Retour aux classes</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Matricule</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Date d'inscription</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Etudiant.Matricule</td>
+            <td>@item.Etudiant.Nom</td>
+            <td>@item.Etudiant.Prenom</td>
+            <td>@item.DateInscription.ToShortDateString()</td>
+        </tr>
+}
+    </tbody>
+</table>

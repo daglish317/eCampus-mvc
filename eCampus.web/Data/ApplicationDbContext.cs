@@ -46,7 +46,7 @@ namespace eCampus.web.Data
                 .HasOne(e => e.ApplicationUser)
                 .WithOne()
                 .HasForeignKey<Enseignant>(e => e.ApplicationUserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
