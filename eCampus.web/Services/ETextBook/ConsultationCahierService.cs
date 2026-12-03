@@ -13,10 +13,25 @@ public class ConsultationCahierService
         _context = context;
     }
 
-    // Liste des programmes, pour la navigation du responsable
-    public async Task<IReadOnlyList<LigneProgramme>> ListerProgrammesAsync()
+    // Années disponibles, de la plus récente à la plus ancienne
+    public async Task<IReadOnlyList<LigneAnneeAcademique>> ListerAnneesAcademiquesAsync()
+    {
+        return await _context.AnneesAcademiques.AsNoTracking()
+            .OrderByDescending(a => a.DateDebut)
+            .Select(a => new LigneAnneeAcademique
+            {
+                AnneeAcademiqueId = a.Id,
+                Libelle = a.Libelle,
+                EstActive = a.EstActive
+            })
+            .ToListAsync();
+    }
+
+    // Liste des programmes, filtrable par année académique (null = toutes)
+    public async Task<IReadOnlyList<LigneProgramme>> ListerProgrammesAsync(int? anneeAcademiqueId = null)
     {
         return await _context.Programmes.AsNoTracking()
+            .Where(p => anneeAcademiqueId == null || p.AnneeAcademiqueId == anneeAcademiqueId)
             .OrderBy(p => p.Matiere!.Libelle)
             .ThenBy(p => p.Niveau!.Libelle)
             .Select(p => new LigneProgramme
@@ -32,7 +47,7 @@ public class ConsultationCahierService
             .ToListAsync();
     }
 
-    // En-tête d'un programme (matière, niveau, etc.)
+    // En-tête d'un programme
     public async Task<LigneProgramme?> ObtenirProgrammeAsync(int programmeId)
     {
         return await _context.Programmes.AsNoTracking()
@@ -129,7 +144,7 @@ public class ConsultationCahierService
             .ToListAsync();
     }
 
-    // Détail d'une entrée avec l'historique complet (RG10.7)
+    // Détail d'une entrée avec l'historique complet
     public async Task<DetailEntreeCahier?> ObtenirDetailAsync(int entreeId)
     {
         var entree = await _context.EntreesCahier.AsNoTracking()

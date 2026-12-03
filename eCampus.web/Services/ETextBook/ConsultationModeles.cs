@@ -68,7 +68,7 @@ public record SuiviHeures
     public TimeSpan HeuresRealisees { get; init; }
 }
 
-// Ligne de la liste des programmes (consultation responsable)
+// Ligne de la liste des programmes
 public record LigneProgramme
 {
     public int ProgrammeId { get; init; }
@@ -78,4 +78,12 @@ public record LigneProgramme
     public string Semestre { get; init; } = string.Empty;
     public string AnneeAcademique { get; init; } = string.Empty;
     public bool EstActif { get; init; }
+}
+
+// Année académique, pour filtrer les archives
+public record LigneAnneeAcademique
+{
+    public int AnneeAcademiqueId { get; init; }
+    public string Libelle { get; init; } = string.Empty;
+    public bool EstActive { get; init; }
 }

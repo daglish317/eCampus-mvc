@@ -17,11 +17,17 @@ public class SuiviController : Controller
         _consultation = consultation;
     }
 
-    // GET: /ETextBook/Suivi
-    public async Task<IActionResult> Index()
+    // GET: /ETextBook/Suivi?anneeId=2
+    public async Task<IActionResult> Index(int? anneeId)
     {
-        var programmes = await _consultation.ListerProgrammesAsync();
-        return View(programmes);
+        var model = new SuiviIndexViewModel
+        {
+            Annees = await _consultation.ListerAnneesAcademiquesAsync(),
+            AnneeSelectionneeId = anneeId,
+            Programmes = await _consultation.ListerProgrammesAsync(anneeId)
+        };
+
+        return View(model);
     }
 
     // GET: /ETextBook/Suivi/Programme/5
