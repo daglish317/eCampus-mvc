@@ -149,7 +149,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Affectation", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Affectation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -176,7 +176,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Affectations");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.AnneeAcademique", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.AnneeAcademique", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -205,7 +205,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("AnneesAcademiques");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.ApplicationUser", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
@@ -275,7 +275,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Classe", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Classe", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -296,7 +296,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Classes");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Enseignant", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -314,11 +314,14 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Enseignants");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Etudiant", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Etudiant", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Matricule")
                         .IsRequired()
@@ -337,13 +340,16 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
+
                     b.HasIndex("Matricule")
                         .IsUnique();
 
                     b.ToTable("Etudiants");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Inscription", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Inscription", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -372,7 +378,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Inscriptions");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Matiere", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Matiere", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -393,7 +399,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Matieres");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Niveau", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Niveau", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -409,7 +415,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Niveaux");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Programme", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Programme", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -446,7 +452,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Programmes");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.ProgrammeHebdomadaire", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.ProgrammeHebdomadaire", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -477,7 +483,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("ProgrammesHebdomadaires");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Seance", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Seance", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -520,7 +526,7 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("Seances");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Semestre", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Semestre", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -558,7 +564,7 @@ namespace eCampus.web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("eCampus.web.Models.ApplicationUser", null)
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -567,7 +573,7 @@ namespace eCampus.web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("eCampus.web.Models.ApplicationUser", null)
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -582,7 +588,7 @@ namespace eCampus.web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.ApplicationUser", null)
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -591,22 +597,22 @@ namespace eCampus.web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("eCampus.web.Models.ApplicationUser", null)
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Affectation", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Affectation", b =>
                 {
-                    b.HasOne("eCampus.web.Models.Enseignant", "Enseignant")
+                    b.HasOne("eCampus.web.Models.EAcademie.Enseignant", "Enseignant")
                         .WithMany("Affectations")
                         .HasForeignKey("EnseignantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Programme", "Programme")
+                    b.HasOne("eCampus.web.Models.EAcademie.Programme", "Programme")
                         .WithMany()
                         .HasForeignKey("ProgrammeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -617,9 +623,9 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Programme");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Classe", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Classe", b =>
                 {
-                    b.HasOne("eCampus.web.Models.Niveau", "Niveau")
+                    b.HasOne("eCampus.web.Models.EAcademie.Niveau", "Niveau")
                         .WithMany("Classes")
                         .HasForeignKey("NiveauId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -628,32 +634,42 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Niveau");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Enseignant", b =>
                 {
-                    b.HasOne("eCampus.web.Models.ApplicationUser", "ApplicationUser")
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", "ApplicationUser")
                         .WithOne()
-                        .HasForeignKey("eCampus.web.Models.Enseignant", "ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("eCampus.web.Models.EAcademie.Enseignant", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Inscription", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Etudiant", b =>
                 {
-                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", "ApplicationUser")
+                        .WithOne()
+                        .HasForeignKey("eCampus.web.Models.EAcademie.Etudiant", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Inscription", b =>
+                {
+                    b.HasOne("eCampus.web.Models.EAcademie.AnneeAcademique", "AnneeAcademique")
                         .WithMany()
                         .HasForeignKey("AnneeAcademiqueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Classe", "Classe")
+                    b.HasOne("eCampus.web.Models.EAcademie.Classe", "Classe")
                         .WithMany()
                         .HasForeignKey("ClasseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Etudiant", "Etudiant")
+                    b.HasOne("eCampus.web.Models.EAcademie.Etudiant", "Etudiant")
                         .WithMany("Inscriptions")
                         .HasForeignKey("EtudiantId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -666,27 +682,27 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Etudiant");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Programme", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Programme", b =>
                 {
-                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
+                    b.HasOne("eCampus.web.Models.EAcademie.AnneeAcademique", "AnneeAcademique")
                         .WithMany()
                         .HasForeignKey("AnneeAcademiqueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Matiere", "Matiere")
+                    b.HasOne("eCampus.web.Models.EAcademie.Matiere", "Matiere")
                         .WithMany("Programmes")
                         .HasForeignKey("MatiereId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Niveau", "Niveau")
+                    b.HasOne("eCampus.web.Models.EAcademie.Niveau", "Niveau")
                         .WithMany()
                         .HasForeignKey("NiveauId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Semestre", "Semestre")
+                    b.HasOne("eCampus.web.Models.EAcademie.Semestre", "Semestre")
                         .WithMany()
                         .HasForeignKey("SemestreId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -701,15 +717,15 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Semestre");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.ProgrammeHebdomadaire", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.ProgrammeHebdomadaire", b =>
                 {
-                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
+                    b.HasOne("eCampus.web.Models.EAcademie.AnneeAcademique", "AnneeAcademique")
                         .WithMany()
                         .HasForeignKey("AnneeAcademiqueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Niveau", "Niveau")
+                    b.HasOne("eCampus.web.Models.EAcademie.Niveau", "Niveau")
                         .WithMany()
                         .HasForeignKey("NiveauId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -720,21 +736,21 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Niveau");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Seance", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Seance", b =>
                 {
-                    b.HasOne("eCampus.web.Models.Enseignant", "Enseignant")
+                    b.HasOne("eCampus.web.Models.EAcademie.Enseignant", "Enseignant")
                         .WithMany()
                         .HasForeignKey("EnseignantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.ProgrammeHebdomadaire", "ProgrammeHebdomadaire")
+                    b.HasOne("eCampus.web.Models.EAcademie.ProgrammeHebdomadaire", "ProgrammeHebdomadaire")
                         .WithMany("Seances")
                         .HasForeignKey("ProgrammeHebdomadaireId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Programme", "Programme")
+                    b.HasOne("eCampus.web.Models.EAcademie.Programme", "Programme")
                         .WithMany()
                         .HasForeignKey("ProgrammeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -747,9 +763,9 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("ProgrammeHebdomadaire");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Semestre", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Semestre", b =>
                 {
-                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
+                    b.HasOne("eCampus.web.Models.EAcademie.AnneeAcademique", "AnneeAcademique")
                         .WithMany("Semestres")
                         .HasForeignKey("AnneeAcademiqueId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -758,32 +774,32 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("AnneeAcademique");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.AnneeAcademique", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.AnneeAcademique", b =>
                 {
                     b.Navigation("Semestres");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Enseignant", b =>
                 {
                     b.Navigation("Affectations");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Etudiant", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Etudiant", b =>
                 {
                     b.Navigation("Inscriptions");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Matiere", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Matiere", b =>
                 {
                     b.Navigation("Programmes");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Niveau", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Niveau", b =>
                 {
                     b.Navigation("Classes");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.ProgrammeHebdomadaire", b =>
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.ProgrammeHebdomadaire", b =>
                 {
                     b.Navigation("Seances");
                 });

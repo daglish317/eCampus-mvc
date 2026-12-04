@@ -14,6 +14,9 @@ public class Etudiant
     [Required, StringLength(100)]
     public string Prenom { get; set; } = "";
 
+    public string? ApplicationUserId { get; set; }
+    public ApplicationUser? ApplicationUser { get; set; }
+
     // Navigation
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }
