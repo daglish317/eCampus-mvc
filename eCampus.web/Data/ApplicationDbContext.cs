@@ -38,15 +38,26 @@ namespace eCampus.web.Data
                 .HasIndex(e => e.Matricule)
                 .IsUnique();
 
-            // RG11.9 (plus tard) : un seul enregistrement de présence par séance/étudiant
-            // on le fera à l'étape e-Présence
-
             // Relation 1-1 : Enseignant ↔ ApplicationUser
+            // Restrict : supprimer un compte ne doit pas effacer l'enseignant ni son historique
             builder.Entity<Enseignant>()
                 .HasOne(e => e.ApplicationUser)
                 .WithOne()
                 .HasForeignKey<Enseignant>(e => e.ApplicationUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Relation 1-1 : Etudiant ↔ ApplicationUser
+            // Cascade : si on supprime le compte, on supprime le profil étudiant (peu de risque)
+            builder.Entity<Etudiant>()
+                .HasOne(e => e.ApplicationUser)
+                .WithOne()
+                .HasForeignKey<Etudiant>(e => e.ApplicationUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ⚠️ NE PAS RETIRER CETTE LIGNE
+            // Charge les configurations EF déposées par chaque module dans Data/Configurations/.
+            // Sans elle, les index uniques et contraintes des modules ne sont pas créés en base.
+            builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }
     }
 }

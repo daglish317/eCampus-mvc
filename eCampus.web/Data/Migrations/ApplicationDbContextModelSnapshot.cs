@@ -320,6 +320,9 @@ namespace eCampus.web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Matricule")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -336,6 +339,9 @@ namespace eCampus.web.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
 
                     b.HasIndex("Matricule")
                         .IsUnique();
@@ -739,8 +745,18 @@ namespace eCampus.web.Data.Migrations
                     b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", "ApplicationUser")
                         .WithOne()
                         .HasForeignKey("eCampus.web.Models.EAcademie.Enseignant", "ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.EAcademie.Etudiant", b =>
+                {
+                    b.HasOne("eCampus.web.Models.EAcademie.ApplicationUser", "ApplicationUser")
+                        .WithOne()
+                        .HasForeignKey("eCampus.web.Models.EAcademie.Etudiant", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("ApplicationUser");
                 });

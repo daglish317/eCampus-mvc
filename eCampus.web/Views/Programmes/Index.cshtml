@@ -19,6 +19,7 @@
             <th>Niveau</th>
             <th>Semestre</th>
             <th>Statut</th>
+            <th>Enseignants</th>
         </tr>
     </thead>
     <tbody>
@@ -33,6 +34,9 @@
                 } else {
                     <span class="badge bg-danger">Retiré</span>
                 }
+            </td>
+            <td>
+                <a asp-controller="Affectations" asp-action="Index" asp-route-programmeId="@item.Id" class="btn btn-sm btn-outline-primary">Gérer les enseignants</a>
             </td>
         </tr>
 }
