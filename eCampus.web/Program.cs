@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data.Seed;
 using eCampus.web.Services.Admin;
 using eCampus.web.Services.ETextBook;
+using eCampus.web.Infrastructure;
+using eCampus.web.Middleware;
+using eCampus.web.Services.Profil;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // 1) Connexion SQLite
@@ -33,6 +37,8 @@ builder.Services.AddScoped<EntreeCahierService>();
 builder.Services.AddScoped<DecisionCahierService>();
 builder.Services.AddScoped<ConsultationCahierService>();
 builder.Services.AddScoped<INotificationCompteService, NotificationCompteJournal>();
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
+builder.Services.AddScoped<MotDePasseService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage
@@ -70,6 +76,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseMiddleware<MotDePasseTemporaireMiddleware>();
 // Route des Areas : doit être déclarée AVANT la route par défaut
 app.MapControllerRoute(
     name: "areas",

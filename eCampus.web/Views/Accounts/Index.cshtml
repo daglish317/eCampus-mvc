@@ -1,0 +1,81 @@
+@model IReadOnlyList<LigneCompte>
+@{
+    ViewData["Title"] = "Gestion des comptes";
+    var identifiantCourant = ViewBag.IdentifiantCourant as string;
+}
+
+<div class="mx-auto max-w-7xl px-4 py-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold">Comptes utilisateurs</h1>
+        <div class="flex gap-2">
+            <a asp-action="CreateEnseignant"
+               class="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">Nouvel enseignant</a>
+            <a asp-action="CreateResponsable"
+               class="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">Nouveau responsable</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-slate-600">Aucun compte.</p>
+    }
+    else
+    {
+        <table class="w-full border-collapse text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-300">
+                    <th class="py-2 pr-4">Nom</th>
+                    <th class="py-2 pr-4">Email</th>
+                    <th class="py-2 pr-4">Rôles</th>
+                    <th class="py-2 pr-4">État</th>
+                    <th class="py-2">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var compte in Model)
+                {
+                    <tr class="border-b border-slate-200">
+                        <td class="py-2 pr-4">@compte.NomComplet</td>
+                        <td class="py-2 pr-4">@compte.Email</td>
+                        <td class="py-2 pr-4">@string.Join(", ", compte.Roles)</td>
+                        <td class="py-2 pr-4">
+                            @if (compte.EstVerrouille)
+                            {
+                                <span class="rounded bg-red-100 px-2 py-1 text-xs text-red-800">Désactivé</span>
+                            }
+                            else
+                            {
+                                <span class="rounded bg-green-100 px-2 py-1 text-xs text-green-800">Actif</span>
+                            }
+                        </td>
+                        <td class="py-2">
+                            @if (compte.Id != identifiantCourant)
+                            {
+                                if (compte.EstVerrouille)
+                                {
+                                    <form asp-action="Reactiver" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@compte.Id" />
+                                        <button type="submit" class="text-sm text-green-700 underline">Réactiver</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Desactiver" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@compte.Id" />
+                                        <button type="submit" class="text-sm text-red-700 underline">Désactiver</button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-xs text-slate-400">Votre compte</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
