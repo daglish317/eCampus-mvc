@@ -1,0 +1,34 @@
+@using eCampus.web.Models
+@using eCampus.web.Models.EAcademie
+
+@model IEnumerable<eCampus.web.Models.EAcademie.Semestre>
+
+@{
+    ViewData["Title"] = "Semestres";
+    var annee = ViewBag.Annee as eCampus.web.Models.EAcademie.AnneeAcademique;
+}
+<h1>Semestres pour l'année @annee.Libelle</h1>
+
+<p>
+    <a asp-action="Create" asp-route-anneeId="@annee.Id" class="btn btn-primary">Ajouter un semestre</a>
+    <a asp-controller="AnneesAcademiques" asp-action="Index" class="btn btn-secondary">Retour aux années</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Libellé</th>
+            <th>Date de début</th>
+            <th>Date de fin</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Libelle</td>
+            <td>@item.DateDebut.ToShortDateString()</td>
+            <td>@item.DateFin.ToShortDateString()</td>
+        </tr>
+}
+    </tbody>
+</table>

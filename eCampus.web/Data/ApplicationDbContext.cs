@@ -46,11 +46,7 @@ namespace eCampus.web.Data
                 .HasOne(e => e.ApplicationUser)
                 .WithOne()
                 .HasForeignKey<Enseignant>(e => e.ApplicationUserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-                        // Charge automatiquement toutes les configurations EF du projet
-            // (chaque module dépose ses fichiers dans Data/Configurations/)
-            builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

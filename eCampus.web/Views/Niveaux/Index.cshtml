@@ -1,0 +1,30 @@
+@using eCampus.web.Models.EAcademie
+@model IEnumerable<Niveau>
+
+@{
+    ViewData["Title"] = "Niveaux";
+}
+
+<h1>Gestion des Niveaux</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Créer un niveau</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Libellé</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Libelle</td>
+            <td>
+                <a asp-controller="Classes" asp-action="Index" asp-route-niveauId="@item.Id" class="btn btn-sm btn-outline-info">Voir les classes</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
