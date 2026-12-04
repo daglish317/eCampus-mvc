@@ -32,6 +32,7 @@ builder.Services.AddScoped<CahierTexteService>();
 builder.Services.AddScoped<EntreeCahierService>();
 builder.Services.AddScoped<DecisionCahierService>();
 builder.Services.AddScoped<ConsultationCahierService>();
+builder.Services.AddScoped<INotificationCompteService, NotificationCompteJournal>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage

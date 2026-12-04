@@ -8,7 +8,7 @@ namespace eCampus.web.Tests.Services.Admin;
 public class CompteServiceTests
 {
     private static CompteService CreerService(ServiceTestFactory factory)
-        => new(factory.Context, factory.UserManager, factory.RoleManager);
+        => new(factory.Context, factory.UserManager, factory.RoleManager, new NotificationCompteSpy());
 
     // ---------- Enseignant ----------
 
@@ -20,12 +20,12 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         var resultat = await service.CreerEnseignantAsync(
-            "Diallo", "Mamadou", "mamadou@ecampus.local", "Enseignant@2026!");
+            "Diallo", "Mamadou", "mamadou@saintjeaningenieur.org", "Enseignant@2026!");
 
         Assert.True(resultat.Succes);
 
         using var verification = factory.NouveauContexte();
-        var compte = await verification.Users.SingleAsync(u => u.Email == "mamadou@ecampus.local");
+        var compte = await verification.Users.SingleAsync(u => u.Email == "mamadou@saintjeaningenieur.org");
         Assert.Equal("Diallo", compte.Nom);
 
         var roles = await factory.UserManager.GetRolesAsync(compte);
@@ -41,9 +41,9 @@ public class CompteServiceTests
         await factory.InitialiserRolesAsync();
         var service = CreerService(factory);
 
-        await service.CreerEnseignantAsync("Diallo", "Mamadou", "duplique@ecampus.local", "Enseignant@2026!");
+        await service.CreerEnseignantAsync("Diallo", "Mamadou", "duplique@saintjeaningenieur.org", "Enseignant@2026!");
         var resultat = await service.CreerEnseignantAsync(
-            "Autre", "Personne", "duplique@ecampus.local", "Enseignant@2026!");
+            "Autre", "Personne", "duplique@saintjeaningenieur.org", "Enseignant@2026!");
 
         Assert.False(resultat.Succes);
 
@@ -56,11 +56,10 @@ public class CompteServiceTests
     public async Task CreerEnseignant_RoleAbsent_RefuseSansCreerDeCompte()
     {
         using var factory = new ServiceTestFactory();
-        // On n'initialise PAS les rôles
         var service = CreerService(factory);
 
         var resultat = await service.CreerEnseignantAsync(
-            "Diallo", "Mamadou", "mamadou@ecampus.local", "Enseignant@2026!");
+            "Diallo", "Mamadou", "mamadou@saintjeaningenieur.org", "Enseignant@2026!");
 
         Assert.False(resultat.Succes);
 
@@ -76,7 +75,7 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         var resultat = await service.CreerEnseignantAsync(
-            "Diallo", "Mamadou", "mamadou@ecampus.local", "abc");
+            "Diallo", "Mamadou", "mamadou@saintjeaningenieur.org", "abc");
 
         Assert.False(resultat.Succes);
 
@@ -92,16 +91,59 @@ public class CompteServiceTests
         await factory.InitialiserRolesAsync();
         var service = CreerService(factory);
 
-        // On provoque un échec à la 3e écriture en supprimant la table cible
         await factory.Context.Database.ExecuteSqlRawAsync("DROP TABLE Enseignants;");
 
         await Assert.ThrowsAnyAsync<Exception>(() => service.CreerEnseignantAsync(
-            "Diallo", "Mamadou", "mamadou@ecampus.local", "Enseignant@2026!"));
+            "Diallo", "Mamadou", "mamadou@saintjeaningenieur.org", "Enseignant@2026!"));
 
-        // Le compte et le rôle créés aux étapes 1 et 2 doivent avoir été annulés
         using var verification = factory.NouveauContexte();
         Assert.Empty(await verification.Users.ToListAsync());
         Assert.Empty(await verification.UserRoles.ToListAsync());
+    }
+
+    // ---------- Domaine obligatoire ----------
+
+    [Fact]
+    public async Task CreerEnseignant_EmailHorsDomaine_Refuse()
+    {
+        using var factory = new ServiceTestFactory();
+        await factory.InitialiserRolesAsync();
+        var service = CreerService(factory);
+
+        var resultat = await service.CreerEnseignantAsync(
+            "Diallo", "Mamadou", "mamadou@gmail.com", "Enseignant@2026!");
+
+        Assert.False(resultat.Succes);
+        Assert.Contains(ReglesCompte.DomaineEmail, resultat.MessageErreur);
+
+        using var verification = factory.NouveauContexte();
+        Assert.Empty(await verification.Users.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CreerEnseignant_DomaineEnMajuscules_Accepte()
+    {
+        using var factory = new ServiceTestFactory();
+        await factory.InitialiserRolesAsync();
+        var service = CreerService(factory);
+
+        var resultat = await service.CreerEnseignantAsync(
+            "Diallo", "Mamadou", "mamadou@SAINTJEANINGENIEUR.ORG", "Enseignant@2026!");
+
+        Assert.True(resultat.Succes);
+    }
+
+    [Fact]
+    public async Task CreerEnseignant_DomaineSansPartieLocale_Refuse()
+    {
+        using var factory = new ServiceTestFactory();
+        await factory.InitialiserRolesAsync();
+        var service = CreerService(factory);
+
+        var resultat = await service.CreerEnseignantAsync(
+            "Diallo", "Mamadou", ReglesCompte.DomaineEmail, "Enseignant@2026!");
+
+        Assert.False(resultat.Succes);
     }
 
     // ---------- Responsable pédagogique ----------
@@ -114,12 +156,12 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         var resultat = await service.CreerResponsablePedagogiqueAsync(
-            "Sow", "Aminata", "aminata@ecampus.local", "Responsable@2026!");
+            "Sow", "Aminata", "aminata@saintjeaningenieur.org", "Responsable@2026!");
 
         Assert.True(resultat.Succes);
 
         using var verification = factory.NouveauContexte();
-        var compte = await verification.Users.SingleAsync(u => u.Email == "aminata@ecampus.local");
+        var compte = await verification.Users.SingleAsync(u => u.Email == "aminata@saintjeaningenieur.org");
 
         var roles = await factory.UserManager.GetRolesAsync(compte);
         Assert.Contains(Roles.ResponsablePedagogique, roles);
@@ -133,7 +175,7 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         await service.CreerResponsablePedagogiqueAsync(
-            "Sow", "Aminata", "aminata@ecampus.local", "Responsable@2026!");
+            "Sow", "Aminata", "aminata@saintjeaningenieur.org", "Responsable@2026!");
 
         using var verification = factory.NouveauContexte();
         Assert.Empty(await verification.Enseignants.ToListAsync());
@@ -147,9 +189,9 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         await service.CreerResponsablePedagogiqueAsync(
-            "Sow", "Aminata", "duplique@ecampus.local", "Responsable@2026!");
+            "Sow", "Aminata", "duplique@saintjeaningenieur.org", "Responsable@2026!");
         var resultat = await service.CreerResponsablePedagogiqueAsync(
-            "Autre", "Personne", "duplique@ecampus.local", "Responsable@2026!");
+            "Autre", "Personne", "duplique@saintjeaningenieur.org", "Responsable@2026!");
 
         Assert.False(resultat.Succes);
 
@@ -161,11 +203,10 @@ public class CompteServiceTests
     public async Task CreerResponsable_RoleAbsent_RefuseSansCreerDeCompte()
     {
         using var factory = new ServiceTestFactory();
-        // Rôles non initialisés
         var service = CreerService(factory);
 
         var resultat = await service.CreerResponsablePedagogiqueAsync(
-            "Sow", "Aminata", "aminata@ecampus.local", "Responsable@2026!");
+            "Sow", "Aminata", "aminata@saintjeaningenieur.org", "Responsable@2026!");
 
         Assert.False(resultat.Succes);
 
@@ -181,11 +222,24 @@ public class CompteServiceTests
         var service = CreerService(factory);
 
         var resultat = await service.CreerResponsablePedagogiqueAsync(
-            "Sow", "Aminata", "aminata@ecampus.local", "abc");
+            "Sow", "Aminata", "aminata@saintjeaningenieur.org", "abc");
 
         Assert.False(resultat.Succes);
 
         using var verification = factory.NouveauContexte();
         Assert.Empty(await verification.Users.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CreerResponsable_EmailHorsDomaine_Refuse()
+    {
+        using var factory = new ServiceTestFactory();
+        await factory.InitialiserRolesAsync();
+        var service = CreerService(factory);
+
+        var resultat = await service.CreerResponsablePedagogiqueAsync(
+            "Sow", "Aminata", "aminata@yahoo.fr", "Responsable@2026!");
+
+        Assert.False(resultat.Succes);
     }
 }

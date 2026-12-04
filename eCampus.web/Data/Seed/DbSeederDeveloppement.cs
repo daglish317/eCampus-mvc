@@ -19,9 +19,9 @@ public static class DbSeederDeveloppement
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeederDeveloppement");
 
         // --- 1. Comptes de test ---
-        var emailEnseignant = configuration["Seed:EnseignantEmail"] ?? "enseignant@ecampus.local";
+        var emailEnseignant = configuration["Seed:EnseignantEmail"] ?? "enseignant@saintjeaningenieur.org";
         var motDePasseEnseignant = configuration["Seed:EnseignantPassword"] ?? "Enseignant@2026!";
-        var emailResponsable = configuration["Seed:ResponsableEmail"] ?? "responsable@ecampus.local";
+        var emailResponsable = configuration["Seed:ResponsableEmail"] ?? "responsable@saintjeaningenieur.org";
         var motDePasseResponsable = configuration["Seed:ResponsablePassword"] ?? "Responsable@2026!";
 
         if (await userManager.FindByEmailAsync(emailEnseignant) is null)

@@ -5,13 +5,17 @@ public class Resultat
 {
     public bool Succes { get; init; }
 
-    // Message principal d'erreur (le plus pertinent à afficher)
     public string? MessageErreur { get; init; }
 
-    // Toutes les erreurs s'il y en a plusieurs (validation de formulaire par exemple)
     public IReadOnlyList<string> Erreurs { get; init; } = [];
 
+    // Succès partiel : l'opération a réussi mais un point mérite attention
+    public string? Avertissement { get; init; }
+
     public static Resultat Ok() => new() { Succes = true };
+
+    public static Resultat OkAvecAvertissement(string avertissement)
+        => new() { Succes = true, Avertissement = avertissement };
 
     public static Resultat Echec(string erreur) => new()
     {
@@ -28,12 +32,15 @@ public class Resultat
     };
 }
 
-// Version avec une valeur à transporter (ex: l'identifiant d'une entité créée)
+// Version avec une valeur à transporter
 public class Resultat<T> : Resultat
 {
     public T? Valeur { get; init; }
 
     public static Resultat<T> Ok(T valeur) => new() { Succes = true, Valeur = valeur };
+
+    public static Resultat<T> OkAvecAvertissement(T valeur, string avertissement)
+        => new() { Succes = true, Valeur = valeur, Avertissement = avertissement };
 
     public new static Resultat<T> Echec(string erreur) => new()
     {
