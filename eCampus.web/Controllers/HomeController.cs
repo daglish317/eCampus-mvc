@@ -7,8 +7,12 @@ namespace eCampus.web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+        public IActionResult Index()
     {
+        // Un utilisateur connecté arrive directement sur son espace
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Dashboard", new { area = "" });
+
         return View();
     }
 

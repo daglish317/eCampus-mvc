@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Aucun rôle attribué";
+}
+
+<div class="mx-auto max-w-md px-4 py-10">
+    <h1 class="mb-4 text-2xl font-bold">Aucun rôle attribué</h1>
+    <p class="mb-6 text-sm text-slate-600">
+        Votre compte est actif, mais aucun rôle ne lui a été attribué.
+        Contactez l'administrateur de la plateforme.
+    </p>
+    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+        <button type="submit" class="rounded-md border border-slate-300 px-4 py-2 text-sm">
+            Se déconnecter
+        </button>
+    </form>
+</div>

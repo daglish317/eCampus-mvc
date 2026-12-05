@@ -32,27 +32,32 @@ public class AccountsController : Controller
         return View(await _comptes.ListerComptesAsync());
     }
 
-    // GET: /Accounts/CreateEnseignant
     [HttpGet]
     public IActionResult CreateEnseignant()
         => View(new CreateCompteViewModel { Role = Roles.Enseignant });
 
-    // POST: /Accounts/CreateEnseignant
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> CreateEnseignant(CreateCompteViewModel model)
         => Creer(model, Roles.Enseignant);
 
-    // GET: /Accounts/CreateResponsable
     [HttpGet]
     public IActionResult CreateResponsable()
         => View(new CreateCompteViewModel { Role = Roles.ResponsablePedagogique });
 
-    // POST: /Accounts/CreateResponsable
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> CreateResponsable(CreateCompteViewModel model)
         => Creer(model, Roles.ResponsablePedagogique);
+
+    [HttpGet]
+    public IActionResult CreateEtudiant()
+        => View(new CreateCompteViewModel { Role = Roles.Etudiant });
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> CreateEtudiant(CreateCompteViewModel model)
+        => Creer(model, Roles.Etudiant);
 
     // POST: /Accounts/Desactiver
     [HttpPost]
@@ -100,25 +105,22 @@ public class AccountsController : Controller
 
     private async Task<IActionResult> Creer(CreateCompteViewModel model, string role)
     {
+        // Le rôle vient de l'action appelée, jamais du champ caché du formulaire
         model.Role = role;
-        var vue = role == Roles.Enseignant ? nameof(CreateEnseignant) : nameof(CreateResponsable);
         var acteur = _userManager.GetUserId(User)!;
 
         if (!ModelState.IsValid)
-            return VueSansSecrets(vue, model);
+            return VueSansSecrets(role, model);
 
-        var resultat = role == Roles.Enseignant
-            ? await _comptes.CreerEnseignantAsync(model.Nom, model.Prenom, model.Email, model.MotDePasse)
-            : await _comptes.CreerResponsablePedagogiqueAsync(model.Nom, model.Prenom, model.Email, model.MotDePasse);
+        var resultat = await CreerSelonRole(model, role);
 
         if (!resultat.Succes)
         {
             foreach (var erreur in resultat.Erreurs)
                 ModelState.AddModelError(string.Empty, erreur);
 
-            // Aucun mot de passe dans les logs : uniquement le rôle et l'acteur
             _logger.LogWarning("Création de compte {Role} refusée pour l'acteur {Acteur}", role, acteur);
-            return VueSansSecrets(vue, model);
+            return VueSansSecrets(role, model);
         }
 
         _logger.LogInformation("Compte {Role} créé. Cible {Cible}, acteur {Acteur}", role, resultat.Valeur, acteur);
@@ -130,11 +132,32 @@ public class AccountsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Un mot de passe ne repart jamais vers le HTML
-    private IActionResult VueSansSecrets(string vue, CreateCompteViewModel model)
+    private Task<Resultat<string>> CreerSelonRole(CreateCompteViewModel model, string role) => role switch
+    {
+        Roles.Enseignant => _comptes.CreerEnseignantAsync(
+            model.Nom, model.Prenom, model.Email, model.MotDePasse),
+
+        Roles.ResponsablePedagogique => _comptes.CreerResponsablePedagogiqueAsync(
+            model.Nom, model.Prenom, model.Email, model.MotDePasse),
+
+        Roles.Etudiant => _comptes.CreerEtudiantAsync(
+            model.Nom, model.Prenom, model.Email, model.MotDePasse, model.Matricule ?? string.Empty),
+
+        _ => Task.FromResult(Resultat<string>.Echec("Rôle inconnu."))
+    };
+
+    private IActionResult VueSansSecrets(string role, CreateCompteViewModel model)
     {
         model.MotDePasse = string.Empty;
         model.Confirmation = string.Empty;
+
+        var vue = role switch
+        {
+            Roles.Enseignant => nameof(CreateEnseignant),
+            Roles.ResponsablePedagogique => nameof(CreateResponsable),
+            _ => nameof(CreateEtudiant)
+        };
+
         return View(vue, model);
     }
 }

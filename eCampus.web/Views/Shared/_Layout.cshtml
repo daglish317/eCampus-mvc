@@ -27,12 +27,16 @@
                     eCampus
                 </a>
 
-                @* Menu horizontal : masqué sur mobile *@
-                <div class="hidden items-center gap-1 md:flex">
-                    <a asp-area="" asp-controller="Home" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Accueil
-                    </a>
+                @* Menu horizontal : masqué sur mobile. flex-wrap évite le débordement. *@
+                <div class="hidden flex-wrap items-center justify-end gap-1 md:flex">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-area="" asp-controller="Dashboard" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Tableau de bord
+                        </a>
+                    }
 
                     @* Module e-TextBook : espace enseignant *@
                     @if (User.IsInRole(Roles.Enseignant))
@@ -43,7 +47,7 @@
                         </a>
                     }
 
-                    @* Module e-TextBook : espace responsable pédagogique *@
+                    @* e-TextBook et référentiel e-Académie : responsable pédagogique *@
                     @if (User.IsInRole(Roles.ResponsablePedagogique))
                     {
                         <a asp-area="ETextBook" asp-controller="Validation" asp-action="Index"
@@ -53,15 +57,31 @@
                         <a asp-area="ETextBook" asp-controller="Suivi" asp-action="Index"
                            class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
                             Suivi des cahiers
-                          </a>
+                        </a>
+                        <a asp-area="" asp-controller="AnneesAcademiques" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Années
+                        </a>
+                        <a asp-area="" asp-controller="Niveaux" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Niveaux
+                        </a>
+                        <a asp-area="" asp-controller="Etudiants" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Étudiants
+                        </a>
+                        <a asp-area="" asp-controller="Matieres" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Matières
+                        </a>
                     }
 
-                    @* Liens réservés à l'administrateur système *@
+                    @* L'administrateur système ne gère que les comptes *@
                     @if (User.IsInRole(Roles.AdministrateurSysteme))
                     {
-                        <a asp-area="" asp-controller="Accounts" asp-action="CreateEnseignant"
+                        <a asp-area="" asp-controller="Accounts" asp-action="Index"
                            class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Créer un enseignant
+                            Comptes
                         </a>
                     }
 
@@ -85,10 +105,14 @@
 
             @* Menu déroulant mobile : masqué par défaut *@
             <div id="mobile-menu" class="hidden flex-col gap-1 pb-4 md:hidden">
-                <a asp-area="" asp-controller="Home" asp-action="Index"
-                   class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                    Accueil
-                </a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-area="" asp-controller="Dashboard" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Tableau de bord
+                    </a>
+                }
 
                 @if (User.IsInRole(Roles.Enseignant))
                 {
@@ -104,48 +128,53 @@
                        class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
                         Cahiers à valider
                     </a>
+                    <a asp-area="ETextBook" asp-controller="Suivi" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Suivi des cahiers
+                    </a>
+                    <a asp-area="" asp-controller="AnneesAcademiques" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Années académiques
+                    </a>
+                    <a asp-area="" asp-controller="Niveaux" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Niveaux &amp; classes
+                    </a>
+                    <a asp-area="" asp-controller="Etudiants" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Base étudiants
+                    </a>
+                    <a asp-area="" asp-controller="Matieres" asp-action="Index"
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Matières &amp; programmes
+                    </a>
                 }
 
                 @if (User.IsInRole(Roles.AdministrateurSysteme))
                 {
                     <a asp-area="" asp-controller="Accounts" asp-action="Index"
-   class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-    Comptes
-</a>
+                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                        Comptes
+                    </a>
                 }
 
+                                    @* Module e-TextBook : espace étudiant, lecture seule *@
+                    @if (User.IsInRole(Roles.Etudiant))
+                    {
+                        <a asp-area="ETextBook" asp-controller="Consultation" asp-action="Index"
+                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
+                            Cahiers de texte
+                        </a>
+                    }
+
                 <div class="mt-2 border-t border-slate-600 pt-3">
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="AnneesAcademiques" asp-action="Index">Années Académiques</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Niveaux" asp-action="Index">Niveaux & Classes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Etudiants" asp-action="Index">Base Étudiants</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Matieres" asp-action="Index">Matières & Programmes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Enseignants" asp-action="Create">Ajouter Enseignant</a>
-                        </li>
-                    </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
 
-    @* Messages de retour après une action (création, modification, etc.) *@
+    @* Messages de retour après une action *@
     @if (TempData["Success"] != null)
     {
         <div class="mx-auto mt-4 w-full max-w-7xl px-4">
@@ -156,13 +185,13 @@
     }
 
     @if (TempData["Warning"] != null)
-{
-    <div class="mx-auto mt-4 w-full max-w-7xl px-4">
-        <div role="alert" class="rounded-md border border-amber-200 bg-amber-50 p-4">
-            <p class="text-sm text-amber-900">@TempData["Warning"]</p>
+    {
+        <div class="mx-auto mt-4 w-full max-w-7xl px-4">
+            <div role="alert" class="rounded-md border border-amber-200 bg-amber-50 p-4">
+                <p class="text-sm text-amber-900">@TempData["Warning"]</p>
+            </div>
         </div>
-    </div>
-}
+    }
 
     @if (TempData["Error"] != null)
     {

@@ -1,15 +1,21 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using eCampus.web.Common;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
 using eCampus.web.Models;
 
 namespace eCampus.web.Controllers
 {
+   
+    // Sans cette protection, n'importe qui pouvait modifier les droits des enseignants.
+        // La gestion des affectations relève du responsable pédagogique
+    [Authorize(Roles = Roles.ResponsablePedagogique)]
     public class AffectationsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -53,7 +59,7 @@ namespace eCampus.web.Controllers
             if (programme == null) return NotFound();
 
             ViewBag.Programme = programme;
-            
+
             // Liste des enseignants existants
             var enseignants = await _context.Enseignants
                 .Include(e => e.ApplicationUser)
@@ -66,7 +72,7 @@ namespace eCampus.web.Controllers
             });
 
             ViewBag.EnseignantId = new SelectList(listeEnseignants, "Id", "NomComplet");
-            
+
             return View(new Affectation { ProgrammeId = programmeId });
         }
 
@@ -76,9 +82,9 @@ namespace eCampus.web.Controllers
         public async Task<IActionResult> Create([Bind("EnseignantId,ProgrammeId,DateDebut")] Affectation affectation)
         {
             // Vérifier si l'enseignant a déjà une affectation active sur ce programme
-            bool dejaAffecte = await _context.Affectations.AnyAsync(a => 
-                a.ProgrammeId == affectation.ProgrammeId && 
-                a.EnseignantId == affectation.EnseignantId && 
+            bool dejaAffecte = await _context.Affectations.AnyAsync(a =>
+                a.ProgrammeId == affectation.ProgrammeId &&
+                a.EnseignantId == affectation.EnseignantId &&
                 a.DateFin == null);
 
             if (dejaAffecte)
@@ -105,6 +111,7 @@ namespace eCampus.web.Controllers
 
         // POST: Affectations/Terminer/5 (Pour retirer un enseignant)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Terminer(int id)
         {
             var affectation = await _context.Affectations.FindAsync(id);

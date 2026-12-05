@@ -6,12 +6,12 @@ namespace eCampus.web.ViewModels;
 public class CreateCompteViewModel : IValidatableObject
 {
     [Required(ErrorMessage = "Le nom est obligatoire.")]
-    [StringLength(50)]
+    [StringLength(100)]
     [Display(Name = "Nom")]
     public string Nom { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Le prénom est obligatoire.")]
-    [StringLength(50)]
+    [StringLength(100)]
     [Display(Name = "Prénom")]
     public string Prenom { get; set; } = string.Empty;
 
@@ -31,7 +31,12 @@ public class CreateCompteViewModel : IValidatableObject
     [Display(Name = "Confirmer le mot de passe")]
     public string Confirmation { get; set; } = string.Empty;
 
-    // Rôle cible, pour le titre et le libellé du bouton
+    // Requis uniquement pour un étudiant (RG06.1 : matricule unique)
+    [StringLength(30)]
+    [Display(Name = "Matricule")]
+    public string? Matricule { get; set; }
+
+    // Rôle cible, pour le titre et les champs affichés
     public string Role { get; set; } = string.Empty;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -40,5 +45,10 @@ public class CreateCompteViewModel : IValidatableObject
             yield return new ValidationResult(
                 $"L'email doit se terminer par {ReglesCompte.DomaineEmail}.",
                 [nameof(Email)]);
+
+        if (Role == Roles.Etudiant && string.IsNullOrWhiteSpace(Matricule))
+            yield return new ValidationResult(
+                "Le matricule est obligatoire pour un étudiant.",
+                [nameof(Matricule)]);
     }
 }

@@ -44,6 +44,32 @@ public class CompteService
         return CreerCompteAvecRoleAsync(nom, prenom, email, motDePasse, Roles.ResponsablePedagogique);
     }
 
+    public async Task<Resultat<string>> CreerEtudiantAsync(
+        string nom, string prenom, string email, string motDePasse, string matricule)
+    {
+        if (string.IsNullOrWhiteSpace(matricule))
+            return Resultat<string>.Echec("Le matricule est obligatoire.");
+
+        var matriculeNettoye = matricule.Trim();
+
+        // RG06.1 : matricule unique. On vérifie avant pour un message clair.
+        if (await _context.Etudiants.AnyAsync(e => e.Matricule == matriculeNettoye))
+            return Resultat<string>.Echec("Un étudiant avec ce matricule existe déjà.");
+
+        return await CreerCompteAvecRoleAsync(nom, prenom, email, motDePasse, Roles.Etudiant,
+            async userId =>
+            {
+                _context.Etudiants.Add(new Etudiant
+                {
+                    ApplicationUserId = userId,
+                    Matricule = matriculeNettoye,
+                    Nom = nom.Trim(),
+                    Prenom = prenom.Trim()
+                });
+                await _context.SaveChangesAsync();
+            });
+    }
+
     // ---------- Consultation ----------
 
     public async Task<IReadOnlyList<LigneCompte>> ListerComptesAsync()
@@ -169,11 +195,9 @@ public class CompteService
             Nom = nom.Trim(),
             Prenom = prenom.Trim(),
             LockoutEnabled = true,
-            // Option B : le mot de passe saisi par l'admin est temporaire
             DoitChangerMotDePasse = true
         };
 
-        // Identity hashe le mot de passe (PBKDF2). Aucun hashage manuel ici.
         var creation = await _userManager.CreateAsync(utilisateur, motDePasse);
         if (!creation.Succeeded)
         {
@@ -193,8 +217,6 @@ public class CompteService
 
         await transaction.CommitAsync();
 
-        // Notification APRÈS le commit : un email envoyé ne peut pas être annulé.
-        // Un échec d'envoi ne doit pas détruire un compte valide.
         try
         {
             var envoi = await _notification.EnvoyerIdentifiantsAsync(
@@ -206,7 +228,6 @@ public class CompteService
         }
         catch (Exception)
         {
-            // Aucune donnée sensible dans le message : ni email, ni mot de passe
             return Resultat<string>.OkAvecAvertissement(utilisateur.Id,
                 "Le compte est créé, mais la notification a échoué. Transmettez les identifiants manuellement.");
         }

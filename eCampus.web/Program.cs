@@ -36,7 +36,11 @@ builder.Services.AddScoped<CahierTexteService>();
 builder.Services.AddScoped<EntreeCahierService>();
 builder.Services.AddScoped<DecisionCahierService>();
 builder.Services.AddScoped<ConsultationCahierService>();
-builder.Services.AddScoped<INotificationCompteService, NotificationCompteJournal>();
+// SMTP réel si configuré, sinon journal (développement sans serveur mail)
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
+    builder.Services.AddScoped<INotificationCompteService, NotificationCompteSmtp>();
+else
+    builder.Services.AddScoped<INotificationCompteService, NotificationCompteJournal>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<MotDePasseService>();
 var app = builder.Build();

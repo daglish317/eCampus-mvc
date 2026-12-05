@@ -7,6 +7,10 @@
     <h1 class="mb-1 text-2xl font-bold">@Model.Programme.Matiere</h1>
     <p class="mb-6 text-sm text-slate-600">
         @Model.Programme.Niveau — @Model.Programme.Semestre — @Model.Programme.AnneeAcademique
+        @if (!Model.Programme.EstActif)
+        {
+            <span class="ml-2 rounded bg-slate-200 px-2 py-1 text-xs text-slate-700">Clôturé</span>
+        }
     </p>
 
     @* Suivi des heures (EF08) *@
@@ -30,39 +34,55 @@
     </div>
 
     <h2 class="mb-3 text-lg font-semibold">Séances</h2>
-    <table class="w-full border-collapse text-left text-sm">
-        <thead>
-            <tr class="border-b border-slate-300">
-                <th class="py-2 pr-4">Date</th>
-                <th class="py-2 pr-4">Horaire</th>
-                <th class="py-2 pr-4">Salle</th>
-                <th class="py-2 pr-4">Statut</th>
-                <th class="py-2">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var seance in Model.Seances)
-            {
-                <tr class="border-b border-slate-200">
-                    <td class="py-2 pr-4">@seance.Date.ToString("dd/MM/yyyy")</td>
-                    <td class="py-2 pr-4">@seance.HeureDebut.ToString(@"hh\:mm") (@seance.Duree.TotalHours h)</td>
-                    <td class="py-2 pr-4">@seance.Salle</td>
-                    <td class="py-2 pr-4">@seance.Statut</td>
-                    <td class="py-2">
-                        @if (seance.EntreeCahierId != null)
-                        {
-                            <a asp-controller="Validation" asp-action="Details" asp-route-id="@seance.EntreeCahierId"
-                               class="text-blue-700 underline">Examiner</a>
-                        }
-                        else
-                        {
-                            <span class="text-slate-400">—</span>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
 
-    <a asp-action="Index" class="mt-6 inline-block text-blue-700 underline">Retour aux programmes</a>
+    @if (Model.Seances.Count == 0)
+    {
+        <p class="mb-6 text-sm text-slate-600">Aucune séance pour ce programme.</p>
+    }
+    else
+    {
+        <table class="mb-6 w-full border-collapse text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-300">
+                    <th class="py-2 pr-4">Date</th>
+                    <th class="py-2 pr-4">Horaire</th>
+                    <th class="py-2 pr-4">Salle</th>
+                    <th class="py-2 pr-4">Statut</th>
+                    <th class="py-2">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var seance in Model.Seances)
+                {
+                    <tr class="border-b border-slate-200">
+                        <td class="py-2 pr-4">@seance.Date.ToString("dd/MM/yyyy")</td>
+                        <td class="py-2 pr-4">@seance.HeureDebut.ToString(@"hh\:mm") (@seance.Duree.TotalHours h)</td>
+                        <td class="py-2 pr-4">@seance.Salle</td>
+                        <td class="py-2 pr-4">@seance.Statut</td>
+                        <td class="py-2">
+                            @if (seance.EntreeCahierId != null)
+                            {
+                                <a asp-controller="Validation" asp-action="Details" asp-route-id="@seance.EntreeCahierId"
+                                   class="text-blue-700 underline">Examiner</a>
+                            }
+                            else
+                            {
+                                <span class="text-slate-400">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="flex flex-wrap gap-3">
+        @* Le responsable gère les affectations : accès direct depuis sa propre page *@
+        <a asp-area="" asp-controller="Affectations" asp-action="Index"
+           asp-route-programmeId="@Model.Programme.ProgrammeId"
+           class="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">Gérer les affectations</a>
+
+        <a asp-action="Index"
+           class="rounded-md border border-slate-300 px-4 py-2 text-sm">Retour aux programmes</a>
+    </div>
 </div>

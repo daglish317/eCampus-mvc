@@ -5,9 +5,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
+using Microsoft.AspNetCore.Authorization;
+using eCampus.web.Common;
 
 namespace eCampus.web.Controllers
 {
+    [Authorize(Roles = Roles.ResponsablePedagogique)]
     public class ProgrammesController : Controller
     {
         private readonly ApplicationDbContext _context;

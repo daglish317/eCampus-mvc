@@ -13,7 +13,74 @@ public class ConsultationCahierService
         _context = context;
     }
 
-    // Années disponibles, de la plus récente à la plus ancienne
+    // ---------- Consultation étudiante ----------
+
+    // Cahiers validés des séances de la classe de l'étudiant, pour l'année en cours.
+    // Double filtrage : son niveau d'inscription ET le statut Validé uniquement.
+    public async Task<IReadOnlyList<LigneCahierEtudiant>> ListerCahiersEtudiantAsync(string applicationUserId)
+    {
+        var etudiantId = await _context.Etudiants.AsNoTracking()
+            .Where(e => e.ApplicationUserId == applicationUserId)
+            .Select(e => (int?)e.Id)
+            .FirstOrDefaultAsync();
+
+        if (etudiantId is null)
+            return [];
+
+        var anneeActiveId = await _context.AnneesAcademiques.AsNoTracking()
+            .Where(a => a.EstActive)
+            .Select(a => (int?)a.Id)
+            .FirstOrDefaultAsync();
+
+        if (anneeActiveId is null)
+            return [];
+
+        // Niveaux des classes où l'étudiant est inscrit cette année
+        var niveauIds = await (
+            from inscription in _context.Inscriptions.AsNoTracking()
+            join classe in _context.Classes.AsNoTracking() on inscription.ClasseId equals classe.Id
+            where inscription.EtudiantId == etudiantId
+                  && inscription.AnneeAcademiqueId == anneeActiveId
+            select classe.NiveauId
+        ).Distinct().ToListAsync();
+
+        if (niveauIds.Count == 0)
+            return [];
+
+        var lignes = await (
+            from entree in _context.EntreesCahier.AsNoTracking()
+            join seance in _context.Seances.AsNoTracking() on entree.SeanceId equals seance.Id
+            join programme in _context.Programmes.AsNoTracking() on seance.ProgrammeId equals programme.Id
+            join hebdomadaire in _context.ProgrammesHebdomadaires.AsNoTracking()
+                on seance.ProgrammeHebdomadaireId equals hebdomadaire.Id
+            where entree.Statut == StatutCahier.Valide
+                  && seance.EstPubliee
+                  && hebdomadaire.EstPubliee
+                  && programme.AnneeAcademiqueId == anneeActiveId
+                  && niveauIds.Contains(programme.NiveauId)
+            orderby seance.Date
+            select new LigneCahierEtudiant
+            {
+                EntreeCahierId = entree.Id,
+                Matiere = programme.Matiere!.Libelle,
+                DateSeance = seance.Date,
+                HeureDebut = seance.HeureDebut,
+                Duree = seance.Duree,
+                Salle = seance.Salle,
+                ContenuEnseigne = entree.ContenuEnseigne,
+                ActivitesRealisees = entree.ActivitesRealisees,
+                ActivitesPrevues = entree.ActivitesPrevues,
+                EnseignantNom = entree.Enseignant!.ApplicationUser!.Nom ?? string.Empty,
+                EnseignantPrenom = entree.Enseignant!.ApplicationUser!.Prenom ?? string.Empty
+            }
+        ).ToListAsync();
+
+        // SQLite ne sait pas trier un TimeSpan : tri complémentaire en mémoire
+        return lignes.OrderBy(l => l.DateSeance).ThenBy(l => l.HeureDebut).ToList();
+    }
+
+    // ---------- Consultation responsable ----------
+
     public async Task<IReadOnlyList<LigneAnneeAcademique>> ListerAnneesAcademiquesAsync()
     {
         return await _context.AnneesAcademiques.AsNoTracking()
@@ -27,7 +94,6 @@ public class ConsultationCahierService
             .ToListAsync();
     }
 
-    // Liste des programmes, filtrable par année académique (null = toutes)
     public async Task<IReadOnlyList<LigneProgramme>> ListerProgrammesAsync(int? anneeAcademiqueId = null)
     {
         return await _context.Programmes.AsNoTracking()
@@ -47,7 +113,6 @@ public class ConsultationCahierService
             .ToListAsync();
     }
 
-    // En-tête d'un programme
     public async Task<LigneProgramme?> ObtenirProgrammeAsync(int programmeId)
     {
         return await _context.Programmes.AsNoTracking()
@@ -65,7 +130,6 @@ public class ConsultationCahierService
             .FirstOrDefaultAsync();
     }
 
-    // Toutes les séances d'un programme, même non remplies (vue responsable)
     public async Task<IReadOnlyList<LigneSeanceCahier>> ListerSeancesDuProgrammeAsync(int programmeId)
     {
         var lignes = await (
@@ -92,7 +156,6 @@ public class ConsultationCahierService
         return lignes.OrderBy(l => l.Date).ThenBy(l => l.HeureDebut).ToList();
     }
 
-    // Séances à disposition de l'enseignant : publiées seulement
     public async Task<IReadOnlyList<LigneSeanceCahier>> ListerSeancesEnseignantAsync(string applicationUserId)
     {
         var lignes = await (
@@ -124,7 +187,6 @@ public class ConsultationCahierService
         return lignes.OrderBy(l => l.Date).ThenBy(l => l.HeureDebut).ToList();
     }
 
-    // File de travail du responsable : entrées soumises
     public async Task<IReadOnlyList<LigneEntreeEnAttente>> ListerEntreesEnAttenteAsync()
     {
         return await _context.EntreesCahier.AsNoTracking()
@@ -144,7 +206,6 @@ public class ConsultationCahierService
             .ToListAsync();
     }
 
-    // Détail d'une entrée avec l'historique complet
     public async Task<DetailEntreeCahier?> ObtenirDetailAsync(int entreeId)
     {
         var entree = await _context.EntreesCahier.AsNoTracking()
@@ -181,7 +242,6 @@ public class ConsultationCahierService
         return entree with { Decisions = decisions };
     }
 
-    // EF08 : heures prévues contre heures réalisées
     public async Task<SuiviHeures> CalculerSuiviAsync(int programmeId)
     {
         var seances = await _context.Seances.AsNoTracking()

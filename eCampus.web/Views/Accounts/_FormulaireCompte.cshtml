@@ -28,6 +28,18 @@
         <span asp-validation-for="Prenom" class="text-sm text-red-600"></span>
     </div>
 
+    @* Le matricule n'a de sens que pour un étudiant *@
+    @if (Model.Role == Roles.Etudiant)
+    {
+        <div>
+            <label asp-for="Matricule" class="block text-sm font-medium"></label>
+            <input asp-for="Matricule" autocomplete="off"
+                   class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+            <span asp-validation-for="Matricule" class="text-sm text-red-600"></span>
+            <p class="mt-1 text-xs text-slate-500">Identifiant unique de l'étudiant dans l'établissement.</p>
+        </div>
+    }
+
     <div>
         <label asp-for="Email" class="block text-sm font-medium"></label>
         <input asp-for="Email" autocomplete="off" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
