@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data.Seed;
 using eCampus.web.Services.Admin;
 using eCampus.web.Services.ETextBook;
+using eCampus.web.Services.EPresence;
+using eCampus.web.Services.EBabillard;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1) Connexion SQLite
@@ -31,6 +33,9 @@ builder.Services.AddScoped<CompteService>();
 builder.Services.AddScoped<CahierTexteService>();
 builder.Services.AddScoped<EntreeCahierService>();
 builder.Services.AddScoped<DecisionCahierService>();
+builder.Services.AddScoped<AppelService>();
+builder.Services.AddScoped<SuiviAbsencesService>();
+builder.Services.AddScoped<PublicationService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage
