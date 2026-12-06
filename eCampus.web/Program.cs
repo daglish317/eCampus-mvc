@@ -9,6 +9,8 @@ using eCampus.web.Infrastructure;
 using eCampus.web.Middleware;
 using eCampus.web.Services.Profil;
 
+using eCampus.web.Services.EPresence;
+using eCampus.web.Services.EBabillard;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1) Connexion SQLite
@@ -43,6 +45,9 @@ else
     builder.Services.AddScoped<INotificationCompteService, NotificationCompteJournal>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<MotDePasseService>();
+builder.Services.AddScoped<AppelService>();
+builder.Services.AddScoped<SuiviAbsencesService>();
+builder.Services.AddScoped<PublicationService>();
 var app = builder.Build();
 
 // Initialise les rôles et le compte administrateur au démarrage
