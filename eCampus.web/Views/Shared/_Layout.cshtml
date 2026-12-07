@@ -1,4 +1,16 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using eCampus.web.Models.EAcademie
+@inject UserManager<ApplicationUser> UserManager 
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    bool isRespPedago = currentUser != null && await UserManager.IsInRoleAsync(currentUser, "RespPedago");
+}
+@{
+    var currentUserAdmin = await UserManager.GetUserAsync(User);
+    bool isAdmin = currentUserAdmin != null && await UserManager.IsInRoleAsync(currentUserAdmin, "Admin");
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -26,24 +38,33 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="AnneesAcademiques" asp-action="Index">Années Académiques</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Niveaux" asp-action="Index">Niveaux & Classes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Etudiants" asp-action="Index">Base Étudiants</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Matieres" asp-action="Index">Matières & Programmes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Enseignants" asp-action="Create">Ajouter Enseignant</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="ProgrammesHebdomadaires" asp-action="Index">Programmes & Séances</a>
-                        </li>
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">Gestion des rôles</a>
+                            </li>
+                        }
+                        @if (isRespPedago)
+                        { 
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="AnneesAcademiques" asp-action="Index">Années Académiques</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Niveaux" asp-action="Index">Niveaux & Classes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Etudiants" asp-action="Index">Base Étudiants</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Matieres" asp-action="Index">Matières & Programmes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Enseignants" asp-action="Create">Ajouter Enseignant</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ProgrammesHebdomadaires" asp-action="Index">Programmes & Séances</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
+using Microsoft.AspNetCore.Authorization;
 
 namespace eCampus.web.Controllers
 {
+    [Authorize(Roles = "RespPedago")]
     public class SeancesController : Controller
     {
         private readonly ApplicationDbContext _context;

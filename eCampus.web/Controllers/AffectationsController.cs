@@ -7,9 +7,11 @@ using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
 using eCampus.web.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace eCampus.web.Controllers
 {
+    [Authorize(Roles = "RespPedago")]
     public class AffectationsController : Controller
     {
         private readonly ApplicationDbContext _context;

@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using eCampus.web.Data;
 using eCampus.web.Models;
 using eCampus.web.Models.EAcademie;
+using Microsoft.AspNetCore.Authorization;
 
 namespace eCampus.web.Controllers
 {
+    [Authorize(Roles = "RespPedago")]
     public class EnseignantsController : Controller
     {
         private readonly ApplicationDbContext _context;

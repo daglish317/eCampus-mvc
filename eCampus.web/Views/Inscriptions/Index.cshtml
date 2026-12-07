@@ -15,6 +15,17 @@
     <a asp-controller="Classes" asp-action="Index" asp-route-niveauId="@classe.NiveauId" class="btn btn-secondary">Retour aux classes</a>
 </p>
 
+<p>
+    <a asp-action="Create" asp-route-classeId="@classe.Id" class="btn btn-primary">Inscrire un étudiant (manuel)</a>
+    <a asp-action="Import" asp-route-classeId="@classe.Id" class="btn btn-success">Importer une liste (CSV)</a>
+    <a asp-controller="Classes" asp-action="Index" asp-route-niveauId="@classe.NiveauId" class="btn btn-secondary">Retour aux classes</a>
+</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
 <table class="table">
     <thead>
         <tr>

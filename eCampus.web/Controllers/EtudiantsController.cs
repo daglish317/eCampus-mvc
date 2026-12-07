@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
+using Microsoft.AspNetCore.Authorization;
 
 namespace eCampus.web.Controllers
 {
+    [Authorize(Roles = "RespPedago")]
     public class EtudiantsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -47,5 +49,25 @@ namespace eCampus.web.Controllers
             }
             return View(etudiant);
         }
+
+        // GET: Etudiants/Details/5
+public async Task<IActionResult> Details(int? id)
+{
+    if (id == null) return NotFound();
+
+    // On charge l'étudiant AVEC ses inscriptions, et pour chaque inscription, 
+    // on charge la classe, le niveau et l'année académique.
+    var etudiant = await _context.Etudiants
+        .Include(e => e.Inscriptions)
+            .ThenInclude(i => i.Classe)
+                .ThenInclude(c => c.Niveau)
+        .Include(e => e.Inscriptions)
+            .ThenInclude(i => i.AnneeAcademique)
+        .FirstOrDefaultAsync(m => m.Id == id);
+
+    if (etudiant == null) return NotFound();
+
+    return View(etudiant);
+}
     }
 }
