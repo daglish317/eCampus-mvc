@@ -9,6 +9,11 @@ using eCampus.web.Common;
 namespace eCampus.web.Controllers
 {
     [Authorize(Roles = Roles.ResponsablePedagogique)]
+using Microsoft.AspNetCore.Authorization; 
+
+namespace eCampus.web.Controllers
+{
+    [Authorize(Roles = "RespPedago")]
     public class NiveauxController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -44,4 +49,5 @@ namespace eCampus.web.Controllers
             return View(niveau);
         }
     }
+}
 }

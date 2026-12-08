@@ -9,6 +9,7 @@ using eCampus.web.Common;
 using eCampus.web.Data;
 using eCampus.web.Models.EAcademie;
 using eCampus.web.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace eCampus.web.Controllers
 {
@@ -16,6 +17,7 @@ namespace eCampus.web.Controllers
     // Sans cette protection, n'importe qui pouvait modifier les droits des enseignants.
         // La gestion des affectations relève du responsable pédagogique
     [Authorize(Roles = Roles.ResponsablePedagogique)]
+    [Authorize(Roles = "RespPedago")]
     public class AffectationsController : Controller
     {
         private readonly ApplicationDbContext _context;

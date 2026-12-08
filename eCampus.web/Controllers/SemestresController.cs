@@ -11,6 +11,10 @@ using eCampus.web.Common;
 namespace eCampus.web.Controllers
 {
     [Authorize(Roles = Roles.ResponsablePedagogique)]
+
+namespace eCampus.web.Controllers
+{
+    [Authorize(Roles = "RespPedago")]
     public class SemestresController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -74,4 +78,5 @@ namespace eCampus.web.Controllers
             return View(semestre);
         }
     }
+}
 }

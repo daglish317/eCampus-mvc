@@ -26,8 +26,7 @@
             <td>@item.Nom</td>
             <td>@item.Prenom</td>
             <td>
-                <!-- On ajoutera le bouton d'inscription plus tard -->
-                <span class="text-muted">(Voir profil)</span>
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Voir profil</a>
             </td>
         </tr>
 }

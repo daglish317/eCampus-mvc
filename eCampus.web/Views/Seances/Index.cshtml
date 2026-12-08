@@ -1,0 +1,41 @@
+@using eCampus.web.Models.EAcademie
+@model IEnumerable<Seance>
+
+@{
+    ViewData["Title"] = "Séances";
+    var progHebdo = ViewBag.ProgrammeHebdo as ProgrammeHebdomadaire;
+}
+
+<h1>Séances du programme (@progHebdo.Niveau.Libelle) - @(progHebdo.EstPubliee ? "Publié" : "Brouillon")</h1>
+
+<p>
+    @if(!progHebdo.EstPubliee) {
+        <a asp-action="Create" asp-route-programmeHebdoId="@progHebdo.Id" class="btn btn-primary">Ajouter une séance</a>
+    }
+    <a asp-controller="ProgrammesHebdomadaires" asp-action="Index" class="btn btn-secondary">Retour aux imports</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Heure</th>
+            <th>Durée</th>
+            <th>Matière</th>
+            <th>Enseignant</th>
+            <th>Salle</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Date.ToShortDateString()</td>
+            <td>@item.HeureDebut.ToString(@"hh\:mm")</td>
+            <td>@item.Duree.TotalHours h</td>
+            <td>@item.Programme?.Matiere?.Libelle</td>
+            <td>@item.Enseignant?.ApplicationUser?.Nom @item.Enseignant?.ApplicationUser?.Prenom</td>
+            <td>@item.Salle</td>
+        </tr>
+}
+    </tbody>
+</table>

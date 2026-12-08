@@ -12,6 +12,11 @@ using eCampus.web.Common;
 namespace eCampus.web.Controllers
 {   
     [Authorize(Roles = Roles.ResponsablePedagogique)]
+using Microsoft.AspNetCore.Authorization; 
+
+namespace eCampus.web.Controllers
+{
+    [Authorize(Roles = "RespPedago")]
     public class AnneesAcademiquesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -97,4 +102,5 @@ public async Task<IActionResult> Activer(int id)
     return RedirectToAction(nameof(Index));
 }
     }
+}
 }

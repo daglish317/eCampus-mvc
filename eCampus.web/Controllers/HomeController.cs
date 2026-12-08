@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using eCampus.web.Models.EAcademie;
 using eCampus.web.Models;
 
+
 namespace eCampus.web.Controllers;
 
 public class HomeController : Controller
