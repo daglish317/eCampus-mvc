@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+﻿<<<<<<< HEAD
 ﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -277,21 +277,6 @@
         </div>
     </header>
 
-<<<<<<< HEAD
-    <main id="contenu" class="mx-auto w-full max-w-7xl px-4 py-6">
-        @if (TempData["Success"] is string success)
-        {
-            <div class="mb-4 rounded border border-green-200 bg-green-50 p-3 text-green-800">@success</div>
-        }
-        @if (TempData["Error"] is string error)
-        {
-            <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-red-800">@error</div>
-        }
-        @if (TempData["Warning"] is string warning)
-        {
-            <div class="mb-4 rounded border border-amber-200 bg-amber-50 p-3 text-amber-800">@warning</div>
-        }
-=======
     @* Messages de retour après une action *@
     @if (TempData["Success"] != null)
     {
@@ -322,17 +307,10 @@
 
     @* flex-1 pousse le pied de page en bas même si la page est courte *@
     <main id="main-content" class="flex-1">
->>>>>>> a11bfb76e86b9c01e3831175b2fc2cf37722b8fe
         @RenderBody()
     </main>
 
     <footer class="border-t border-slate-200 bg-white">
-<<<<<<< HEAD
-        <div class="mx-auto max-w-7xl px-4 py-4 text-sm text-slate-600">
-            eCampus — Plateforme de gestion et de suivi des activités académiques
-        </div>
-    </footer>
-=======
         <div class="mx-auto max-w-7xl px-4 py-6">
             <p class="text-sm text-slate-500">
                 &copy; @DateTime.Now.Year eCampus — Projet Licence 3
@@ -343,12 +321,6 @@
     @* Ouverture/fermeture du menu mobile *@
     <script>
         (function () {
-            const bouton = document.getElementById('menu-toggle');
-            const menu = document.getElementById('mobile-menu');
-            if (!bouton || !menu) return;
-
-            bouton.addEventListener('click', function () {
-                const estOuvert = bouton.getAttribute('aria-expanded') === 'true';
                 bouton.setAttribute('aria-expanded', String(!estOuvert));
                 menu.classList.toggle('hidden');
                 menu.classList.toggle('flex');
@@ -357,7 +329,6 @@
     </script>
 
     @* Permet aux vues d'ajouter leurs scripts (validation côté client, etc.) *@
->>>>>>> a11bfb76e86b9c01e3831175b2fc2cf37722b8fe
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
