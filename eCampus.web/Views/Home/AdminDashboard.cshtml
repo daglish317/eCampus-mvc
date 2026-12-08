@@ -1,0 +1,38 @@
+@model AdminDashboardVm
+@{
+    ViewData["Title"] = "Tableau de bord administrateur";
+}
+<h1 class="text-2xl font-semibold mb-4">Tableau de bord — Administrateur système</h1>
+
+<div class="grid gap-4 md:grid-cols-3 mb-6">
+    <div class="rounded border bg-white p-4">
+        <div class="text-sm text-slate-600">Total comptes</div>
+        <div class="text-3xl font-bold">@Model.Total</div>
+    </div>
+    <div class="rounded border bg-white p-4">
+        <div class="text-sm text-slate-600">Actifs</div>
+        <div class="text-3xl font-bold text-green-700">@Model.Actifs</div>
+    </div>
+    <div class="rounded border bg-white p-4">
+        <div class="text-sm text-slate-600">Désactivés</div>
+        <div class="text-3xl font-bold text-red-700">@Model.Desactives</div>
+    </div>
+</div>
+
+<div class="rounded border bg-white p-4 mb-6">
+    <h2 class="font-semibold mb-2">Répartition par rôle</h2>
+    <ul class="list-disc pl-5">
+        @foreach (var kv in Model.ParRole)
+        {
+            <li><strong>@kv.Key</strong> : @kv.Value</li>
+        }
+    </ul>
+</div>
+
+<div class="rounded border bg-white p-4">
+    <div class="flex items-center justify-between mb-2">
+        <h2 class="font-semibold">Comptes (aperçu)</h2>
+        <a class="text-blue-700 underline" asp-controller="AdminUsers" asp-action="Index">Gérer tous les comptes</a>
+    </div>
+    <p class="text-sm text-slate-600">Utilisez "Gérer tous les comptes" pour créer, désactiver ou réactiver.</p>
+</div>

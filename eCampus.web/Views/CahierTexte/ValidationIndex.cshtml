@@ -1,0 +1,21 @@
+@model List<EntreeCahierTexte>
+@{
+    ViewData["Title"] = "Validation des cahiers";
+}
+<h1 class="text-2xl font-semibold mb-4">Cahiers en attente de validation</h1>
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Soumis le</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Séance</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1"></th></tr></thead>
+<tbody>
+@foreach (var e in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@e.SoumisLeUtc?.ToLocalTime()</td>
+        <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Niveau?.Libelle</td>
+        <td class="border px-2 py-1">@e.Seance?.DateSeance @e.Seance?.HeureDebut-@e.Seance?.HeureFin</td>
+        <td class="border px-2 py-1">@e.AuteurEnseignant?.User?.Nom @e.AuteurEnseignant?.User?.Prenom</td>
+        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="Details" asp-route-id="@e.Id">Ouvrir</a></td>
+    </tr>
+}
+</tbody>
+</table>

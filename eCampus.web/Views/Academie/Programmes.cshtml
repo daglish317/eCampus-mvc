@@ -1,0 +1,59 @@
+@model List<Programme>
+@{
+    ViewData["Title"] = "Programmes";
+    var annees = (List<AnneeAcademique>)ViewBag.Annees;
+    var matieres = (List<Matiere>)ViewBag.Matieres;
+    var niveaux = (List<Niveau>)ViewBag.Niveaux;
+    var semestres = (List<Semestre>)ViewBag.Semestres;
+}
+<h1 class="text-xl font-semibold mb-3">Programmes (Matière + Niveau + Semestre + Année)</h1>
+
+<form method="get" class="mb-4">
+    <label>Filtrer par année :</label>
+    <select name="anneeId" class="border rounded px-2 py-1">
+        <option value="">Toutes</option>
+        @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
+    </select>
+    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
+</form>
+
+<div class="bg-white border rounded p-4 mb-4">
+    <h2 class="font-semibold mb-2">Créer un programme</h2>
+    <form asp-action="CreateProgramme" method="post" class="grid gap-2 md:grid-cols-2">
+        @Html.AntiForgeryToken()
+        <select name="anneeId" class="border rounded px-2 py-1" required>
+            <option value="">Année...</option>
+            @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
+        </select>
+        <select name="semestreId" class="border rounded px-2 py-1" required>
+            <option value="">Semestre...</option>
+            @foreach (var s in semestres){ <option value="@s.Id">@s.AnneeAcademique?.Libelle - @s.Libelle</option> }
+        </select>
+        <select name="niveauId" class="border rounded px-2 py-1" required>
+            <option value="">Niveau...</option>
+            @foreach (var n in niveaux){ <option value="@n.Id">@n.Libelle</option> }
+        </select>
+        <select name="matiereId" class="border rounded px-2 py-1" required>
+            <option value="">Matière...</option>
+            @foreach (var m in matieres){ <option value="@m.Id">@m.Code - @m.Libelle</option> }
+        </select>
+        <input name="code" placeholder="Code (optionnel)" class="border rounded px-2 py-1" />
+        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
+    </form>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Année</th><th class="border px-2 py-1">Semestre</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Code</th></tr></thead>
+<tbody>
+@foreach (var p in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@p.AnneeAcademique?.Libelle</td>
+        <td class="border px-2 py-1">@p.Semestre?.Libelle</td>
+        <td class="border px-2 py-1">@p.Niveau?.Libelle</td>
+        <td class="border px-2 py-1">@p.Matiere?.Code - @p.Matiere?.Libelle</td>
+        <td class="border px-2 py-1">@p.Code</td>
+    </tr>
+}
+</tbody>
+</table>

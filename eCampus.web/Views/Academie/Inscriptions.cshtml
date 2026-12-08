@@ -1,0 +1,44 @@
+@model List<Inscription>
+@{
+    ViewData["Title"] = "Inscriptions";
+    var annees = (List<AnneeAcademique>)ViewBag.Annees;
+    var classes = (List<Classe>)ViewBag.Classes;
+    var etudiants = (List<Etudiant>)ViewBag.Etudiants;
+}
+<h1 class="text-xl font-semibold mb-3">Inscriptions des étudiants</h1>
+
+<div class="bg-white border rounded p-4 mb-4">
+    <h2 class="font-semibold mb-2">Inscrire un étudiant</h2>
+    <form asp-action="Inscrire" method="post" class="grid gap-2 md:grid-cols-2">
+        @Html.AntiForgeryToken()
+        <select name="etudiantId" class="border rounded px-2 py-1" required>
+            <option value="">Étudiant...</option>
+            @foreach (var e in etudiants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom (@e.Matricule)</option> }
+        </select>
+        <select name="classeId" class="border rounded px-2 py-1" required>
+            <option value="">Classe...</option>
+            @foreach (var c in classes){ <option value="@c.Id">@c.Niveau?.Libelle - @c.Libelle</option> }
+        </select>
+        <select name="anneeId" class="border rounded px-2 py-1" required>
+            <option value="">Année académique...</option>
+            @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
+        </select>
+        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Inscrire</button>
+    </form>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Matricule</th><th class="border px-2 py-1">Classe</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Année</th></tr></thead>
+<tbody>
+@foreach (var i in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@i.Etudiant?.User?.Nom @i.Etudiant?.User?.Prenom</td>
+        <td class="border px-2 py-1">@i.Etudiant?.Matricule</td>
+        <td class="border px-2 py-1">@i.Classe?.Libelle</td>
+        <td class="border px-2 py-1">@i.Classe?.Niveau?.Libelle</td>
+        <td class="border px-2 py-1">@i.AnneeAcademique?.Libelle</td>
+    </tr>
+}
+</tbody>
+</table>

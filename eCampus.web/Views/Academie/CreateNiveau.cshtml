@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Créer un niveau"; }
+<h1 class="text-xl font-semibold mb-3">Créer un niveau</h1>
+<form asp-action="CreateNiveau" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
+<div><label class="block">Libellé</label><input name="libelle" class="w-full border rounded px-2 py-1" required /></div>
+<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
+</form>

@@ -1,0 +1,35 @@
+@model List<Seance>
+@{
+    ViewData["Title"] = "Mes séances";
+}
+<h1 class="text-2xl font-semibold mb-4">Mes séances publiées</h1>
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Statut cahier</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var s in Model)
+{
+    var statut = s.EntreeCahier?.Statut.ToString() ?? "NonRempli";
+    <tr>
+        <td class="border px-2 py-1">@s.DateSeance</td>
+        <td class="border px-2 py-1">@s.HeureDebut - @s.HeureFin</td>
+        <td class="border px-2 py-1">@s.ProgrammeHebdomadaire?.Programme?.Matiere?.Code - @s.ProgrammeHebdomadaire?.Programme?.Matiere?.Libelle</td>
+        <td class="border px-2 py-1">@s.Salle</td>
+        <td class="border px-2 py-1">@statut</td>
+        <td class="border px-2 py-1">
+            @if (s.DateSeance <= DateOnly.FromDateTime(DateTime.Today))
+            {
+                <form asp-action="Ouvrir" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="seanceId" value="@s.Id" />
+                    <button class="border rounded px-2 py-1" type="submit">Ouvrir / Remplir</button>
+                </form>
+            }
+            else
+            {
+                <span class="text-slate-500">À venir</span>
+            }
+        </td>
+    </tr>
+}
+</tbody>
+</table>

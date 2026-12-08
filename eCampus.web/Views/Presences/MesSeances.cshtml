@@ -1,0 +1,18 @@
+@model List<eCampus.web.Models.Seance>
+@{ ViewData["Title"] = "Mes séances (présence)"; }
+<h1 class="text-2xl font-semibold mb-4">Mes séances — prise de présence</h1>
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var s in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@s.DateSeance</td>
+        <td class="border px-2 py-1">@s.HeureDebut - @s.HeureFin</td>
+        <td class="border px-2 py-1">@s.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@s.Salle</td>
+        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="Feuille" asp-route-seanceId="@s.Id">Feuille de présence</a></td>
+    </tr>
+}
+</tbody>
+</table>

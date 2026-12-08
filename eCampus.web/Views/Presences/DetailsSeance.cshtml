@@ -1,0 +1,58 @@
+@model List<FeuillePresence>
+@{
+    var seance = (eCampus.web.Models.Seance)ViewBag.Seance;
+    ViewData["Title"] = "Détail présence séance";
+}
+<h1 class="text-2xl font-semibold mb-3">Détail présence — séance</h1>
+<div class="bg-white border rounded p-4 mb-4 text-sm">
+    <p><strong>Matière :</strong> @seance.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</p>
+    <p><strong>Date :</strong> @seance.DateSeance @seance.HeureDebut - @seance.HeureFin</p>
+    <p><strong>Salle :</strong> @seance.Salle</p>
+</div>
+
+<table class="min-w-full border bg-white text-sm mb-4">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">H. présence</th><th class="border px-2 py-1">H. absence</th><th class="border px-2 py-1">Correction (RP)</th></tr></thead>
+<tbody>
+@foreach (var f in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@f.Etudiant?.User?.Nom @f.Etudiant?.User?.Prenom</td>
+        <td class="border px-2 py-1">@f.Statut</td>
+        <td class="border px-2 py-1">@f.HeuresPresence</td>
+        <td class="border px-2 py-1">@f.HeuresAbsence</td>
+        <td class="border px-2 py-1">
+            <form asp-action="Corriger" method="post" class="flex flex-wrap gap-1 items-center">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="feuilleId" value="@f.Id" />
+                <input type="hidden" name="seanceId" value="@seance.Id" />
+                <select name="nouveauStatut" class="border rounded px-1 py-1">
+                    <option value="Present" selected="@(f.Statut==StatutPresence.Present)">Présent</option>
+                    <option value="Absent" selected="@(f.Statut==StatutPresence.Absent)">Absent</option>
+                    <option value="AbsencePartielle" selected="@(f.Statut==StatutPresence.AbsencePartielle)">Absence partielle</option>
+                </select>
+                <input type="number" step="0.5" min="0" name="heuresAbsence" value="@f.HeuresAbsence" class="border rounded px-1 py-1 w-20" />
+                <input type="text" name="motif" placeholder="Motif" class="border rounded px-1 py-1" />
+                <button class="border rounded px-2 py-1" type="submit">Corriger</button>
+            </form>
+        </td>
+    </tr>
+}
+</tbody>
+</table>
+
+<h2 class="font-semibold mb-2">Historique des corrections</h2>
+@foreach (var f in Model)
+{
+    if (f.Corrections?.Any() == true)
+    {
+        <div class="mb-2 text-sm">
+            <strong>@f.Etudiant?.User?.Nom @f.Etudiant?.User?.Prenom</strong>
+            <ul class="list-disc pl-5">
+                @foreach (var c in f.Corrections.OrderBy(x => x.DateCorrectionUtc))
+                {
+                    <li>@c.DateCorrectionUtc.ToLocalTime() — @c.Auteur?.Nom @c.Auteur?.Prenom : @c.AncienStatut (@c.AnciennesHeuresAbsence h abs) → @c.NouveauStatut (@c.NouvellesHeuresAbsence h abs) @if(!string.IsNullOrWhiteSpace(c.Motif)){<text> | Motif: @c.Motif</text>}</li>
+                }
+            </ul>
+        </div>
+    }
+}

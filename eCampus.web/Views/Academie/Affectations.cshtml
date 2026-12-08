@@ -1,0 +1,56 @@
+@model List<AffectationEnseignant>
+@{
+    ViewData["Title"] = "Affectations enseignants";
+    var programmes = (List<Programme>)ViewBag.Programmes;
+    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
+}
+<h1 class="text-xl font-semibold mb-3">Affectations enseignants aux programmes</h1>
+
+<div class="bg-white border rounded p-4 mb-4">
+    <h2 class="font-semibold mb-2">Affecter un enseignant</h2>
+    <form asp-action="Affecter" method="post" class="grid gap-2 md:grid-cols-2">
+        @Html.AntiForgeryToken()
+        <select name="enseignantId" class="border rounded px-2 py-1" required>
+            <option value="">Enseignant...</option>
+            @foreach (var e in enseignants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom (@e.User?.Email)</option> }
+        </select>
+        <select name="programmeId" class="border rounded px-2 py-1" required>
+            <option value="">Programme...</option>
+            @foreach (var p in programmes){ <option value="@p.Id">@p.AnneeAcademique?.Libelle - @p.Niveau?.Libelle - @p.Matiere?.Code</option> }
+        </select>
+        <div>
+            <label class="block text-sm">Date de début</label>
+            <input type="date" name="dateDebut" class="border rounded px-2 py-1 w-full" required />
+        </div>
+        <div class="flex items-end">
+            <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Affecter</button>
+        </div>
+    </form>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Programme</th><th class="border px-2 py-1">Début</th><th class="border px-2 py-1">Fin</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var a in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@a.Enseignant?.User?.Nom @a.Enseignant?.User?.Prenom</td>
+        <td class="border px-2 py-1">@a.Programme?.Niveau?.Libelle - @a.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@a.DateDebut</td>
+        <td class="border px-2 py-1">@(a.DateFin?.ToString() ?? "Active")</td>
+        <td class="border px-2 py-1">
+            @if (a.DateFin == null)
+            {
+                <form asp-action="CloturerAffectation" method="post" class="flex gap-1 items-center">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@a.Id" />
+                    <input type="hidden" name="programmeId" value="@a.ProgrammeId" />
+                    <input type="date" name="dateFin" class="border rounded px-1 py-1" required />
+                    <button class="border rounded px-2 py-1" type="submit">Clôturer</button>
+                </form>
+            }
+        </td>
+    </tr>
+}
+</tbody>
+</table>

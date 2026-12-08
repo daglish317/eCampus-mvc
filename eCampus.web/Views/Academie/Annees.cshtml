@@ -1,0 +1,20 @@
+@model List<AnneeAcademique>
+@{ ViewData["Title"] = "Années académiques"; }
+<h1 class="text-xl font-semibold mb-3">Années académiques</h1>
+<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateAnnee">Nouvelle année</a></p>
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Libellé</th><th class="border px-2 py-1">Début</th><th class="border px-2 py-1">Fin</th><th class="border px-2 py-1">Active</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var a in Model){
+<tr>
+<td class="border px-2 py-1">@a.Libelle</td>
+<td class="border px-2 py-1">@a.DateDebut</td>
+<td class="border px-2 py-1">@a.DateFin</td>
+<td class="border px-2 py-1">@(a.EstActive?"Oui":"Non")</td>
+<td class="border px-2 py-1">
+@if(!a.EstActive){
+<form asp-action="ActiverAnnee" method="post" class="inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@a.Id"/><button class="border rounded px-2 py-1" type="submit">Activer</button></form>
+}
+</td>
+</tr>}
+</tbody></table>

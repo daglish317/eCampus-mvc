@@ -1,0 +1,47 @@
+@model List<ProgrammeHebdomadaire>
+@{
+    ViewData["Title"] = "Programmes hebdomadaires";
+    var programmes = (List<Programme>)ViewBag.Programmes;
+}
+<h1 class="text-xl font-semibold mb-3">Programmes hebdomadaires</h1>
+
+<div class="bg-white border rounded p-4 mb-4">
+    <h2 class="font-semibold mb-2">Créer un programme hebdomadaire</h2>
+    <form asp-action="CreateProgrammeHebdo" method="post" class="grid gap-2 md:grid-cols-2">
+        @Html.AntiForgeryToken()
+        <select name="programmeId" class="border rounded px-2 py-1" required>
+            <option value="">Programme...</option>
+            @foreach (var p in programmes){ <option value="@p.Id">@p.AnneeAcademique?.Libelle - @p.Niveau?.Libelle - @p.Matiere?.Code</option> }
+        </select>
+        <div></div>
+        <div><label class="block text-sm">Début semaine</label><input type="date" name="semaineDebut" class="border rounded px-2 py-1 w-full" required /></div>
+        <div><label class="block text-sm">Fin semaine</label><input type="date" name="semaineFin" class="border rounded px-2 py-1 w-full" required /></div>
+        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
+    </form>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Programme</th><th class="border px-2 py-1">Semaine</th><th class="border px-2 py-1">Publié</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var p in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@p.Programme?.Niveau?.Libelle - @p.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@p.SemaineDebut → @p.SemaineFin</td>
+        <td class="border px-2 py-1">@(p.EstPublie ? $"Oui ({p.PublieLeUtc:u})" : "Non")</td>
+        <td class="border px-2 py-1">
+            @if (!p.EstPublie)
+            {
+                <form asp-action="PublierProgrammeHebdo" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <input type="hidden" name="programmeId" value="@p.ProgrammeId" />
+                    <button class="border rounded px-2 py-1" type="submit">Publier</button>
+                </form>
+            }
+            <a class="underline text-blue-700 ml-2" asp-action="Seances" asp-route-programmeHebdoId="@p.Id">Séances</a>
+        </td>
+    </tr>
+}
+</tbody>
+</table>

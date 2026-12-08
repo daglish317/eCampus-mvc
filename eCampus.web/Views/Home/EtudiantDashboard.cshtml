@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Tableau de bord étudiant";
+}
+<h1 class="text-2xl font-semibold mb-4">Tableau de bord — Étudiant</h1>
+<div class="grid gap-4 md:grid-cols-2">
+    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="CahierTexte" asp-action="Consultation">
+        <h2 class="font-semibold">e-TextBook</h2>
+        <p class="text-sm text-slate-600">Consulter les cahiers validés.</p>
+    </a>
+    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="Presences" asp-action="MesPresences">
+        <h2 class="font-semibold">Mes présences</h2>
+        <p class="text-sm text-slate-600">Voir mes heures, absences et taux de présence.</p>
+    </a>
+    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="Babillard" asp-action="Index">
+        <h2 class="font-semibold">Babillard</h2>
+        <p class="text-sm text-slate-600">Consulter les annonces.</p>
+    </a>
+</div>

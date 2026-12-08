@@ -1,0 +1,12 @@
+@model AnneeAcademique
+@{ ViewData["Title"] = "Créer une année académique"; }
+<h1 class="text-xl font-semibold mb-3">Créer une année académique</h1>
+<form asp-action="CreateAnnee" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
+<div><label asp-for="Libelle"></label><input asp-for="Libelle" class="w-full border rounded px-2 py-1" /><span asp-validation-for="Libelle" class="text-red-700"></span></div>
+<div><label asp-for="DateDebut"></label><input asp-for="DateDebut" type="date" class="w-full border rounded px-2 py-1" /></div>
+<div><label asp-for="DateFin"></label><input asp-for="DateFin" type="date" class="w-full border rounded px-2 py-1" /></div>
+<div class="flex items-center gap-2"><input asp-for="EstActive" type="checkbox" /><label asp-for="EstActive">Activer cette année</label></div>
+<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
+</form>

@@ -1,0 +1,69 @@
+@model List<Seance>
+@{
+    ViewData["Title"] = "Séances";
+    var hebdos = (List<ProgrammeHebdomadaire>)ViewBag.ProgrammesHebdo;
+    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
+    int? selected = ViewBag.Selected as int?;
+}
+<h1 class="text-xl font-semibold mb-3">Séances</h1>
+
+<form method="get" class="mb-4">
+    <label>Programme hebdomadaire :</label>
+    <select name="programmeHebdoId" class="border rounded px-2 py-1">
+        <option value="">Tous</option>
+        @foreach (var h in hebdos)
+        {
+            <option value="@h.Id" selected="@(selected == h.Id)">@h.Programme?.Niveau?.Libelle - @h.Programme?.Matiere?.Code (@h.SemaineDebut)</option>
+        }
+    </select>
+    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
+</form>
+
+<div class="bg-white border rounded p-4 mb-4">
+    <h2 class="font-semibold mb-2">Créer une séance</h2>
+    <form asp-action="CreateSeance" method="post" class="grid gap-2 md:grid-cols-2">
+        @Html.AntiForgeryToken()
+        <select name="programmeHebdoId" class="border rounded px-2 py-1" required>
+            <option value="">Programme hebdomadaire...</option>
+            @foreach (var h in hebdos){ <option value="@h.Id" selected="@(selected == h.Id)">@h.Programme?.Niveau?.Libelle - @h.Programme?.Matiere?.Code (@h.SemaineDebut)</option> }
+        </select>
+        <select name="enseignantId" class="border rounded px-2 py-1" required>
+            <option value="">Enseignant...</option>
+            @foreach (var e in enseignants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option> }
+        </select>
+        <div><label class="block text-sm">Date</label><input type="date" name="dateSeance" class="border rounded px-2 py-1 w-full" required /></div>
+        <div><label class="block text-sm">Salle</label><input name="salle" class="border rounded px-2 py-1 w-full" required /></div>
+        <div><label class="block text-sm">Heure début</label><input type="time" name="heureDebut" class="border rounded px-2 py-1 w-full" required /></div>
+        <div><label class="block text-sm">Heure fin</label><input type="time" name="heureFin" class="border rounded px-2 py-1 w-full" required /></div>
+        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
+    </form>
+    <p class="text-xs text-slate-600 mt-2">Règle : l'enseignant doit être affecté au programme à la date de la séance.</p>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Publié</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var s in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@s.DateSeance</td>
+        <td class="border px-2 py-1">@s.HeureDebut - @s.HeureFin</td>
+        <td class="border px-2 py-1">@s.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@s.Enseignant?.User?.Nom @s.Enseignant?.User?.Prenom</td>
+        <td class="border px-2 py-1">@s.Salle</td>
+        <td class="border px-2 py-1">@(s.EstPublie ? "Oui" : "Non")</td>
+        <td class="border px-2 py-1">
+            @if (!s.EstPublie)
+            {
+                <form asp-action="PublierSeance" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@s.Id" />
+                    <input type="hidden" name="programmeHebdoId" value="@s.ProgrammeHebdomadaireId" />
+                    <button class="border rounded px-2 py-1" type="submit">Publier</button>
+                </form>
+            }
+        </td>
+    </tr>
+}
+</tbody>
+</table>

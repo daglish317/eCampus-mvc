@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Publier une annonce";
+}
+<h1 class="text-2xl font-semibold mb-4">Publier une annonce</h1>
+<form asp-action="Create" method="post" class="max-w-2xl space-y-3 bg-white border rounded p-4">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-red-700"></div>
+    <div>
+        <label class="block font-medium">Titre</label>
+        <input name="titre" class="w-full border rounded px-3 py-2" required />
+    </div>
+    <div>
+        <label class="block font-medium">Contenu</label>
+        <textarea name="contenu" class="w-full border rounded px-3 py-2" rows="6" required></textarea>
+    </div>
+    <p class="text-sm text-slate-600">Une annonce publiée n'est pas modifiable directement. Pour corriger : supprimer puis republier.</p>
+    <div class="flex gap-2">
+        <button type="submit" class="rounded bg-slate-900 text-white px-4 py-2">Publier</button>
+        <a asp-action="Index" class="rounded border px-4 py-2">Annuler</a>
+    </div>
+</form>

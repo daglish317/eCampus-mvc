@@ -1,0 +1,57 @@
+@model List<FeuillePresence>
+@{
+    ViewData["Title"] = "Suivi des présences";
+    var annees = (List<AnneeAcademique>)ViewBag.Annees;
+    var classes = (List<Classe>)ViewBag.Classes;
+    var matieres = (List<Matiere>)ViewBag.Matieres;
+    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
+    var etudiants = (List<Etudiant>)ViewBag.Etudiants;
+    var alertes = (List<AlerteAbsence>)ViewBag.Alertes;
+}
+<h1 class="text-2xl font-semibold mb-4">Suivi des présences (RP)</h1>
+
+@if (alertes.Any())
+{
+    <div class="mb-4 rounded border border-red-200 bg-red-50 p-4">
+        <h2 class="font-semibold mb-2">Alertes d'absence (seuil 15h)</h2>
+        <ul class="text-sm list-disc pl-5">
+        @foreach (var a in alertes)
+        {
+            <li>@a.Etudiant?.User?.Nom @a.Etudiant?.User?.Prenom (@a.Etudiant?.Matricule) — cumul @a.CumulHeuresAbsence h — année @a.AnneeAcademique?.Libelle — déclenchée le @a.DeclencheeLeUtc.ToLocalTime()</li>
+        }
+        </ul>
+    </div>
+}
+
+<form method="get" class="bg-white border rounded p-4 mb-4 grid gap-2 md:grid-cols-3 text-sm">
+    <select name="anneeId" class="border rounded px-2 py-1"><option value="">Année...</option>@foreach(var a in annees){<option value="@a.Id">@a.Libelle</option>}</select>
+    <select name="classeId" class="border rounded px-2 py-1"><option value="">Classe...</option>@foreach(var c in classes){<option value="@c.Id">@c.Niveau?.Libelle - @c.Libelle</option>}</select>
+    <select name="matiereId" class="border rounded px-2 py-1"><option value="">Matière...</option>@foreach(var m in matieres){<option value="@m.Id">@m.Code</option>}</select>
+    <select name="enseignantId" class="border rounded px-2 py-1"><option value="">Enseignant...</option>@foreach(var e in enseignants){<option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>}</select>
+    <select name="etudiantId" class="border rounded px-2 py-1"><option value="">Étudiant...</option>@foreach(var e in etudiants){<option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>}</select>
+    <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Filtrer</button>
+</form>
+
+<div class="mb-3 flex gap-2 text-sm">
+    <a class="border rounded px-3 py-1" asp-action="ExportCsv" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter CSV</a>
+    <a class="border rounded px-3 py-1" asp-action="ExportExcel" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter Excel</a>
+    <a class="border rounded px-3 py-1" asp-action="ExportPdf" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter PDF (imprimable)</a>
+</div>
+
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">H. présence</th><th class="border px-2 py-1">H. absence</th><th class="border px-2 py-1">Action</th></tr></thead>
+<tbody>
+@foreach (var f in Model)
+{
+    <tr>
+        <td class="border px-2 py-1">@f.Seance?.DateSeance</td>
+        <td class="border px-2 py-1">@f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
+        <td class="border px-2 py-1">@f.Etudiant?.User?.Nom @f.Etudiant?.User?.Prenom</td>
+        <td class="border px-2 py-1">@f.Statut</td>
+        <td class="border px-2 py-1">@f.HeuresPresence</td>
+        <td class="border px-2 py-1">@f.HeuresAbsence</td>
+        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="DetailsSeance" asp-route-seanceId="@f.SeanceId">Détail séance</a></td>
+    </tr>
+}
+</tbody>
+</table>

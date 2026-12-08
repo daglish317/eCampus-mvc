@@ -1,0 +1,31 @@
+@model List<EntreeCahierTexte>
+@{
+    ViewData["Title"] = "Cahiers validés";
+}
+<h1 class="text-2xl font-semibold mb-4">Cahiers validés (consultation)</h1>
+
+@if (!Model.Any())
+{
+    <p class="text-slate-700">Aucun cahier validé disponible pour votre inscription active (ou aucune inscription active).</p>
+}
+else
+{
+    <table class="min-w-full border bg-white text-sm">
+    <thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Contenu enseigné</th><th class="border px-2 py-1">Activités réalisées</th><th class="border px-2 py-1">Activités prévues</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model)
+    {
+        <tr>
+            <td class="border px-2 py-1">@e.Seance?.DateSeance</td>
+            <td class="border px-2 py-1">@e.Seance?.HeureDebut - @e.Seance?.HeureFin</td>
+            <td class="border px-2 py-1">@e.Seance?.Salle</td>
+            <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code - @e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Libelle</td>
+            <td class="border px-2 py-1">@e.AuteurEnseignant?.User?.Nom @e.AuteurEnseignant?.User?.Prenom</td>
+            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ContenuEnseigne</td>
+            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ActivitesRealisees</td>
+            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ActivitesPrevues</td>
+        </tr>
+    }
+    </tbody>
+    </table>
+}

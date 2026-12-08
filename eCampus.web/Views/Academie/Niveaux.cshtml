@@ -1,0 +1,7 @@
+@model List<Niveau>
+@{ ViewData["Title"] = "Niveaux"; }
+<h1 class="text-xl font-semibold mb-3">Niveaux</h1>
+<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateNiveau">Nouveau niveau</a></p>
+<ul class="bg-white border rounded divide-y">
+@foreach(var n in Model){ <li class="px-3 py-2">@n.Libelle</li> }
+</ul>

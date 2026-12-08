@@ -1,0 +1,6 @@
+@model List<Semestre>
+@{ ViewData["Title"] = "Semestres"; var annees = (List<AnneeAcademique>)ViewBag.Annees; }
+<h1 class="text-xl font-semibold mb-3">Semestres</h1>
+<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateSemestre">Nouveau semestre</a></p>
+<table class="min-w-full border bg-white text-sm"><thead class="bg-slate-100"><tr><th class="border px-2 py-1">Année</th><th class="border px-2 py-1">Semestre</th></tr></thead>
+<tbody>@foreach(var s in Model){<tr><td class="border px-2 py-1">@s.AnneeAcademique?.Libelle</td><td class="border px-2 py-1">@s.Libelle</td></tr>}</tbody></table>

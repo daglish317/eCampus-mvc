@@ -1,0 +1,8 @@
+@model List<Classe>
+@{ ViewData["Title"] = "Classes"; var niveaux = (List<Niveau>)ViewBag.Niveaux; }
+<h1 class="text-xl font-semibold mb-3">Classes</h1>
+<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateClasse">Nouvelle classe</a></p>
+<table class="min-w-full border bg-white text-sm">
+<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Classe</th></tr></thead>
+<tbody>@foreach(var c in Model){<tr><td class="border px-2 py-1">@c.Niveau?.Libelle</td><td class="border px-2 py-1">@c.Libelle</td></tr>}</tbody>
+</table>

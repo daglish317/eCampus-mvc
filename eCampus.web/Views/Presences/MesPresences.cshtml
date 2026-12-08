@@ -1,0 +1,46 @@
+@model List<FeuillePresence>
+@{
+    ViewData["Title"] = "Mes présences";
+    var annees = (List<AnneeAcademique>)ViewBag.Annees;
+}
+<h1 class="text-2xl font-semibold mb-4">Mes présences</h1>
+
+<form method="get" class="mb-4">
+    <label>Année académique :</label>
+    <select name="anneeId" class="border rounded px-2 py-1">
+        <option value="">(active / toutes)</option>
+        @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
+    </select>
+    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
+</form>
+
+<div class="grid gap-4 md:grid-cols-4 mb-4">
+    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures prévues</div><div class="text-2xl font-bold">@(ViewBag.Prevues ?? 0)</div></div>
+    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures de présence</div><div class="text-2xl font-bold text-green-700">@(ViewBag.Presence ?? 0)</div></div>
+    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures d'absence</div><div class="text-2xl font-bold text-red-700">@(ViewBag.Absence ?? 0)</div></div>
+    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Taux de présence</div><div class="text-2xl font-bold">@(ViewBag.Taux ?? 0)%</div></div>
+</div>
+
+@if (!Model.Any())
+{
+    <p>Aucune donnée de présence disponible.</p>
+}
+else
+{
+    <table class="min-w-full border bg-white text-sm">
+    <thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">H. présence</th><th class="border px-2 py-1">H. absence</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model)
+    {
+        <tr>
+            <td class="border px-2 py-1">@f.Seance?.DateSeance</td>
+            <td class="border px-2 py-1">@f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
+            <td class="border px-2 py-1">@f.Seance?.Enseignant?.User?.Nom @f.Seance?.Enseignant?.User?.Prenom</td>
+            <td class="border px-2 py-1">@f.Statut</td>
+            <td class="border px-2 py-1">@f.HeuresPresence</td>
+            <td class="border px-2 py-1">@f.HeuresAbsence</td>
+        </tr>
+    }
+    </tbody>
+    </table>
+}
