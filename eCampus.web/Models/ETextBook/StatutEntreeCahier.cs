@@ -8,16 +8,3 @@ public enum StatutEntreeCahier
     Valide = 3,
     Retourne = 4
 }
-
-public enum TypeDecisionCahier
-{
-    Valide = 1,
-    Retourne = 2
-}
-
-public enum StatutPresence
-{
-    Present = 1,
-    Absent = 2,
-    AbsencePartielle = 3
-}

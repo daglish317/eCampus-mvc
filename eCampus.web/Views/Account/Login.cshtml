@@ -1,27 +1,84 @@
 ﻿@model LoginVm
-@{ ViewData["Title"] = "Connexion"; }
-<h1>Connexion</h1>
-<div class="row">
-  <div class="col-md-4">
-    <form asp-action="Login" method="post">
-      @Html.AntiForgeryToken()
-      <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-      <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" autocomplete="username" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-      </div>
-      <div class="mb-3">
-        <label asp-for="Password" class="form-label">Mot de passe</label>
-        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-      </div>
-      <div class="mb-3 form-check">
-        <input asp-for="RememberMe" class="form-check-input" />
-        <label asp-for="RememberMe" class="form-check-label">Se souvenir de moi</label>
-      </div>
-      <button type="submit" class="btn btn-primary">Se connecter</button>
-    </form>
-  </div>
-</div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@{ 
+    ViewData["Title"] = "Connexion"; 
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — eCampus</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Logo et titre -->
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-4">
+                <img src="~/image/WhatsApp Image 2026-12-07 at 1.34.48 PM.jpeg" alt="Logo eCampus" class="h-20 w-auto" />
+            </div>
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Bienvenue sur eCampus</h1>
+            <p class="text-slate-600">Connectez-vous à votre compte pour continuer</p>
+        </div>
+
+        <!-- Carte de connexion -->
+        <div class="card">
+            <form asp-action="Login" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                
+                <!-- Messages d'erreur -->
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-error">
+                        <div asp-validation-summary="ModelOnly" class="text-sm"></div>
+                    </div>
+                }
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Adresse e-mail</label>
+                    <input asp-for="Email" class="input" type="email" autocomplete="username" placeholder="votre.email@exemple.com" />
+                    <span asp-validation-for="Email" class="form-error"></span>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label">Mot de passe</label>
+                    <input asp-for="Password" class="input" type="password" autocomplete="current-password" placeholder="••••••••" />
+                    <span asp-validation-for="Password" class="form-error"></span>
+                </div>
+
+                <!-- Se souvenir de moi -->
+                <div class="flex items-center">
+                    <input asp-for="RememberMe" type="checkbox" class="checkbox" id="RememberMe" />
+                    <label for="RememberMe" class="ml-2 text-sm text-slate-700 cursor-pointer">Se souvenir de moi</label>
+                </div>
+
+                <!-- Bouton de connexion -->
+                <button type="submit" class="btn-primary w-full">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                        </svg>
+                        Se connecter
+                    </span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Liens supplémentaires -->
+        <div class="mt-6 text-center text-sm text-slate-600">
+            <p>Besoin d'aide ? Contactez votre administrateur</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center text-xs text-slate-500">
+            <p>© @DateTime.Now.Year eCampus. Tous droits réservés.</p>
+            <p class="mt-1">Plateforme de gestion et de suivi des activités académiques</p>
+        </div>
+    </div>
+
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

@@ -1,18 +1,122 @@
 @{
     ViewData["Title"] = "Tableau de bord enseignant";
 }
-<h1 class="text-2xl font-semibold mb-4">Tableau de bord — Enseignant</h1>
-<div class="grid gap-4 md:grid-cols-2">
-    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="CahierTexte" asp-action="MesSeances">
-        <h2 class="font-semibold">Mes séances / e-TextBook</h2>
-        <p class="text-sm text-slate-600">Consulter mes séances publiées et renseigner les cahiers.</p>
+
+<!-- Header avec logo et bienvenue -->
+<div class="mb-8">
+    <div class="flex items-center gap-4 mb-4">
+        <div class="avatar h-16 w-16 text-2xl bg-emerald-50 text-emerald-600 border-2 border-emerald-200">
+            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "E")
+        </div>
+        <div>
+            <h1 class="page-title mb-1">Bonjour, @User.Identity?.Name</h1>
+            <p class="text-slate-600">Bienvenue sur votre espace enseignant</p>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Mes séances / e-TextBook -->
+    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="CahierTexte" asp-action="MesSeances">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors duration-150">
+                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">Mes séances</h2>
+        <p class="text-sm text-slate-600">Gérer mes séances publiées et renseigner les cahiers de texte</p>
     </a>
-    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="Presences" asp-action="MesSeances">
-        <h2 class="font-semibold">e-Présence</h2>
-        <p class="text-sm text-slate-600">Faire l'appel pour mes séances.</p>
+
+    <!-- e-Présence -->
+    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="Presences" asp-action="MesSeances">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-emerald-50 flex items-center justify-center group-hover:bg-emerald-100 transition-colors duration-150">
+                <svg class="h-6 w-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+            </div>
+            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-Présence</h2>
+        <p class="text-sm text-slate-600">Faire l'appel et gérer les présences pour mes séances de cours</p>
     </a>
-    <a class="rounded border bg-white p-4 hover:bg-slate-50" asp-controller="Babillard" asp-action="Index">
-        <h2 class="font-semibold">Babillard</h2>
-        <p class="text-sm text-slate-600">Consulter les annonces.</p>
+
+    <!-- Babillard -->
+    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="Babillard" asp-action="Index">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-amber-50 flex items-center justify-center group-hover:bg-amber-100 transition-colors duration-150">
+                <svg class="h-6 w-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                </svg>
+            </div>
+            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-Babillard</h2>
+        <p class="text-sm text-slate-600">Consulter et publier des annonces pour vos classes</p>
     </a>
+</div>
+
+<!-- Statistiques rapides (optionnel) -->
+<div class="mt-8 grid gap-4 md:grid-cols-3">
+    <div class="card bg-blue-50 border-blue-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-blue-700 font-medium mb-1">Séances à venir</p>
+                <p class="text-2xl font-bold text-blue-900">-</p>
+            </div>
+            <svg class="h-10 w-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="card bg-emerald-50 border-emerald-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-emerald-700 font-medium mb-1">Appels en attente</p>
+                <p class="text-2xl font-bold text-emerald-900">-</p>
+            </div>
+            <svg class="h-10 w-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="card bg-amber-50 border-amber-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-amber-700 font-medium mb-1">Cahiers à remplir</p>
+                <p class="text-2xl font-bold text-amber-900">-</p>
+            </div>
+            <svg class="h-10 w-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Informations complémentaires -->
+<div class="mt-6 card bg-slate-50 border-slate-200">
+    <div class="flex items-start gap-3">
+        <svg class="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div>
+            <h3 class="font-semibold text-slate-900 mb-1">Rappel important</h3>
+            <p class="text-sm text-slate-600">
+                N'oubliez pas de remplir vos cahiers de texte et de faire l'appel après chaque séance. 
+                Pour toute assistance, contactez le responsable pédagogique.
+            </p>
+        </div>
+    </div>
 </div>

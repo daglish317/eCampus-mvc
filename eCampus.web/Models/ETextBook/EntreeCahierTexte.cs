@@ -2,16 +2,6 @@
 
 namespace eCampus.web.Models;
 
-public class CahierTexte
-{
-    public int Id { get; set; }
-    public int ProgrammeId { get; set; }
-    public Programme Programme { get; set; } = null!;
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
-
-    public ICollection<EntreeCahierTexte> Entrees { get; set; } = new List<EntreeCahierTexte>();
-}
-
 public class EntreeCahierTexte
 {
     public int Id { get; set; }
@@ -36,18 +26,4 @@ public class EntreeCahierTexte
     public string? SoumisParUserId { get; set; }
 
     public ICollection<DecisionCahierTexte> Decisions { get; set; } = new List<DecisionCahierTexte>();
-}
-
-public class DecisionCahierTexte
-{
-    public int Id { get; set; }
-    public int EntreeCahierTexteId { get; set; }
-    public EntreeCahierTexte EntreeCahierTexte { get; set; } = null!;
-
-    public TypeDecisionCahier TypeDecision { get; set; }
-    public string? Commentaire { get; set; }
-
-    public string AuteurUserId { get; set; } = string.Empty;
-    public ApplicationUser Auteur { get; set; } = null!;
-    public DateTime DateDecisionUtc { get; set; } = DateTime.UtcNow;
 }
