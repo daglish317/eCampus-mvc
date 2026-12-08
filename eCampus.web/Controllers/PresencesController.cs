@@ -1,4 +1,6 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.IO.Compression;
+using System.Security.Claims;
 using System.Text;
 using eCampus.web.Common;
 using eCampus.web.Data;
@@ -30,7 +32,7 @@ public class PresencesController : Controller
         var seances = await _db.Seances
             .Include(s => s.ProgrammeHebdomadaire).ThenInclude(ph => ph.Programme).ThenInclude(p => p.Matiere)
             .Include(s => s.ProgrammeHebdomadaire).ThenInclude(ph => ph.Programme).ThenInclude(p => p.Niveau)
-            .Where(s => s.EnseignantId == enseignant.Id && s.EstPublie)
+            .Where(s => s.EnseignantId == enseignant.Id && s.EstPublie && s.ProgrammeHebdomadaire.EstPublie)
             .OrderByDescending(s => s.DateSeance).ThenBy(s => s.HeureDebut)
             .ToListAsync();
         return View(seances);
@@ -109,9 +111,10 @@ public class PresencesController : Controller
     {
         var rows = await _svc.GetRapportAsync(anneeId, classeId, matiereId, enseignantId, etudiantId);
         var sb = new StringBuilder();
-        sb.AppendLine("Date;Matiere;Enseignant;Etudiant;Matricule;Statut;HeuresPresence;HeuresAbsence");
+        sb.AppendLine("Date;Matiere;Enseignant;Etudiant;Matricule;Statut;HeuresPrevues;HeuresPresence;HeuresAbsence");
         foreach (var r in rows)
         {
+            var heuresPrevues = (r.Seance.HeureFin - r.Seance.HeureDebut).TotalHours;
             sb.AppendLine(string.Join(';', new[] {
                 r.Seance.DateSeance.ToString("yyyy-MM-dd"),
                 Escape(r.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code),
@@ -119,8 +122,9 @@ public class PresencesController : Controller
                 Escape((r.Etudiant.User?.Nom ?? "")+" "+(r.Etudiant.User?.Prenom ?? "")),
                 Escape(r.Etudiant.Matricule),
                 r.Statut.ToString(),
-                r.HeuresPresence.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                r.HeuresAbsence.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                heuresPrevues.ToString(CultureInfo.InvariantCulture),
+                r.HeuresPresence.ToString(CultureInfo.InvariantCulture),
+                r.HeuresAbsence.ToString(CultureInfo.InvariantCulture)
             }));
         }
         return File(Encoding.UTF8.GetBytes(sb.ToString()), "text/csv; charset=utf-8", "rapport-presences.csv");
@@ -129,54 +133,52 @@ public class PresencesController : Controller
     [Authorize(Roles = AppRoles.ResponsablePedagogique)]
     public async Task<IActionResult> ExportExcel(int? anneeId, int? classeId, int? matiereId, int? enseignantId, int? etudiantId)
     {
-        // Export Excel-compatible (CSV avec extension .xls pour ouverture Excel) - format simple
         var rows = await _svc.GetRapportAsync(anneeId, classeId, matiereId, enseignantId, etudiantId);
-        var sb = new StringBuilder();
-        sb.AppendLine("Date\tMatiere\tEnseignant\tEtudiant\tMatricule\tStatut\tHeuresPresence\tHeuresAbsence");
+        var headers = new[] { "Date", "Matiere", "Enseignant", "Etudiant", "Matricule", "Statut", "HeuresPrevues", "HeuresPresence", "HeuresAbsence" };
+        var data = new List<string[]>();
         foreach (var r in rows)
         {
-            sb.AppendLine(string.Join('\t', new[] {
+            var heuresPrevues = (r.Seance.HeureFin - r.Seance.HeureDebut).TotalHours;
+            data.Add(new[]
+            {
                 r.Seance.DateSeance.ToString("yyyy-MM-dd"),
                 r.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code,
-                (r.Seance.Enseignant.User?.Nom ?? "")+" "+(r.Seance.Enseignant.User?.Prenom ?? ""),
-                (r.Etudiant.User?.Nom ?? "")+" "+(r.Etudiant.User?.Prenom ?? ""),
+                (r.Seance.Enseignant.User?.Nom ?? "") + " " + (r.Seance.Enseignant.User?.Prenom ?? ""),
+                (r.Etudiant.User?.Nom ?? "") + " " + (r.Etudiant.User?.Prenom ?? ""),
                 r.Etudiant.Matricule,
                 r.Statut.ToString(),
-                r.HeuresPresence.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                r.HeuresAbsence.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            }));
+                heuresPrevues.ToString(CultureInfo.InvariantCulture),
+                r.HeuresPresence.ToString(CultureInfo.InvariantCulture),
+                r.HeuresAbsence.ToString(CultureInfo.InvariantCulture)
+            });
         }
-        return File(Encoding.UTF8.GetBytes(sb.ToString()), "application/vnd.ms-excel", "rapport-presences.xls");
+
+        var bytes = BuildSimpleXlsx(headers, data);
+        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "rapport-presences.xlsx");
     }
 
     [Authorize(Roles = AppRoles.ResponsablePedagogique)]
     public async Task<IActionResult> ExportPdf(int? anneeId, int? classeId, int? matiereId, int? enseignantId, int? etudiantId)
     {
-        // Export HTML imprimable en PDF (navigateur -> Imprimer -> PDF). Simple et fonctionnel sans dépendance.
         var rows = await _svc.GetRapportAsync(anneeId, classeId, matiereId, enseignantId, etudiantId);
-        var sb = new StringBuilder();
-        sb.AppendLine("<html><head><meta charset='utf-8'><title>Rapport présences</title>");
-        sb.AppendLine("<style>body{font-family:Arial,sans-serif;font-size:12px} table{border-collapse:collapse;width:100%} th,td{border:1px solid #999;padding:4px}</style></head><body>");
-        sb.AppendLine("<h2>Rapport de présences - eCampus</h2>");
-        sb.AppendLine($"<p>Généré le {DateTime.Now:yyyy-MM-dd HH:mm}</p>");
-        sb.AppendLine("<table><thead><tr><th>Date</th><th>Matière</th><th>Enseignant</th><th>Étudiant</th><th>Matricule</th><th>Statut</th><th>H. présence</th><th>H. absence</th></tr></thead><tbody>");
+        var lines = new List<string>
+        {
+            "Rapport de présences - eCampus",
+            $"Généré le {DateTime.Now:yyyy-MM-dd HH:mm}",
+            "Colonnes: Date | Matière | Enseignant | Étudiant | Matricule | Statut | H.Prévues | H.Présence | H.Absence",
+            ""
+        };
         foreach (var r in rows)
         {
-            var enseignantNom = (r.Seance.Enseignant.User?.Nom ?? "") + " " + (r.Seance.Enseignant.User?.Prenom ?? "");
-            var etudiantNom = (r.Etudiant.User?.Nom ?? "") + " " + (r.Etudiant.User?.Prenom ?? "");
-            sb.Append("<tr>");
-            sb.Append($"<td>{r.Seance.DateSeance:yyyy-MM-dd}</td>");
-            sb.Append($"<td>{System.Net.WebUtility.HtmlEncode(r.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code)}</td>");
-            sb.Append($"<td>{System.Net.WebUtility.HtmlEncode(enseignantNom)}</td>");
-            sb.Append($"<td>{System.Net.WebUtility.HtmlEncode(etudiantNom)}</td>");
-            sb.Append($"<td>{System.Net.WebUtility.HtmlEncode(r.Etudiant.Matricule)}</td>");
-            sb.Append($"<td>{r.Statut}</td>");
-            sb.Append($"<td>{r.HeuresPresence}</td>");
-            sb.Append($"<td>{r.HeuresAbsence}</td>");
-            sb.AppendLine("</tr>");
+            var heuresPrevues = (r.Seance.HeureFin - r.Seance.HeureDebut).TotalHours;
+            var enseignantNom = ((r.Seance.Enseignant.User?.Nom ?? "") + " " + (r.Seance.Enseignant.User?.Prenom ?? "")).Trim();
+            var etudiantNom = ((r.Etudiant.User?.Nom ?? "") + " " + (r.Etudiant.User?.Prenom ?? "")).Trim();
+            lines.Add($"{r.Seance.DateSeance:yyyy-MM-dd} | {r.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code} | {enseignantNom} | {etudiantNom} | {r.Etudiant.Matricule} | {r.Statut} | {heuresPrevues.ToString(CultureInfo.InvariantCulture)} | {r.HeuresPresence.ToString(CultureInfo.InvariantCulture)} | {r.HeuresAbsence.ToString(CultureInfo.InvariantCulture)}");
         }
-        sb.AppendLine("</tbody></table><script>window.print()</script></body></html>");
-        return File(Encoding.UTF8.GetBytes(sb.ToString()), "text/html; charset=utf-8", "rapport-presences.html");
+        if (rows.Count == 0) lines.Add("Aucune donnée.");
+
+        var bytes = BuildSimplePdf(lines);
+        return File(bytes, "application/pdf", "rapport-presences.pdf");
     }
 
     // ETUDIANT
@@ -199,4 +201,138 @@ public class PresencesController : Controller
     }
 
     private static string Escape(string s) => "\"" + s.Replace("\"", "\"\"") + "\"";
+
+    private static byte[] BuildSimpleXlsx(string[] headers, List<string[]> rows)
+    {
+        static string CellRef(int colIndex, int rowIndex)
+        {
+            // supports A..Z
+            var col = ((char)('A' + colIndex)).ToString();
+            return col + rowIndex;
+        }
+        static string XmlEsc(string? v) => System.Security.SecurityElement.Escape(v ?? string.Empty) ?? string.Empty;
+
+        var sb = new StringBuilder();
+        sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+        sb.Append("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
+        sb.Append("<sheetData>");
+
+        int rowNum = 1;
+        sb.Append($"<row r=\"{rowNum}\">");
+        for (int c = 0; c < headers.Length; c++)
+            sb.Append($"<c r=\"{CellRef(c, rowNum)}\" t=\"inlineStr\"><is><t>{XmlEsc(headers[c])}</t></is></c>");
+        sb.Append("</row>");
+
+        foreach (var row in rows)
+        {
+            rowNum++;
+            sb.Append($"<row r=\"{rowNum}\">");
+            for (int c = 0; c < row.Length; c++)
+                sb.Append($"<c r=\"{CellRef(c, rowNum)}\" t=\"inlineStr\"><is><t>{XmlEsc(row[c])}</t></is></c>");
+            sb.Append("</row>");
+        }
+
+        sb.Append("</sheetData></worksheet>");
+        var sheetXml = sb.ToString();
+
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, true))
+        {
+            void Add(string path, string content, string? contentType = null)
+            {
+                var entry = zip.CreateEntry(path);
+                using var es = entry.Open();
+                var bytes = Encoding.UTF8.GetBytes(content);
+                es.Write(bytes, 0, bytes.Length);
+            }
+
+            Add("[Content_Types].xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+                "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+                "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+                "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>" +
+                "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>" +
+                "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
+                "</Types>");
+
+            Add("_rels/.rels",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+                "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>" +
+                "</Relationships>");
+
+            Add("xl/workbook.xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">" +
+                "<sheets><sheet name=\"Presences\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
+
+            Add("xl/_rels/workbook.xml.rels",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+                "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>" +
+                "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>" +
+                "</Relationships>");
+
+            Add("xl/styles.xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +
+                "<fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>" +
+                "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>" +
+                "<borders count=\"1\"><border/></borders>" +
+                "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>" +
+                "<cellXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/></cellXfs>" +
+                "</styleSheet>");
+
+            Add("xl/worksheets/sheet1.xml", sheetXml);
+        }
+
+        return ms.ToArray();
+    }
+
+    private static byte[] BuildSimplePdf(List<string> lines)
+    {
+        // Minimal PDF (single page, Helvetica). Enough for a downloadable .pdf report.
+        static string PdfEsc(string s) => s.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)").Replace("\r", " ").Replace("\n", " ");
+        static string ToLatin1(string s)
+        {
+            var chars = s.Select(c => c <= 255 ? c : '?').ToArray();
+            return new string(chars);
+        }
+
+        var text = new StringBuilder();
+        text.Append("BT /F1 9 Tf 40 800 Td 12 TL ");
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (i > 0) text.Append("T* ");
+            text.Append('(').Append(PdfEsc(ToLatin1(lines[i]))).Append(") Tj ");
+        }
+        text.Append("ET");
+        var content = text.ToString();
+        var contentBytes = Encoding.Latin1.GetBytes(content);
+
+        var objects = new List<string>();
+        objects.Add("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n");
+        objects.Add("2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n");
+        objects.Add("3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n");
+        objects.Add("4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n");
+        objects.Add($"5 0 obj << /Length {contentBytes.Length} >> stream\n{content}\nendstream endobj\n");
+
+        using var ms = new MemoryStream();
+        void Write(string s) { var b = Encoding.Latin1.GetBytes(s); ms.Write(b, 0, b.Length); }
+        Write("%PDF-1.4\n");
+        var offsets = new List<long>();
+        foreach (var obj in objects)
+        {
+            offsets.Add(ms.Position);
+            Write(obj);
+        }
+        var xrefPos = ms.Position;
+        Write($"xref\n0 {objects.Count + 1}\n");
+        Write("0000000000 65535 f \n");
+        foreach (var off in offsets)
+            Write($"{off:D10} 00000 n \n");
+        Write($"trailer << /Size {objects.Count + 1} /Root 1 0 R >>\nstartxref\n{xrefPos}\n%%EOF");
+        return ms.ToArray();
+    }
 }

@@ -1,4 +1,3 @@
-﻿<<<<<<< HEAD
 ﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,233 +13,6 @@
             <a asp-controller="Home" asp-action="Index" class="text-lg font-semibold tracking-tight">eCampus</a>
             <div class="order-2 md:order-3">
                 <partial name="_LoginPartial" />
-=======
-﻿<<<<<<< HEAD
-﻿@using eCampus.web.Common
-
-<!DOCTYPE html>
-<html lang="fr" class="h-full">
-=======
-﻿@using Microsoft.AspNetCore.Identity
-@using eCampus.web.Models.EAcademie
-@inject UserManager<ApplicationUser> UserManager 
-@{
-    var currentUser = await UserManager.GetUserAsync(User);
-    bool isRespPedago = currentUser != null && await UserManager.IsInRoleAsync(currentUser, "RespPedago");
-}
-@{
-    var currentUserAdmin = await UserManager.GetUserAsync(User);
-    bool isAdmin = currentUserAdmin != null && await UserManager.IsInRoleAsync(currentUserAdmin, "Admin");
-}
-
-<!DOCTYPE html>
-<html lang="en">
->>>>>>> a9cd1e752e6fc0c12dfc6ce5074e60dba1d6b19c
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - eCampus</title>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-</head>
-<body class="flex min-h-full flex-col bg-slate-50 text-slate-900">
-
-    @* Lien d'évitement : visible uniquement au focus clavier (accessibilité) *@
-    <a href="#main-content"
-       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-slate-900 focus:shadow-lg focus:ring-2 focus:ring-blue-500">
-        Aller au contenu principal
-    </a>
-
-    <header class="bg-slate-800 text-white">
-        <nav class="mx-auto max-w-7xl px-4" aria-label="Navigation principale">
-
-            @* Barre supérieure : logo, menu bureau, bouton hamburger *@
-            <div class="flex h-16 items-center justify-between">
-
-                <a asp-area="" asp-controller="Home" asp-action="Index"
-                   class="rounded-md px-2 py-1 text-lg font-semibold tracking-tight hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                    eCampus
-                </a>
-
-                @* Menu horizontal : masqué sur mobile. flex-wrap évite le débordement. *@
-                <div class="hidden flex-wrap items-center justify-end gap-1 md:flex">
-
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <a asp-area="" asp-controller="Dashboard" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Tableau de bord
-                        </a>
-                    }
-
-                    @* Module e-TextBook : espace enseignant *@
-                    @if (User.IsInRole(Roles.Enseignant))
-                    {
-                        <a asp-area="ETextBook" asp-controller="Cahiers" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Mes cahiers
-                        </a>
-                    }
-
-                    @* e-TextBook et référentiel e-Académie : responsable pédagogique *@
-                    @if (User.IsInRole(Roles.ResponsablePedagogique))
-                    {
-                        <a asp-area="ETextBook" asp-controller="Validation" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Cahiers à valider
-                        </a>
-                        <a asp-area="ETextBook" asp-controller="Suivi" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Suivi des cahiers
-                        </a>
-                        <a asp-area="" asp-controller="AnneesAcademiques" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Années
-                        </a>
-                        <a asp-area="" asp-controller="Niveaux" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Niveaux
-                        </a>
-                        <a asp-area="" asp-controller="Etudiants" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Étudiants
-                        </a>
-                        <a asp-area="" asp-controller="Matieres" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Matières
-                        </a>
-                    }
-
-                    @* L'administrateur système ne gère que les comptes *@
-                    @if (User.IsInRole(Roles.AdministrateurSysteme))
-                    {
-                        <a asp-area="" asp-controller="Accounts" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Comptes
-                        </a>
-                    }
-
-                    @* Séparation visuelle avant la zone de connexion *@
-                    <span class="mx-2 h-6 w-px bg-slate-600" aria-hidden="true"></span>
-
-                    <partial name="_LoginPartial" />
-                </div>
-
-                @* Bouton hamburger : visible uniquement sur mobile *@
-                <button type="button" id="menu-toggle"
-                        aria-expanded="false" aria-controls="mobile-menu"
-                        class="rounded-md p-2 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white md:hidden">
-                    <span class="sr-only">Ouvrir le menu</span>
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2"
-                         viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-            </div>
-
-            @* Menu déroulant mobile : masqué par défaut *@
-            <div id="mobile-menu" class="hidden flex-col gap-1 pb-4 md:hidden">
-
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <a asp-area="" asp-controller="Dashboard" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Tableau de bord
-                    </a>
-                }
-
-                @if (User.IsInRole(Roles.Enseignant))
-                {
-                    <a asp-area="ETextBook" asp-controller="Cahiers" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Mes cahiers
-                    </a>
-                }
-
-                @if (User.IsInRole(Roles.ResponsablePedagogique))
-                {
-                    <a asp-area="ETextBook" asp-controller="Validation" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Cahiers à valider
-                    </a>
-                    <a asp-area="ETextBook" asp-controller="Suivi" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Suivi des cahiers
-                    </a>
-                    <a asp-area="" asp-controller="AnneesAcademiques" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Années académiques
-                    </a>
-                    <a asp-area="" asp-controller="Niveaux" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Niveaux &amp; classes
-                    </a>
-                    <a asp-area="" asp-controller="Etudiants" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Base étudiants
-                    </a>
-                    <a asp-area="" asp-controller="Matieres" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Matières &amp; programmes
-                    </a>
-                }
-
-                @if (User.IsInRole(Roles.AdministrateurSysteme))
-                {
-                    <a asp-area="" asp-controller="Accounts" asp-action="Index"
-                       class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                        Comptes
-                    </a>
-                }
-
-                                    @* Module e-TextBook : espace étudiant, lecture seule *@
-                    @if (User.IsInRole(Roles.Etudiant))
-                    {
-                        <a asp-area="ETextBook" asp-controller="Consultation" asp-action="Index"
-                           class="rounded-md px-3 py-2 text-sm hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-white">
-                            Cahiers de texte
-                        </a>
-                    }
-
-                <div class="mt-2 border-t border-slate-600 pt-3">
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (isAdmin)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">Gestion des rôles</a>
-                            </li>
-                        }
-                        @if (isRespPedago)
-                        { 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="AnneesAcademiques" asp-action="Index">Années Académiques</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Niveaux" asp-action="Index">Niveaux & Classes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Etudiants" asp-action="Index">Base Étudiants</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Matieres" asp-action="Index">Matières & Programmes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Enseignants" asp-action="Create">Ajouter Enseignant</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ProgrammesHebdomadaires" asp-action="Index">Programmes & Séances</a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
->>>>>>> a11bfb76e86b9c01e3831175b2fc2cf37722b8fe
             </div>
             <nav aria-label="Navigation principale" class="order-3 w-full md:order-2 md:w-auto">
                 <ul class="flex flex-wrap items-center gap-2 text-sm">
@@ -277,58 +49,27 @@
         </div>
     </header>
 
-    @* Messages de retour après une action *@
-    @if (TempData["Success"] != null)
-    {
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4">
-            <div role="status" class="rounded-md border border-green-200 bg-green-50 p-4">
-                <p class="text-sm text-green-800">@TempData["Success"]</p>
-            </div>
-        </div>
-    }
-
-    @if (TempData["Warning"] != null)
-    {
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4">
-            <div role="alert" class="rounded-md border border-amber-200 bg-amber-50 p-4">
-                <p class="text-sm text-amber-900">@TempData["Warning"]</p>
-            </div>
-        </div>
-    }
-
-    @if (TempData["Error"] != null)
-    {
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4">
-            <div role="alert" class="rounded-md border border-red-200 bg-red-50 p-4">
-                <p class="text-sm text-red-800">@TempData["Error"]</p>
-            </div>
-        </div>
-    }
-
-    @* flex-1 pousse le pied de page en bas même si la page est courte *@
-    <main id="main-content" class="flex-1">
+    <main id="contenu" class="mx-auto w-full max-w-7xl px-4 py-6">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="mb-4 rounded border border-green-200 bg-green-50 p-3 text-green-800">@success</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-red-800">@error</div>
+        }
+        @if (TempData["Warning"] is string warning)
+        {
+            <div class="mb-4 rounded border border-amber-200 bg-amber-50 p-3 text-amber-800">@warning</div>
+        }
         @RenderBody()
     </main>
 
     <footer class="border-t border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-6">
-            <p class="text-sm text-slate-500">
-                &copy; @DateTime.Now.Year eCampus — Projet Licence 3
-            </p>
+        <div class="mx-auto max-w-7xl px-4 py-4 text-sm text-slate-600">
+            eCampus — Plateforme de gestion et de suivi des activités académiques
         </div>
     </footer>
-
-    @* Ouverture/fermeture du menu mobile *@
-    <script>
-        (function () {
-                bouton.setAttribute('aria-expanded', String(!estOuvert));
-                menu.classList.toggle('hidden');
-                menu.classList.toggle('flex');
-            });
-        })();
-    </script>
-
-    @* Permet aux vues d'ajouter leurs scripts (validation côté client, etc.) *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

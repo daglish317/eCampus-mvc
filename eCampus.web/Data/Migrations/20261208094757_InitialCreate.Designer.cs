@@ -11,8 +11,8 @@ using eCampus.web.Data;
 namespace eCampus.web.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261124215620_Init_eCampus")]
-    partial class Init_eCampus
+    [Migration("20261208094757_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -95,11 +95,9 @@ namespace eCampus.web.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderDisplayName")
@@ -137,11 +135,9 @@ namespace eCampus.web.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Value")
@@ -152,16 +148,16 @@ namespace eCampus.web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Affectation", b =>
+            modelBuilder.Entity("eCampus.web.Models.AffectationEnseignant", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("DateDebut")
+                    b.Property<DateOnly>("DateDebut")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("DateFin")
+                    b.Property<DateOnly?>("DateFin")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EnseignantId")
@@ -172,11 +168,55 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EnseignantId");
-
                     b.HasIndex("ProgrammeId");
 
-                    b.ToTable("Affectations");
+                    b.HasIndex("EnseignantId", "ProgrammeId")
+                        .IsUnique()
+                        .HasFilter("[DateFin] IS NULL");
+
+                    b.HasIndex("EnseignantId", "ProgrammeId", "DateDebut");
+
+                    b.ToTable("AffectationsEnseignants");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.AlerteAbsence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AnneeAcademiqueId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ConsulteLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ConsulteParUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("CumulHeuresAbsence")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("DeclencheeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EstConsultee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EtudiantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SeuilHeures")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnneeAcademiqueId");
+
+                    b.HasIndex("EtudiantId", "AnneeAcademiqueId")
+                        .IsUnique();
+
+                    b.ToTable("AlertesAbsence");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.AnneeAcademique", b =>
@@ -185,10 +225,10 @@ namespace eCampus.web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("DateDebut")
+                    b.Property<DateOnly>("DateDebut")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("DateFin")
+                    b.Property<DateOnly>("DateFin")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("EstActive")
@@ -203,9 +243,44 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasIndex("EstActive")
                         .IsUnique()
-                        .HasFilter("\"EstActive\" = 1");
+                        .HasFilter("[EstActive] = 1");
+
+                    b.HasIndex("Libelle")
+                        .IsUnique();
 
                     b.ToTable("AnneesAcademiques");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Annonce", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuteurUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PublieeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuteurUserId");
+
+                    b.HasIndex("PublieeLeUtc");
+
+                    b.ToTable("Annonces");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.ApplicationUser", b =>
@@ -220,11 +295,17 @@ namespace eCampus.web.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("LockoutEnabled")
@@ -233,7 +314,12 @@ namespace eCampus.web.Data.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NormalizedEmail")
@@ -254,6 +340,8 @@ namespace eCampus.web.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Prenom")
+                        .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SecurityStamp")
@@ -269,6 +357,7 @@ namespace eCampus.web.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
+                        .IsUnique()
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
@@ -276,6 +365,26 @@ namespace eCampus.web.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.CahierTexte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProgrammeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgrammeId")
+                        .IsUnique();
+
+                    b.ToTable("CahiersTextes");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Classe", b =>
@@ -294,9 +403,89 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("NiveauId");
+                    b.HasIndex("NiveauId", "Libelle")
+                        .IsUnique();
 
                     b.ToTable("Classes");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.CorrectionPresence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AncienStatut")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AnciennesHeuresAbsence")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("AnciennesHeuresPresence")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("AuteurUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateCorrectionUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FeuillePresenceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Motif")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NouveauStatut")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("NouvellesHeuresAbsence")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("NouvellesHeuresPresence")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuteurUserId");
+
+                    b.HasIndex("FeuillePresenceId", "DateCorrectionUtc");
+
+                    b.ToTable("CorrectionsPresence");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.DecisionCahierTexte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuteurUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Commentaire")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateDecisionUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EntreeCahierTexteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TypeDecision")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuteurUserId");
+
+                    b.HasIndex("EntreeCahierTexteId", "DateDecisionUtc");
+
+                    b.ToTable("DecisionsCahiersTextes");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
@@ -305,16 +494,70 @@ namespace eCampus.web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("ApplicationUserId")
+                    b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId")
+                    b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("Enseignants");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.EntreeCahierTexte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ActivitesPrevues")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ActivitesRealisees")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AuteurEnseignantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CahierTexteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContenuEnseigne")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SeanceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("SoumisLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SoumisParUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Statut")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuteurEnseignantId");
+
+                    b.HasIndex("CahierTexteId");
+
+                    b.HasIndex("SeanceId")
+                        .IsUnique();
+
+                    b.ToTable("EntreesCahiersTextes");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Etudiant", b =>
@@ -325,17 +568,11 @@ namespace eCampus.web.Data.Migrations
 
                     b.Property<string>("Matricule")
                         .IsRequired()
-                        .HasMaxLength(30)
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Nom")
+                    b.Property<string>("UserId")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Prenom")
-                        .IsRequired()
-                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -343,7 +580,58 @@ namespace eCampus.web.Data.Migrations
                     b.HasIndex("Matricule")
                         .IsUnique();
 
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
                     b.ToTable("Etudiants");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.FeuillePresence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EnregistreLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EnregistreParUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EtudiantId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("HeuresAbsence")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("HeuresPresence")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime?>("ModifieLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ModifieParUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SeanceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Statut")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnregistreParUserId");
+
+                    b.HasIndex("EtudiantId");
+
+                    b.HasIndex("ModifieParUserId");
+
+                    b.HasIndex("SeanceId", "EtudiantId")
+                        .IsUnique();
+
+                    b.ToTable("FeuillesPresence");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Inscription", b =>
@@ -370,7 +658,8 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasIndex("ClasseId");
 
-                    b.HasIndex("EtudiantId");
+                    b.HasIndex("EtudiantId", "AnneeAcademiqueId")
+                        .IsUnique();
 
                     b.ToTable("Inscriptions");
                 });
@@ -383,15 +672,18 @@ namespace eCampus.web.Data.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(20)
+                        .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Libelle")
                         .IsRequired()
-                        .HasMaxLength(100)
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
 
                     b.ToTable("Matieres");
                 });
@@ -409,6 +701,9 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Libelle")
+                        .IsUnique();
+
                     b.ToTable("Niveaux");
                 });
 
@@ -421,7 +716,8 @@ namespace eCampus.web.Data.Migrations
                     b.Property<int>("AnneeAcademiqueId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("DateEffet")
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("EstActif")
@@ -440,11 +736,12 @@ namespace eCampus.web.Data.Migrations
 
                     b.HasIndex("AnneeAcademiqueId");
 
-                    b.HasIndex("MatiereId");
-
                     b.HasIndex("NiveauId");
 
                     b.HasIndex("SemestreId");
+
+                    b.HasIndex("MatiereId", "NiveauId", "SemestreId", "AnneeAcademiqueId")
+                        .IsUnique();
 
                     b.ToTable("Programmes");
                 });
@@ -455,27 +752,30 @@ namespace eCampus.web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("AnneeAcademiqueId")
+                    b.Property<bool>("EstPublie")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("CheminFichier")
-                        .IsRequired()
+                    b.Property<int>("ProgrammeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("PublieLeUtc")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("DateImport")
+                    b.Property<string>("PublieParUserId")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("EstPubliee")
-                        .HasColumnType("INTEGER");
+                    b.Property<DateOnly>("SemaineDebut")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int>("NiveauId")
-                        .HasColumnType("INTEGER");
+                    b.Property<DateOnly>("SemaineFin")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AnneeAcademiqueId");
+                    b.HasIndex("PublieParUserId");
 
-                    b.HasIndex("NiveauId");
+                    b.HasIndex("ProgrammeId", "SemaineDebut", "SemaineFin")
+                        .IsUnique();
 
                     b.ToTable("ProgrammesHebdomadaires");
                 });
@@ -486,39 +786,42 @@ namespace eCampus.web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("TEXT");
-
-                    b.Property<TimeSpan>("Duree")
+                    b.Property<DateOnly>("DateSeance")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EnseignantId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("EstPubliee")
+                    b.Property<bool>("EstPublie")
                         .HasColumnType("INTEGER");
 
-                    b.Property<TimeSpan>("HeureDebut")
+                    b.Property<TimeOnly>("HeureDebut")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("HeureFin")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ProgrammeHebdomadaireId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("ProgrammeId")
-                        .HasColumnType("INTEGER");
+                    b.Property<DateTime?>("PublieLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PublieParUserId")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Salle")
                         .IsRequired()
-                        .HasMaxLength(50)
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EnseignantId");
 
-                    b.HasIndex("ProgrammeHebdomadaireId");
+                    b.HasIndex("PublieParUserId");
 
-                    b.HasIndex("ProgrammeId");
+                    b.HasIndex("ProgrammeHebdomadaireId", "DateSeance", "HeureDebut", "EnseignantId");
 
                     b.ToTable("Seances");
                 });
@@ -532,20 +835,15 @@ namespace eCampus.web.Data.Migrations
                     b.Property<int>("AnneeAcademiqueId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("DateDebut")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("DateFin")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Libelle")
                         .IsRequired()
-                        .HasMaxLength(20)
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AnneeAcademiqueId");
+                    b.HasIndex("AnneeAcademiqueId", "Libelle")
+                        .IsUnique();
 
                     b.ToTable("Semestres");
                 });
@@ -601,21 +899,62 @@ namespace eCampus.web.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Affectation", b =>
+            modelBuilder.Entity("eCampus.web.Models.AffectationEnseignant", b =>
                 {
                     b.HasOne("eCampus.web.Models.Enseignant", "Enseignant")
                         .WithMany("Affectations")
                         .HasForeignKey("EnseignantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Programme", "Programme")
-                        .WithMany()
+                        .WithMany("Affectations")
                         .HasForeignKey("ProgrammeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Enseignant");
+
+                    b.Navigation("Programme");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.AlerteAbsence", b =>
+                {
+                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
+                        .WithMany()
+                        .HasForeignKey("AnneeAcademiqueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.Etudiant", "Etudiant")
+                        .WithMany()
+                        .HasForeignKey("EtudiantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AnneeAcademique");
+
+                    b.Navigation("Etudiant");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Annonce", b =>
+                {
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "Auteur")
+                        .WithMany()
+                        .HasForeignKey("AuteurUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Auteur");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.CahierTexte", b =>
+                {
+                    b.HasOne("eCampus.web.Models.Programme", "Programme")
+                        .WithOne("CahierTexte")
+                        .HasForeignKey("eCampus.web.Models.CahierTexte", "ProgrammeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Programme");
                 });
@@ -625,41 +964,151 @@ namespace eCampus.web.Data.Migrations
                     b.HasOne("eCampus.web.Models.Niveau", "Niveau")
                         .WithMany("Classes")
                         .HasForeignKey("NiveauId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Niveau");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
+            modelBuilder.Entity("eCampus.web.Models.CorrectionPresence", b =>
                 {
-                    b.HasOne("eCampus.web.Models.ApplicationUser", "ApplicationUser")
-                        .WithOne()
-                        .HasForeignKey("eCampus.web.Models.Enseignant", "ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "Auteur")
+                        .WithMany()
+                        .HasForeignKey("AuteurUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("ApplicationUser");
+                    b.HasOne("eCampus.web.Models.FeuillePresence", "FeuillePresence")
+                        .WithMany("Corrections")
+                        .HasForeignKey("FeuillePresenceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Auteur");
+
+                    b.Navigation("FeuillePresence");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.DecisionCahierTexte", b =>
+                {
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "Auteur")
+                        .WithMany()
+                        .HasForeignKey("AuteurUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.EntreeCahierTexte", "EntreeCahierTexte")
+                        .WithMany("Decisions")
+                        .HasForeignKey("EntreeCahierTexteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Auteur");
+
+                    b.Navigation("EntreeCahierTexte");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
+                {
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "User")
+                        .WithOne("Enseignant")
+                        .HasForeignKey("eCampus.web.Models.Enseignant", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.EntreeCahierTexte", b =>
+                {
+                    b.HasOne("eCampus.web.Models.Enseignant", "AuteurEnseignant")
+                        .WithMany()
+                        .HasForeignKey("AuteurEnseignantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.CahierTexte", "CahierTexte")
+                        .WithMany("Entrees")
+                        .HasForeignKey("CahierTexteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.Seance", "Seance")
+                        .WithOne("EntreeCahier")
+                        .HasForeignKey("eCampus.web.Models.EntreeCahierTexte", "SeanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuteurEnseignant");
+
+                    b.Navigation("CahierTexte");
+
+                    b.Navigation("Seance");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Etudiant", b =>
+                {
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "User")
+                        .WithOne("Etudiant")
+                        .HasForeignKey("eCampus.web.Models.Etudiant", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.FeuillePresence", b =>
+                {
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "EnregistrePar")
+                        .WithMany()
+                        .HasForeignKey("EnregistreParUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.Etudiant", "Etudiant")
+                        .WithMany()
+                        .HasForeignKey("EtudiantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "ModifiePar")
+                        .WithMany()
+                        .HasForeignKey("ModifieParUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("eCampus.web.Models.Seance", "Seance")
+                        .WithMany("FeuillesPresence")
+                        .HasForeignKey("SeanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EnregistrePar");
+
+                    b.Navigation("Etudiant");
+
+                    b.Navigation("ModifiePar");
+
+                    b.Navigation("Seance");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Inscription", b =>
                 {
                     b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
-                        .WithMany()
+                        .WithMany("Inscriptions")
                         .HasForeignKey("AnneeAcademiqueId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Classe", "Classe")
-                        .WithMany()
+                        .WithMany("Inscriptions")
                         .HasForeignKey("ClasseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Etudiant", "Etudiant")
                         .WithMany("Inscriptions")
                         .HasForeignKey("EtudiantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AnneeAcademique");
@@ -674,25 +1123,25 @@ namespace eCampus.web.Data.Migrations
                     b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
                         .WithMany()
                         .HasForeignKey("AnneeAcademiqueId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Matiere", "Matiere")
-                        .WithMany("Programmes")
+                        .WithMany()
                         .HasForeignKey("MatiereId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Niveau", "Niveau")
                         .WithMany()
                         .HasForeignKey("NiveauId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.Semestre", "Semestre")
                         .WithMany()
                         .HasForeignKey("SemestreId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AnneeAcademique");
@@ -706,21 +1155,20 @@ namespace eCampus.web.Data.Migrations
 
             modelBuilder.Entity("eCampus.web.Models.ProgrammeHebdomadaire", b =>
                 {
-                    b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
-                        .WithMany()
-                        .HasForeignKey("AnneeAcademiqueId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("eCampus.web.Models.Programme", "Programme")
+                        .WithMany("ProgrammesHebdomadaires")
+                        .HasForeignKey("ProgrammeId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Niveau", "Niveau")
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "PubliePar")
                         .WithMany()
-                        .HasForeignKey("NiveauId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PublieParUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("AnneeAcademique");
+                    b.Navigation("Programme");
 
-                    b.Navigation("Niveau");
+                    b.Navigation("PubliePar");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Seance", b =>
@@ -728,26 +1176,25 @@ namespace eCampus.web.Data.Migrations
                     b.HasOne("eCampus.web.Models.Enseignant", "Enseignant")
                         .WithMany()
                         .HasForeignKey("EnseignantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("eCampus.web.Models.ProgrammeHebdomadaire", "ProgrammeHebdomadaire")
                         .WithMany("Seances")
                         .HasForeignKey("ProgrammeHebdomadaireId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("eCampus.web.Models.Programme", "Programme")
+                    b.HasOne("eCampus.web.Models.ApplicationUser", "PubliePar")
                         .WithMany()
-                        .HasForeignKey("ProgrammeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PublieParUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Enseignant");
 
-                    b.Navigation("Programme");
-
                     b.Navigation("ProgrammeHebdomadaire");
+
+                    b.Navigation("PubliePar");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Semestre", b =>
@@ -755,7 +1202,7 @@ namespace eCampus.web.Data.Migrations
                     b.HasOne("eCampus.web.Models.AnneeAcademique", "AnneeAcademique")
                         .WithMany("Semestres")
                         .HasForeignKey("AnneeAcademiqueId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AnneeAcademique");
@@ -763,7 +1210,26 @@ namespace eCampus.web.Data.Migrations
 
             modelBuilder.Entity("eCampus.web.Models.AnneeAcademique", b =>
                 {
+                    b.Navigation("Inscriptions");
+
                     b.Navigation("Semestres");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("Enseignant");
+
+                    b.Navigation("Etudiant");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.CahierTexte", b =>
+                {
+                    b.Navigation("Entrees");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Classe", b =>
+                {
+                    b.Navigation("Inscriptions");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Enseignant", b =>
@@ -771,14 +1237,19 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Affectations");
                 });
 
+            modelBuilder.Entity("eCampus.web.Models.EntreeCahierTexte", b =>
+                {
+                    b.Navigation("Decisions");
+                });
+
             modelBuilder.Entity("eCampus.web.Models.Etudiant", b =>
                 {
                     b.Navigation("Inscriptions");
                 });
 
-            modelBuilder.Entity("eCampus.web.Models.Matiere", b =>
+            modelBuilder.Entity("eCampus.web.Models.FeuillePresence", b =>
                 {
-                    b.Navigation("Programmes");
+                    b.Navigation("Corrections");
                 });
 
             modelBuilder.Entity("eCampus.web.Models.Niveau", b =>
@@ -786,9 +1257,25 @@ namespace eCampus.web.Data.Migrations
                     b.Navigation("Classes");
                 });
 
+            modelBuilder.Entity("eCampus.web.Models.Programme", b =>
+                {
+                    b.Navigation("Affectations");
+
+                    b.Navigation("CahierTexte");
+
+                    b.Navigation("ProgrammesHebdomadaires");
+                });
+
             modelBuilder.Entity("eCampus.web.Models.ProgrammeHebdomadaire", b =>
                 {
                     b.Navigation("Seances");
+                });
+
+            modelBuilder.Entity("eCampus.web.Models.Seance", b =>
+                {
+                    b.Navigation("EntreeCahier");
+
+                    b.Navigation("FeuillesPresence");
                 });
 #pragma warning restore 612, 618
         }

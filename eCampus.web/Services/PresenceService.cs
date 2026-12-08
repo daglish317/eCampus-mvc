@@ -63,7 +63,7 @@ public class PresenceService : IPresenceService
         var seance = await GetSeanceWithContextAsync(seanceId);
         if (seance == null) return new(false, "Séance introuvable.");
         if (seance.EnseignantId != enseignant.Id) return new(false, "Vous n'êtes pas autorisé à enregistrer la présence pour cette séance.");
-        if (!seance.EstPublie) return new(false, "La séance doit être publiée.");
+        if (!seance.EstPublie || !seance.ProgrammeHebdomadaire.EstPublie) return new(false, "La séance et son programme hebdomadaire doivent être publiés.");
 
         var duree = (seance.HeureFin - seance.HeureDebut).TotalHours;
         if (duree <= 0) return new(false, "Durée de séance invalide.");
@@ -235,9 +235,28 @@ public class PresenceService : IPresenceService
             .ToListAsync();
         var presence = feuilles.Sum(f => f.HeuresPresence);
         var absence = feuilles.Sum(f => f.HeuresAbsence);
-        var prevues = presence + absence; // heures prévues issues des séances ayant une feuille; pour plus large on peut calculer via séances planifiées
+
+        // Heures prévues = séances planifiées des programmes hebdomadaires publiés (année + niveau de l'inscription)
+        double prevues = 0;
+        var inscription = await _db.Inscriptions
+            .Include(i => i.Classe)
+            .FirstOrDefaultAsync(i => i.EtudiantId == etudiantId && i.AnneeAcademiqueId == anneeId);
+        if (inscription != null)
+        {
+            var niveauId = inscription.Classe.NiveauId;
+            var seancesPlanifiees = await _db.Seances
+                .Include(s => s.ProgrammeHebdomadaire).ThenInclude(ph => ph.Programme)
+                .Where(s => s.EstPublie
+                    && s.ProgrammeHebdomadaire.EstPublie
+                    && s.ProgrammeHebdomadaire.Programme.AnneeAcademiqueId == anneeId
+                    && s.ProgrammeHebdomadaire.Programme.NiveauId == niveauId)
+                .ToListAsync();
+            // SQLite: somme TimeSpan en mémoire
+            prevues = seancesPlanifiees.Sum(s => (s.HeureFin - s.HeureDebut).TotalHours);
+        }
+
         var taux = prevues <= 0 ? 0 : Math.Round((presence / prevues) * 100, 2);
-        return (prevues, presence, absence, taux);
+        return (Math.Round(prevues, 2), Math.Round(presence, 2), Math.Round(absence, 2), taux);
     }
 
     public async Task<List<FeuillePresence>> GetPresencesEtudiantAsync(string userId, int? anneeId = null)
