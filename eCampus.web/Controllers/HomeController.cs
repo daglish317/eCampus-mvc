@@ -1,16 +1,24 @@
+<<<<<<< HEAD
 ﻿using System.Diagnostics;
 using System.Security.Claims;
 using eCampus.web.Common;
+=======
+using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using eCampus.web.Models.EAcademie;
+>>>>>>> a11bfb76e86b9c01e3831175b2fc2cf37722b8fe
 using eCampus.web.Models;
 using eCampus.web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
+
 namespace eCampus.web.Controllers;
 
 public class HomeController : Controller
 {
+<<<<<<< HEAD
     private readonly IAccountService _accounts;
     private readonly UserManager<ApplicationUser> _userManager;
 
@@ -56,6 +64,14 @@ public class HomeController : Controller
     [Authorize(Roles = AppRoles.ResponsablePedagogique)]
     public IActionResult ResponsableDashboard()
     {
+=======
+        public IActionResult Index()
+    {
+        // Un utilisateur connecté arrive directement sur son espace
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Dashboard", new { area = "" });
+
+>>>>>>> a11bfb76e86b9c01e3831175b2fc2cf37722b8fe
         return View();
     }
 
@@ -79,4 +95,6 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+    
 }
+

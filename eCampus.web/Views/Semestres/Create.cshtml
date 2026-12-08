@@ -1,0 +1,44 @@
+@using eCampus.web.Models
+@using eCampus.web.Models.EAcademie
+
+@model eCampus.web.Models.EAcademie.Semestre
+
+@{
+    ViewData["Title"] = "Créer un semestre";
+    var annee = ViewBag.Annee as eCampus.web.Models.EAcademie.AnneeAcademique;
+}
+
+<h1>Ajouter un semestre à @annee.Libelle</h1>
+<p>Rappel : L'année va du @annee.DateDebut.ToShortDateString() au @annee.DateFin.ToShortDateString()</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <input type="hidden" asp-for="AnneeAcademiqueId" value="@annee.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Libelle" class="control-label">Libellé (ex: Semestre 1)</label>
+                <input asp-for="Libelle" class="form-control" />
+                <span asp-validation-for="Libelle" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="DateDebut" class="control-label"></label>
+                <input asp-for="DateDebut" class="form-control" type="date" />
+                <span asp-validation-for="DateDebut" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="DateFin" class="control-label"></label>
+                <input asp-for="DateFin" class="form-control" type="date" />
+                <span asp-validation-for="DateFin" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <input type="submit" value="Créer" class="btn btn-primary" />
+                <a asp-action="Index" asp-route-anneeId="@annee.Id" class="btn btn-secondary">Retour</a>
+            </div>
+        </form>
+    </div>
+</div>

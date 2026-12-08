@@ -1,0 +1,13 @@
+@model CreateCompteViewModel
+@{
+    ViewData["Title"] = "Créer un étudiant";
+}
+
+<div class="mx-auto max-w-md px-4 py-10">
+    <h1 class="mb-6 text-2xl font-bold">Créer un compte étudiant</h1>
+    <partial name="_FormulaireCompte" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

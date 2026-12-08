@@ -1,0 +1,41 @@
+@using eCampus.web.Models.EAcademie
+@model IEnumerable<Affectation>
+
+@{
+    ViewData["Title"] = "Affectations";
+    var programme = ViewBag.Programme as Programme;
+}
+
+<h1>Enseignants pour : @programme.Matiere.Libelle (@programme.Niveau.Libelle)</h1>
+
+<p>
+    <a asp-action="Create" asp-route-programmeId="@programme.Id" class="btn btn-primary">Affecter un enseignant</a>
+    <a asp-controller="Programmes" asp-action="Index" asp-route-matiereId="@programme.MatiereId" class="btn btn-secondary">Retour aux programmes</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Enseignant</th>
+            <th>Date de début</th>
+            <th>Date de fin</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@item.Enseignant?.ApplicationUser?.Nom @item.Enseignant?.ApplicationUser?.Prenom</td>
+            <td>@item.DateDebut.ToShortDateString()</td>
+            <td>@(item.DateFin.HasValue ? item.DateFin.Value.ToShortDateString() : "En cours")</td>
+            <td>
+                @if(item.DateFin == null) {
+                    <form asp-action="Terminer" asp-route-id="@item.Id" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Terminer cette affectation ?');">Terminer</button>
+                    </form>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Ajouter un enseignant";
+}
+
+<h1>Ajouter un enseignant</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Nom</label>
+                <input type="text" name="nom" class="form-control" required />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Prénom</label>
+                <input type="text" name="prenom" class="form-control" required />
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Email (Sera utilisé pour se connecter)</label>
+                <input type="email" name="email" class="form-control" required />
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Mot de passe</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+            
+            <div class="form-group">
+                <input type="submit" value="Créer l'enseignant" class="btn btn-primary" />
+                <a asp-controller="Matieres" asp-action="Index" class="btn btn-secondary">Retour</a>
+            </div>
+        </form>
+    </div>
+</div>
