@@ -1,143 +1,136 @@
 @model AdminDashboardVm
 @{
     ViewData["Title"] = "Tableau de bord administrateur";
+    ViewData["Breadcrumb"] = "Tableau de bord";
+
+    var rawName = User.Identity?.Name ?? "Administrateur";
+    var displayName = rawName.Contains('@') ? rawName.Split('@')[0] : rawName;
+    var initial = string.IsNullOrWhiteSpace(rawName) ? "A" : rawName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    string LibelleRole(string key) => key switch
+    {
+        "AdminSysteme"           => "Administrateurs système",
+        "ResponsablePedagogique" => "Responsables pédagogiques",
+        "Enseignant"             => "Enseignants",
+        "Etudiant"               => "Étudiants",
+        _                        => key
+    };
 }
 
-<!-- Header avec logo et bienvenue -->
-<div class="mb-8">
-    <div class="flex items-center gap-4 mb-4">
-        <div class="avatar h-16 w-16 text-2xl bg-red-50 text-red-600 border-2 border-red-200">
-            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
-        </div>
-        <div>
-            <h1 class="page-title mb-1">Bonjour, @User.Identity?.Name</h1>
-            <p class="text-slate-600">Bienvenue sur votre espace administrateur système</p>
-        </div>
-    </div>
-</div>
+<div class="dash-shell">
 
-<!-- Statistiques principales -->
-<div class="grid gap-4 md:grid-cols-3 mb-8">
-    <div class="card bg-blue-50 border-blue-200">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-blue-700 font-medium mb-1">Total comptes</p>
-                <p class="text-3xl font-bold text-blue-900">@Model.Total</p>
-            </div>
-            <svg class="h-12 w-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-            </svg>
+    <header class="dash-hero animate-in">
+        <div class="avatar-xl" aria-hidden="true">@initial</div>
+        <div class="min-w-0">
+            <h1 title="@rawName">Bonjour, @displayName</h1>
+            <p class="dash-subtitle">Bienvenue sur votre espace administrateur système</p>
+            <span class="dash-role">
+                <i data-lucide="shield-check" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                Administrateur système
+            </span>
         </div>
-    </div>
-    
-    <div class="card bg-emerald-50 border-emerald-200">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-emerald-700 font-medium mb-1">Comptes actifs</p>
-                <p class="text-3xl font-bold text-emerald-900">@Model.Actifs</p>
-            </div>
-            <svg class="h-12 w-12 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-        </div>
-    </div>
-    
-    <div class="card bg-red-50 border-red-200">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-red-700 font-medium mb-1">Comptes désactivés</p>
-                <p class="text-3xl font-bold text-red-900">@Model.Desactives</p>
-            </div>
-            <svg class="h-12 w-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
-            </svg>
-        </div>
-    </div>
-</div>
+    </header>
 
-<!-- Répartition par rôle -->
-<div class="card mb-6">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="section-title mb-0">Répartition par rôle</h2>
-        <span class="badge-neutral">@Model.ParRole.Count rôles</span>
-    </div>
-    <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-        @foreach (var kv in Model.ParRole)
-        {
-            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <div class="flex items-center gap-3">
-                    <div class="h-10 w-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                        <svg class="h-5 w-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                        </svg>
+    <section class="stat-grid" aria-label="Statistiques des comptes">
+        <article class="stat-tile animate-in animate-in-1">
+            <div class="stat-body">
+                <p class="stat-label">Total comptes</p>
+                <p class="stat-value tnum">@Model.Total</p>
+                <p class="stat-hint">Utilisateurs enregistrés</p>
+            </div>
+            <span class="stat-icon tone-cyan" aria-hidden="true"><i data-lucide="users"></i></span>
+        </article>
+
+        <article class="stat-tile animate-in animate-in-2">
+            <div class="stat-body">
+                <p class="stat-label">Comptes actifs</p>
+                <p class="stat-value tnum">@Model.Actifs</p>
+                <p class="stat-hint">Utilisateurs en activité</p>
+            </div>
+            <span class="stat-icon tone-accent" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+        </article>
+
+        <article class="stat-tile animate-in animate-in-3">
+            <div class="stat-body">
+                <p class="stat-label">Comptes désactivés</p>
+                <p class="stat-value tnum">@Model.Desactives</p>
+                <p class="stat-hint">En attente de réactivation</p>
+            </div>
+            <span class="stat-icon tone-danger" aria-hidden="true"><i data-lucide="user-x"></i></span>
+        </article>
+    </section>
+
+    <section class="panel animate-in animate-in-2" aria-labelledby="roles-title">
+        <div class="panel-head">
+            <h2 id="roles-title">
+                <i data-lucide="pie-chart" aria-hidden="true"></i>
+                Répartition par rôle
+            </h2>
+            <span class="badge badge-neutral">@Model.ParRole.Count rôles</span>
+        </div>
+
+        <div class="role-grid">
+            @foreach (var kv in Model.ParRole)
+            {
+                <div class="role-item">
+                    <div class="role-left">
+                        <span class="role-ic" aria-hidden="true"><i data-lucide="user"></i></span>
+                        <div class="min-w-0">
+                            <p class="role-name">@LibelleRole(kv.Key)</p>
+                            <p class="role-hint">Utilisateurs</p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="font-semibold text-slate-900">@kv.Key</p>
-                        <p class="text-xs text-slate-500">Utilisateurs</p>
-                    </div>
+                    <span class="role-count tnum" aria-label="@kv.Value utilisateurs">@kv.Value</span>
                 </div>
-                <span class="text-2xl font-bold text-blue-600">@kv.Value</span>
-            </div>
-        }
-    </div>
-</div>
+            }
+        </div>
+    </section>
 
-<!-- Actions rapides -->
-<div class="card">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="section-title mb-0">Gestion des comptes</h2>
-        <a class="btn-primary flex items-center gap-2" asp-controller="AdminUsers" asp-action="Index">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-            </svg>
-            Gérer tous les comptes
-        </a>
-    </div>
-    <p class="text-slate-600">
-        Accédez à l'interface complète de gestion pour créer de nouveaux comptes utilisateurs, 
-        désactiver ou réactiver des comptes existants, et gérer les rôles et permissions.
-    </p>
-    
-    <div class="mt-6 grid gap-4 md:grid-cols-3">
-        <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <svg class="h-8 w-8 text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
-            </svg>
-            <h3 class="font-semibold text-blue-900 mb-1">Créer un compte</h3>
-            <p class="text-sm text-blue-700">Ajouter de nouveaux utilisateurs</p>
+    <section class="panel animate-in animate-in-3" aria-labelledby="gestion-title">
+        <div class="panel-head">
+            <h2 id="gestion-title">
+                <i data-lucide="settings" aria-hidden="true"></i>
+                Gestion des comptes
+            </h2>
+            <a class="btn btn-primary" asp-controller="AdminUsers" asp-action="Index">
+                <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+                Gérer tous les comptes
+            </a>
         </div>
-        
-        <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-200">
-            <svg class="h-8 w-8 text-emerald-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <h3 class="font-semibold text-emerald-900 mb-1">Activer des comptes</h3>
-            <p class="text-sm text-emerald-700">Réactiver des utilisateurs</p>
-        </div>
-        
-        <div class="p-4 bg-red-50 rounded-lg border border-red-200">
-            <svg class="h-8 w-8 text-red-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
-            </svg>
-            <h3 class="font-semibold text-red-900 mb-1">Désactiver des comptes</h3>
-            <p class="text-sm text-red-700">Suspendre des utilisateurs</p>
-        </div>
-    </div>
-</div>
 
-<!-- Informations système -->
-<div class="mt-6 card bg-slate-50 border-slate-200">
-    <div class="flex items-start gap-3">
-        <svg class="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
+        <p class="text-secondary" style="margin:0 0 1.5rem 0;">
+            Accédez à l'interface complète de gestion pour créer de nouveaux comptes,
+            désactiver ou réactiver des comptes existants, et gérer les rôles et permissions.
+        </p>
+
+        <div class="action-tiles">
+            <a class="action-tile" asp-controller="AdminUsers" asp-action="Create">
+                <span class="tile-ic tone-accent" aria-hidden="true"><i data-lucide="user-plus"></i></span>
+                <h3 class="tile-title">Créer un compte</h3>
+                <p class="tile-desc">Ajouter de nouveaux utilisateurs à la plateforme</p>
+            </a>
+            <a class="action-tile" asp-controller="AdminUsers" asp-action="Index" asp-fragment="actifs">
+                <span class="tile-ic tone-cyan" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                <h3 class="tile-title">Comptes actifs</h3>
+                <p class="tile-desc">Consulter et gérer les comptes en activité</p>
+            </a>
+            <a class="action-tile" asp-controller="AdminUsers" asp-action="Index" asp-fragment="desactives">
+                <span class="tile-ic tone-structure" aria-hidden="true"><i data-lucide="user-x"></i></span>
+                <h3 class="tile-title">Comptes désactivés</h3>
+                <p class="tile-desc">Réactiver ou supprimer des comptes suspendus</p>
+            </a>
+        </div>
+    </section>
+
+    <aside class="info-banner animate-in animate-in-4" role="note">
+        <span class="ib-icon" aria-hidden="true"><i data-lucide="info"></i></span>
         <div>
-            <h3 class="font-semibold text-slate-900 mb-1">Centre d'administration système</h3>
-            <p class="text-sm text-slate-600">
-                En tant qu'administrateur système, vous avez accès à tous les outils de gestion des comptes utilisateurs. 
-                Assurez-vous de maintenir la sécurité et l'intégrité du système à tout moment.
+            <p class="ib-title">Centre d'administration système</p>
+            <p class="ib-text">
+                En tant qu'administrateur système, vous avez accès à tous les outils de gestion
+                des comptes utilisateurs. Assurez-vous de maintenir la sécurité et l'intégrité
+                du système à tout moment.
             </p>
         </div>
-    </div>
+    </aside>
 </div>

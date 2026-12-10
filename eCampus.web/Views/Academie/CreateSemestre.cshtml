@@ -1,10 +1,94 @@
-@{ ViewData["Title"] = "Créer un semestre"; var annees = (List<AnneeAcademique>)ViewBag.Annees; }
-<h1 class="text-xl font-semibold mb-3">Créer un semestre</h1>
-<form asp-action="CreateSemestre" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
-@Html.AntiForgeryToken()
-<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
-<div><label class="block">Année académique</label>
-<select name="anneeAcademiqueId" class="w-full border rounded px-2 py-1">@foreach(var a in annees){<option value="@a.Id">@a.Libelle</option>}</select></div>
-<div><label class="block">Libellé</label><input name="libelle" class="w-full border rounded px-2 py-1" required /></div>
-<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
-</form>
+@{
+    ViewData["Title"] = "Créer un semestre";
+    ViewData["Breadcrumb"] = "Créer un semestre";
+    var annees = (List<AnneeAcademique>)ViewBag.Annees;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Semestres">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Semestres
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer un semestre</h1>
+            <p>Ajoutez un semestre à une année académique existante.</p>
+        </div>
+    </div>
+
+    <!-- Alerte si aucune année -->
+    @if (annees == null || annees.Count == 0)
+    {
+        <div class="alert alert-warning" role="alert" style="max-width:36rem;">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Aucune année académique disponible.</strong>
+                Vous devez d'abord créer une année avant de pouvoir ajouter un semestre.
+                <div style="margin-top:0.625rem;">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateAnnee">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer une année
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="form-card">
+            <form asp-action="CreateSemestre" method="post" class="form-stack">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-error" role="alert">
+                        <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                }
+
+                <!-- Année académique -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="anneeAcademiqueId">Année académique</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <div class="select-wrap">
+                        <select name="anneeAcademiqueId" id="anneeAcademiqueId" class="select" required>
+                            @foreach (var a in annees)
+                            {
+                                <option value="@a.Id">@a.Libelle</option>
+                            }
+                        </select>
+                    </div>
+                    <span class="form-help">L'année à laquelle ce semestre appartient.</span>
+                </div>
+
+                <!-- Libellé -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="libelle">Libellé</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input name="libelle" id="libelle" class="input"
+                           placeholder="ex. Semestre 1, S1, Premier semestre"
+                           required autofocus maxlength="50" />
+                    <span class="form-help">Le nom affiché du semestre dans toute l'application.</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer le semestre
+                    </button>
+                    <a class="btn btn-ghost" asp-action="Semestres">Annuler</a>
+                </div>
+            </form>
+        </div>
+    }
+</div>

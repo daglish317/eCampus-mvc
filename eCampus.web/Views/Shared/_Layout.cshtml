@@ -1,112 +1,267 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using eCampus.web.Models
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="eCampus — plateforme de gestion et de suivi des activités académiques. Cahier de texte, présences, babillard." />
+    <meta name="theme-color" content="#0A2528" />
     <title>@ViewData["Title"] — eCampus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-    <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:text-slate-900 focus:px-4 focus:py-2 focus:rounded-md focus:shadow-lg focus:ring-2 focus:ring-blue-500">Aller au contenu principal</a>
-    
-    <!-- Header avec logo -->
-    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-40">
+<body class="min-h-screen flex flex-col" data-theme="">
+    <a href="#contenu" class="skip-link">Aller au contenu principal</a>
+
+    <!-- ============================================================
+         HEADER (structure 30 % — abysse)
+         ============================================================ -->
+    <header class="bg-structure text-white sticky top-0 z-40 border-b" style="border-color: rgba(255,255,255,0.08);">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-            <!-- Logo et nom -->
-            <a asp-controller="Home" asp-action="Index" class="logo-container transition-opacity duration-150 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg">
-                <img src="~/image/WhatsApp Image 2026-12-07 at 1.34.48 PM.jpeg" alt="Logo eCampus" class="logo-img" />
-                <span class="text-xl font-bold text-slate-900 tracking-tight">eCampus</span>
+
+            <!-- Logo -->
+            <a asp-controller="Home" asp-action="Index"
+               class="logo-container rounded-lg transition-opacity duration-150 hover:opacity-90"
+               aria-label="eCampus — accueil">
+                <img src="~/images/logo.svg" alt="" class="logo-img" aria-hidden="true" />
+                <span class="logo-text hidden sm:inline" style="color:#FFFFFF;">eCampus</span>
             </a>
-            
-            <!-- Navigation et user menu -->
-            <div class="flex items-center gap-4">
-                <nav aria-label="Navigation principale" class="hidden md:block">
-                    <ul class="flex items-center gap-1 text-sm">
-                        <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Home" asp-action="Dashboard">Mon espace</a></li>
-                        }
-                        @if (User.IsInRole(AppRoles.AdminSysteme))
-                        {
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="AdminUsers" asp-action="Index">Comptes</a></li>
-                        }
-                        @if (User.IsInRole(AppRoles.ResponsablePedagogique))
-                        {
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Academie" asp-action="Index">e-Académie</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="CahierTexte" asp-action="ValidationIndex">e-TextBook</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Presences" asp-action="Suivi">e-Présence</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Babillard" asp-action="Manage">e-Babillard</a></li>
-                        }
-                        @if (User.IsInRole(AppRoles.Enseignant))
-                        {
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="CahierTexte" asp-action="MesSeances">Mes séances</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Presences" asp-action="MesSeances">Présences</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
-                        }
-                        @if (User.IsInRole(AppRoles.Etudiant))
-                        {
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="CahierTexte" asp-action="Consultation">Cahiers validés</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Presences" asp-action="MesPresences">Mes présences</a></li>
-                            <li><a class="rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors duration-150" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
-                        }
-                    </ul>
-                </nav>
-                <div class="border-l border-slate-200 pl-4">
-                    <partial name="_LoginPartial" />
-                </div>
+
+            <!-- Navigation desktop -->
+            <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-1 flex-1 justify-center">
+                <ul class="flex items-center gap-0.5 list-none m-0 p-0">
+                    <li><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li><a class="nav-link" asp-controller="Home" asp-action="Dashboard">Mon espace</a></li>
+                    }
+                    @if (User.IsInRole(AppRoles.AdminSysteme))
+                    {
+                        <li><a class="nav-link" asp-controller="AdminUsers" asp-action="Index">Comptes</a></li>
+                    }
+                    @if (User.IsInRole(AppRoles.ResponsablePedagogique))
+                    {
+                        <li><a class="nav-link" asp-controller="Academie" asp-action="Index">e-Académie</a></li>
+                        <li><a class="nav-link" asp-controller="CahierTexte" asp-action="ValidationIndex">e-TextBook</a></li>
+                        <li><a class="nav-link" asp-controller="Presences" asp-action="Suivi">e-Présence</a></li>
+                        <li><a class="nav-link" asp-controller="Babillard" asp-action="Manage">e-Babillard</a></li>
+                    }
+                    @if (User.IsInRole(AppRoles.Enseignant))
+                    {
+                        <li><a class="nav-link" asp-controller="CahierTexte" asp-action="MesSeances">Mes séances</a></li>
+                        <li><a class="nav-link" asp-controller="Presences" asp-action="MesSeances">Présences</a></li>
+                        <li><a class="nav-link" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
+                    }
+                    @if (User.IsInRole(AppRoles.Etudiant))
+                    {
+                        <li><a class="nav-link" asp-controller="CahierTexte" asp-action="Consultation">Cahiers validés</a></li>
+                        <li><a class="nav-link" asp-controller="Presences" asp-action="MesPresences">Mes présences</a></li>
+                        <li><a class="nav-link" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
+                    }
+                </ul>
+            </nav>
+
+            <!-- Zone droite : user + dark + burger -->
+            <div class="flex items-center gap-2">
+                <partial name="_LoginPartial" />
+
+                <button id="theme-toggle" class="theme-toggle" aria-label="Basculer le mode sombre" title="Mode sombre" type="button">
+                    <i data-lucide="moon" class="h-5 w-5" data-theme-icon="dark"></i>
+                    <i data-lucide="sun" class="h-5 w-5 hidden" data-theme-icon="light"></i>
+                </button>
+
+                <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-nav" type="button">
+                    <i data-lucide="menu" class="h-6 w-6"></i>
+                </button>
             </div>
+        </div>
+
+        <!-- Navigation mobile -->
+        <div id="mobile-nav" class="mobile-nav md:hidden border-t px-4 pb-4" style="border-color: rgba(255,255,255,0.08);">
+            <ul class="list-none m-0 p-0 pt-2 flex flex-col gap-0.5">
+                <li><a class="mobile-nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li><a class="mobile-nav-link" asp-controller="Home" asp-action="Dashboard">Mon espace</a></li>
+                }
+                @if (User.IsInRole(AppRoles.AdminSysteme))
+                {
+                    <li><a class="mobile-nav-link" asp-controller="AdminUsers" asp-action="Index">Comptes</a></li>
+                }
+                @if (User.IsInRole(AppRoles.ResponsablePedagogique))
+                {
+                    <li><a class="mobile-nav-link" asp-controller="Academie" asp-action="Index">e-Académie</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="CahierTexte" asp-action="ValidationIndex">e-TextBook</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Presences" asp-action="Suivi">e-Présence</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Babillard" asp-action="Manage">e-Babillard</a></li>
+                }
+                @if (User.IsInRole(AppRoles.Enseignant))
+                {
+                    <li><a class="mobile-nav-link" asp-controller="CahierTexte" asp-action="MesSeances">Mes séances</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Presences" asp-action="MesSeances">Présences</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
+                }
+                @if (User.IsInRole(AppRoles.Etudiant))
+                {
+                    <li><a class="mobile-nav-link" asp-controller="CahierTexte" asp-action="Consultation">Cahiers validés</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Presences" asp-action="MesPresences">Mes présences</a></li>
+                    <li><a class="mobile-nav-link" asp-controller="Babillard" asp-action="Index">Babillard</a></li>
+                }
+            </ul>
         </div>
     </header>
 
-    <main id="contenu" class="mx-auto w-full max-w-7xl px-4 py-8">
+    <!-- ============================================================
+         MESSAGES FLASH
+         ============================================================ -->
+    <main id="contenu" class="flex-1 mx-auto w-full max-w-7xl px-4 py-8">
         @if (TempData["Success"] is string success)
         {
-            <div class="alert alert-success">
-                <div class="flex items-start gap-3">
-                    <svg class="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>@success</span>
-                </div>
+            <div class="alert alert-success" role="status">
+                <i data-lucide="check-circle-2" class="icon h-5 w-5"></i>
+                <span>@success</span>
             </div>
         }
         @if (TempData["Error"] is string error)
         {
-            <div class="alert alert-error">
-                <div class="flex items-start gap-3">
-                    <svg class="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>@error</span>
-                </div>
+            <div class="alert alert-error" role="alert">
+                <i data-lucide="alert-circle" class="icon h-5 w-5"></i>
+                <span>@error</span>
             </div>
         }
         @if (TempData["Warning"] is string warning)
         {
-            <div class="alert alert-warning">
-                <div class="flex items-start gap-3">
-                    <svg class="h-5 w-5 text-amber-800 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
-                    <span>@warning</span>
-                </div>
+            <div class="alert alert-warning" role="alert">
+                <i data-lucide="alert-triangle" class="icon h-5 w-5"></i>
+                <span>@warning</span>
             </div>
         }
+        @if (TempData["Info"] is string info)
+        {
+            <div class="alert alert-info" role="status">
+                <i data-lucide="info" class="icon h-5 w-5"></i>
+                <span>@info</span>
+            </div>
+        }
+
         @RenderBody()
     </main>
 
-    <footer class="border-t border-slate-200 bg-white mt-auto">
-        <div class="mx-auto max-w-7xl px-4 py-6">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
-                    <img src="~/image/WhatsApp Image 2026-12-07 at 1.34.48 PM.jpeg" alt="Logo eCampus" class="h-8 w-auto" />
-                    <span class="text-sm text-slate-600">© @DateTime.Now.Year eCampus. Tous droits réservés.</span>
+    <!-- ============================================================
+         FOOTER (structure 30 % — abysse)
+         ============================================================ -->
+    <footer class="mt-auto text-white" style="background-color: var(--ec-structure); border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="mx-auto max-w-7xl px-4 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+
+                <!-- Marque -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-3">
+                        <img src="~/images/logo.svg" alt="" class="h-8 w-auto" aria-hidden="true" />
+                        <span class="font-titles font-bold text-lg">eCampus</span>
+                    </div>
+                    <p class="text-sm text-white/70 max-w-md leading-relaxed">
+                        Plateforme de gestion et de suivi des activités académiques.
+                        Cahier de texte numérique, feuilles de présence, babillard — éco-conception et design durable.
+                    </p>
                 </div>
-                <p class="text-sm text-slate-500">Plateforme de gestion et de suivi des activités académiques</p>
+
+                <!-- Liens utiles -->
+                <div>
+                    <h4 class="font-titles font-semibold text-sm uppercase tracking-wide mb-3 text-white/90" style="color:#FFFFFF;">Plateforme</h4>
+                    <ul class="list-none m-0 p-0 flex flex-col gap-2">
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li><a class="footer-link" asp-controller="Home" asp-action="Dashboard">Mon espace</a></li>
+                        }
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Privacy">Confidentialité</a></li>
+                    </ul>
+                </div>
+
+                <!-- Charte -->
+                <div>
+                    <h4 class="font-titles font-semibold text-sm uppercase tracking-wide mb-3 text-white/90" style="color:#FFFFFF;">Charte</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge badge-neutral" style="background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.85); border-color:rgba(255,255,255,0.12);">60 / 30 / 10</span>
+                        <span class="badge badge-neutral" style="background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.85); border-color:rgba(255,255,255,0.12);">WCAG AA</span>
+                        <span class="badge badge-neutral" style="background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.85); border-color:rgba(255,255,255,0.12);">Lucide</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3 pt-6 border-t" style="border-color: rgba(255,255,255,0.08);">
+                <span class="text-sm text-white/60">© @DateTime.Now.Year eCampus. Tous droits réservés.</span>
+                <span class="text-xs text-white/50 font-mono">Design durable · Éco-conception</span>
             </div>
         </div>
     </footer>
+
     @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- ============================================================
+         SCRIPTS
+         ============================================================ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Icônes Lucide — trait fin 1.75, couleur adaptée au contexte
+            function refreshIcons() {
+                if (typeof lucide === 'undefined') return;
+                var isDark = document.body.classList.contains('dark');
+                lucide.createIcons({
+                    attrs: {
+                        stroke: isDark ? '#F8FAFC' : '#0A2528',
+                        'stroke-width': 1.75
+                    }
+                });
+            }
+            refreshIcons();
+
+            // 2. Bascule mode sombre
+            (function () {
+                var btn = document.getElementById('theme-toggle');
+                if (!btn) return;
+                var iconMoon = btn.querySelector('[data-theme-icon="dark"]');
+                var iconSun  = btn.querySelector('[data-theme-icon="light"]');
+                var body = document.body;
+                var saved = localStorage.getItem('ecampus-theme');
+
+                function enableDark() {
+                    body.classList.add('dark');
+                    body.setAttribute('data-theme', 'dark');
+                    iconMoon.classList.add('hidden');
+                    iconSun.classList.remove('hidden');
+                    localStorage.setItem('ecampus-theme', 'dark');
+                    refreshIcons();
+                }
+                function disableDark() {
+                    body.classList.remove('dark');
+                    body.removeAttribute('data-theme');
+                    iconMoon.classList.remove('hidden');
+                    iconSun.classList.add('hidden');
+                    localStorage.setItem('ecampus-theme', 'light');
+                    refreshIcons();
+                }
+                if (saved === 'dark') enableDark();
+                btn.addEventListener('click', function () {
+                    body.classList.contains('dark') ? disableDark() : enableDark();
+                });
+            })();
+
+            // 3. Menu burger mobile
+            (function () {
+                var burger = document.getElementById('burger');
+                var nav = document.getElementById('mobile-nav');
+                if (!burger || !nav) return;
+                burger.addEventListener('click', function () {
+                    var open = nav.classList.toggle('open');
+                    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            })();
+        });
+    </script>
 </body>
 </html>

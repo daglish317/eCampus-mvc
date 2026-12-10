@@ -2,109 +2,170 @@
     ViewData["Title"] = "Accueil";
 }
 
-<!-- Hero Section -->
-<div class="py-12 md:py-20">
-    <div class="text-center max-w-3xl mx-auto">
-        <div class="flex justify-center mb-6">
-            <img src="~/image/WhatsApp Image 2026-12-07 at 1.34.48 PM.jpeg" alt="Logo eCampus" class="h-24 w-auto" />
-        </div>
-        <h1 class="page-title text-4xl md:text-5xl">Bienvenue sur eCampus</h1>
-        <p class="text-lg text-slate-600 mb-8">
-            Votre plateforme complète de gestion et de suivi des activités académiques. 
-            Simplifiez la gestion scolaire avec nos modules intégrés.
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+        <span class="hero-badge animate-in">
+            <span class="dot" aria-hidden="true"></span>
+            Plateforme académique intégrée
+        </span>
+
+        <h1 id="hero-title" class="animate-in animate-in-1">
+            La vie académique,
+            <span class="accent">simplement.</span>
+        </h1>
+
+        <p class="hero-lead animate-in animate-in-2">
+            Cahier de texte, feuilles de présence, babillard et référentiel pédagogique —
+            une seule plateforme pour tout gérer, du premier jour de cours à la validation finale.
         </p>
-        
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a class="btn-primary text-lg px-8 py-3 inline-flex items-center gap-2" asp-controller="Home" asp-action="Dashboard">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                </svg>
-                Accéder à mon espace
+
+        <div class="hero-actions animate-in animate-in-3">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Dashboard">
+                    <i data-lucide="layout-dashboard" class="h-5 w-5" aria-hidden="true"></i>
+                    Accéder à mon espace
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
+                    <i data-lucide="log-in" class="h-5 w-5" aria-hidden="true"></i>
+                    Se connecter
+                </a>
+            }
+            <a class="btn btn-on-dark btn-lg" asp-controller="Home" asp-action="Privacy">
+                <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+                En savoir plus
             </a>
-        }
-        else
-        {
-            <a class="btn-primary text-lg px-8 py-3 inline-flex items-center gap-2" asp-controller="Account" asp-action="Login">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                </svg>
-                Se connecter
+        </div>
+
+        <div class="hero-stats animate-in animate-in-4" role="list">
+            <div class="stat" role="listitem">
+                <p class="stat-value">4</p>
+                <p class="stat-label">Modules intégrés</p>
+            </div>
+            <div class="stat" role="listitem">
+                <p class="stat-value">60/30/10</p>
+                <p class="stat-label">Charte design</p>
+            </div>
+            <div class="stat" role="listitem">
+                <p class="stat-value">AA</p>
+                <p class="stat-label">Accessibilité WCAG</p>
+            </div>
+            <div class="stat" role="listitem">
+                <p class="stat-value">0</p>
+                <p class="stat-label">Papier utilisé</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     MODULES
+     ============================================================ -->
+<section class="section" aria-labelledby="modules-title">
+    <div class="container">
+        <header class="section-head">
+            <span class="eyebrow">Modules</span>
+            <h2 id="modules-title" class="display-2">Une plateforme, quatre modules</h2>
+            <p>Tout ce dont vous avez besoin pour gérer la vie académique, réuni au même endroit.</p>
+        </header>
+
+        <div class="feature-grid">
+            <a class="feature animate-in" href="#" aria-label="Découvrir e-Académie">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="graduation-cap"></i>
+                </span>
+                <h3 class="feature-title">e-Académie</h3>
+                <p class="feature-desc">
+                    Référentiel pédagogique complet : classes, matières, programmes, inscriptions.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Classes</span>
+                    <span class="badge badge-cyan">Programmes</span>
+                </div>
             </a>
-        }
-    </div>
-</div>
 
-<!-- Features Grid -->
-<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16">
-    <!-- e-Académie -->
-    <div class="card hover:shadow-md transition-shadow duration-150">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center">
-                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-            </div>
-            <h3 class="section-title mb-0">e-Académie</h3>
+            <a class="feature animate-in animate-in-1" href="#" aria-label="Découvrir e-TextBook">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="book-open"></i>
+                </span>
+                <h3 class="feature-title">e-TextBook</h3>
+                <p class="feature-desc">
+                    Cahier de texte numérique pour planifier, éditer et valider les séances de cours.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Séances</span>
+                    <span class="badge badge-cyan">Validation</span>
+                </div>
+            </a>
+
+            <a class="feature animate-in animate-in-2" href="#" aria-label="Découvrir e-Présence">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="check-circle-2"></i>
+                </span>
+                <h3 class="feature-title">e-Présence</h3>
+                <p class="feature-desc">
+                    Suivi des présences en temps réel, feuilles d'appel et rapports détaillés.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Temps réel</span>
+                    <span class="badge badge-cyan">Rapports</span>
+                </div>
+            </a>
+
+            <a class="feature animate-in animate-in-3" href="#" aria-label="Découvrir e-Babillard">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="bell"></i>
+                </span>
+                <h3 class="feature-title">e-Babillard</h3>
+                <p class="feature-desc">
+                    Annonces, événements et informations importantes partagés à toute la communauté.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Annonces</span>
+                    <span class="badge badge-cyan">Événements</span>
+                </div>
+            </a>
         </div>
-        <p class="text-slate-600 text-sm">
-            Gestion complète des classes, étudiants, enseignants, matières et programmes académiques.
-        </p>
     </div>
+</section>
 
-    <!-- e-TextBook -->
-    <div class="card hover:shadow-md transition-shadow duration-150">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center">
-                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-            </div>
-            <h3 class="section-title mb-0">e-TextBook</h3>
+<!-- ============================================================
+     CTA FINAL
+     ============================================================ -->
+<section class="container" style="padding-bottom: clamp(3rem, 7vw, 5rem);" aria-labelledby="cta-title">
+    <div class="cta-panel">
+        <span class="eyebrow" style="justify-content:center; display:flex;">Prêt à commencer ?</span>
+        <h2 id="cta-title" class="display-2">Une plateforme moderne et durable</h2>
+        <p>
+            eCampus centralise tous les aspects de la gestion académique dans une interface claire
+            et facile à utiliser. Que vous soyez administrateur, responsable pédagogique, enseignant
+            ou étudiant, accédez rapidement aux informations dont vous avez besoin.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Dashboard">
+                    <i data-lucide="layout-dashboard" class="h-5 w-5" aria-hidden="true"></i>
+                    Accéder à mon espace
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
+                    <i data-lucide="log-in" class="h-5 w-5" aria-hidden="true"></i>
+                    Se connecter
+                </a>
+            }
+            <a class="btn btn-ghost btn-lg" asp-controller="Home" asp-action="Privacy">
+                <i data-lucide="info" class="h-5 w-5" aria-hidden="true"></i>
+                En savoir plus
+            </a>
         </div>
-        <p class="text-slate-600 text-sm">
-            Cahier de texte numérique pour la planification et le suivi des séances de cours.
-        </p>
     </div>
-
-    <!-- e-Présence -->
-    <div class="card hover:shadow-md transition-shadow duration-150">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center">
-                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                </svg>
-            </div>
-            <h3 class="section-title mb-0">e-Présence</h3>
-        </div>
-        <p class="text-slate-600 text-sm">
-            Gestion et suivi des présences des étudiants en temps réel avec rapports détaillés.
-        </p>
-    </div>
-
-    <!-- e-Babillard -->
-    <div class="card hover:shadow-md transition-shadow duration-150">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center">
-                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
-                </svg>
-            </div>
-            <h3 class="section-title mb-0">e-Babillard</h3>
-        </div>
-        <p class="text-slate-600 text-sm">
-            Tableau d'affichage pour partager annonces, événements et informations importantes.
-        </p>
-    </div>
-</div>
-
-<!-- Info Section -->
-<div class="mt-16 card bg-slate-50 border-slate-200">
-    <div class="text-center max-w-2xl mx-auto">
-        <h2 class="section-title">Une plateforme moderne et intuitive</h2>
-        <p class="text-slate-600">
-            eCampus centralise tous les aspects de la gestion académique dans une interface claire et facile à utiliser. 
-            Que vous soyez administrateur, enseignant ou étudiant, accédez rapidement aux informations dont vous avez besoin.
-        </p>
-    </div>
-</div>
+</section>

@@ -1,6 +1,259 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Politique de confidentialité";
+    var dateMaj = new DateTime(2025, 1, 1); // TODO: mettre à jour à chaque révision
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<!-- Barre de progression de lecture -->
+<div class="read-progress" id="read-progress" role="progressbar" aria-label="Progression de lecture"></div>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="privacy-hero">
+    <div class="privacy-hero-inner animate-in">
+        <span class="eyebrow">Informations légales</span>
+        <h1>Politique de confidentialité</h1>
+        <p class="lead">
+            eCampus s'engage à protéger la vie privée de ses utilisateurs.
+            Cette page détaille les données collectées, leur usage et vos droits.
+        </p>
+
+        <div class="privacy-meta">
+            <span class="pm-dot" aria-hidden="true"></span>
+            <span>Dernière mise à jour : <strong>@dateMaj.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</strong></span>
+        </div>
+
+        <div class="privacy-actions">
+            <a class="btn btn-ghost btn-sm" asp-controller="Home" asp-action="Index">
+                <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
+                Retour à l'accueil
+            </a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">
+                <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                Imprimer
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     BODY : sommaire + contenu
+     ============================================================ -->
+<div class="privacy-body">
+
+    <!-- Sommaire -->
+    <nav class="privacy-toc" aria-label="Sommaire" id="privacy-toc">
+        <p class="toc-label">Sommaire</p>
+        <ul>
+            <li><a href="#donnees"><span class="toc-num">01</span>Données collectées</a></li>
+            <li><a href="#finalites"><span class="toc-num">02</span>Finalités</a></li>
+            <li><a href="#conservation"><span class="toc-num">03</span>Conservation</a></li>
+            <li><a href="#partage"><span class="toc-num">04</span>Partage</a></li>
+            <li><a href="#securite"><span class="toc-num">05</span>Sécurité</a></li>
+            <li><a href="#droits"><span class="toc-num">06</span>Vos droits</a></li>
+            <li><a href="#cookies"><span class="toc-num">07</span>Cookies</a></li>
+            <li><a href="#contact"><span class="toc-num">08</span>Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Contenu -->
+    <article class="privacy-content">
+
+        <section class="privacy-section animate-in" id="donnees" aria-labelledby="donnees-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">01</span>
+                <h2 id="donnees-h">Données collectées</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="database"></i></span>
+            </div>
+            <p>Dans le cadre de l'utilisation de la plateforme eCampus, les données suivantes peuvent être collectées :</p>
+            <ul class="privacy-list">
+                <li><strong>Données d'identification</strong> : nom, prénom, adresse e-mail, matricule (étudiants).</li>
+                <li><strong>Données de connexion</strong> : identifiant, historique des connexions, adresse IP.</li>
+                <li><strong>Données pédagogiques</strong> : classes, matières, inscriptions, présences, cahiers de texte.</li>
+                <li><strong>Données techniques</strong> : type de navigateur, système d'exploitation, pages visitées.</li>
+            </ul>
+        </section>
+
+        <section class="privacy-section animate-in" id="finalites" aria-labelledby="finalites-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">02</span>
+                <h2 id="finalites-h">Finalités du traitement</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="target"></i></span>
+            </div>
+            <p>Vos données sont utilisées exclusivement pour :</p>
+            <ul class="privacy-list">
+                <li>Assurer le fonctionnement de la plateforme et la gestion des comptes.</li>
+                <li>Permettre le suivi pédagogique (présences, cahiers de texte, évaluations).</li>
+                <li>Communiquer les annonces et informations importantes du campus.</li>
+                <li>Améliorer la qualité du service et assurer la sécurité du système.</li>
+            </ul>
+            <div class="privacy-highlight">
+                <span class="ph-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                <p>Aucune donnée n'est utilisée à des fins <strong>commerciales, publicitaires ou de profilage</strong>.</p>
+            </div>
+        </section>
+
+        <section class="privacy-section animate-in" id="conservation" aria-labelledby="conservation-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">03</span>
+                <h2 id="conservation-h">Durée de conservation</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+            </div>
+            <p>
+                Les données sont conservées pendant la durée de la scolarité ou de l'activité
+                professionnelle au sein de l'établissement, puis archivées ou supprimées selon
+                les obligations légales en vigueur.
+            </p>
+        </section>
+
+        <section class="privacy-section animate-in" id="partage" aria-labelledby="partage-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">04</span>
+                <h2 id="partage-h">Partage des données</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="share-2"></i></span>
+            </div>
+            <p>Vos données ne sont <strong>jamais vendues</strong> à des tiers. Elles peuvent être partagées uniquement avec :</p>
+            <ul class="privacy-list">
+                <li>Les personnels pédagogiques et administratifs habilités de l'établissement.</li>
+                <li>Les prestataires techniques intervenant sur la plateforme (hébergement, maintenance).</li>
+                <li>Les autorités compétentes en cas d'obligation légale.</li>
+            </ul>
+        </section>
+
+        <section class="privacy-section animate-in" id="securite" aria-labelledby="securite-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">05</span>
+                <h2 id="securite-h">Sécurité</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+            </div>
+            <p>
+                eCampus met en œuvre des mesures techniques et organisationnelles adaptées pour
+                protéger vos données contre tout accès non autorisé, altération ou divulgation :
+            </p>
+            <ul class="privacy-list">
+                <li>Chiffrement des mots de passe et des communications (HTTPS).</li>
+                <li>Contrôle d'accès basé sur les rôles (administrateur, responsable, enseignant, étudiant).</li>
+                <li>Journalisation des actions sensibles.</li>
+                <li>Sauvegardes régulières des données.</li>
+            </ul>
+        </section>
+
+        <section class="privacy-section animate-in" id="droits" aria-labelledby="droits-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">06</span>
+                <h2 id="droits-h">Vos droits</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="user-check"></i></span>
+            </div>
+            <p>Conformément à la réglementation en vigueur, vous disposez des droits suivants :</p>
+            <ul class="privacy-list">
+                <li><strong>Droit d'accès</strong> : consulter les données vous concernant.</li>
+                <li><strong>Droit de rectification</strong> : corriger des données inexactes.</li>
+                <li><strong>Droit à l'effacement</strong> : demander la suppression de vos données.</li>
+                <li><strong>Droit d'opposition</strong> : vous opposer à certains traitements.</li>
+                <li><strong>Droit à la portabilité</strong> : récupérer vos données dans un format lisible.</li>
+            </ul>
+            <p style="margin-top:1rem;">Pour exercer ces droits, contactez l'administrateur système de l'établissement.</p>
+        </section>
+
+        <section class="privacy-section animate-in" id="cookies" aria-labelledby="cookies-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">07</span>
+                <h2 id="cookies-h">Cookies</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="cookie"></i></span>
+            </div>
+            <p>eCampus utilise uniquement des <strong>cookies techniques essentiels</strong> au fonctionnement de la plateforme :</p>
+            <ul class="privacy-list">
+                <li>Cookie d'authentification (session utilisateur).</li>
+                <li>Cookie de préférence pour le thème (clair/sombre).</li>
+                <li>Cookie anti-forgery pour la protection des formulaires.</li>
+            </ul>
+            <div class="privacy-highlight">
+                <span class="ph-icon" aria-hidden="true"><i data-lucide="ban"></i></span>
+                <p>Aucun cookie <strong>publicitaire ou de traçage tiers</strong> n'est utilisé.</p>
+            </div>
+        </section>
+
+        <section class="privacy-section animate-in" id="contact" aria-labelledby="contact-h">
+            <div class="privacy-section-head">
+                <span class="ps-num">08</span>
+                <h2 id="contact-h">Contact</h2>
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+            </div>
+            <p>
+                Pour toute question relative à cette politique ou à vos données personnelles,
+                contactez l'administrateur système de l'établissement ou écrivez à
+                <a href="mailto:support@ecampus.example" class="link">support@ecampus.example</a>.
+            </p>
+        </section>
+
+        <!-- CTA final -->
+        <div class="privacy-cta animate-in">
+            <h3>Une question sur vos données ?</h3>
+            <p>Notre équipe est disponible pour répondre à toutes vos interrogations.</p>
+            <div class="cta-actions">
+                <a class="btn btn-primary btn-sm" href="mailto:support@ecampus.example">
+                    <i data-lucide="mail" class="h-4 w-4" aria-hidden="true"></i>
+                    Nous contacter
+                </a>
+                <a class="btn btn-ghost btn-sm" asp-controller="Home" asp-action="Index">
+                    <i data-lucide="home" class="h-4 w-4" aria-hidden="true"></i>
+                    Accueil
+                </a>
+            </div>
+        </div>
+    </article>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // 1. Barre de progression de lecture
+            var progress = document.getElementById('read-progress');
+            if (progress) {
+                window.addEventListener('scroll', function () {
+                    var h = document.documentElement;
+                    var max = h.scrollHeight - h.clientHeight;
+                    var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+                    progress.style.width = pct + '%';
+                }, { passive: true });
+            }
+
+            // 2. Sommaire actif au scroll (IntersectionObserver)
+            var tocLinks = document.querySelectorAll('.privacy-toc a[href^="#"]');
+            var sections = document.querySelectorAll('.privacy-section[id]');
+            if (tocLinks.length && sections.length && 'IntersectionObserver' in window) {
+                var map = {};
+                tocLinks.forEach(function (a) {
+                    var id = a.getAttribute('href').slice(1);
+                    map[id] = a;
+                });
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            tocLinks.forEach(function (a) { a.classList.remove('active'); });
+                            var link = map[entry.target.id];
+                            if (link) link.classList.add('active');
+                        }
+                    });
+                }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+                sections.forEach(function (s) { observer.observe(s); });
+            }
+
+            // 3. Smooth scroll pour les ancres
+            tocLinks.forEach(function (a) {
+                a.addEventListener('click', function (e) {
+                    var id = a.getAttribute('href');
+                    if (id && id.length > 1) {
+                        var target = document.querySelector(id);
+                        if (target) {
+                            e.preventDefault();
+                            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            history.pushState(null, '', id);
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

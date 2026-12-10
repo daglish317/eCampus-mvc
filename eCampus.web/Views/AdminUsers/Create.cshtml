@@ -1,58 +1,205 @@
 @model CreateUserVm
+@using eCampus.web.Models
 @{
     var role = (string?)ViewData["Role"] ?? "";
     ViewData["Title"] = "Créer un compte";
-    string roleLabel = role switch {
+    ViewData["Breadcrumb"] = "Créer un compte";
+
+    string roleLabel = role switch
+    {
         AppRoles.Enseignant => "Enseignant",
         AppRoles.ResponsablePedagogique => "Responsable pédagogique",
         AppRoles.Etudiant => "Étudiant",
         AppRoles.AdminSysteme => "Administrateur système",
-        _ => role
+        _ => "Utilisateur"
+    };
+    string roleIcon = role switch
+    {
+        AppRoles.Enseignant => "presentation",
+        AppRoles.ResponsablePedagogique => "shield-check",
+        AppRoles.Etudiant => "graduation-cap",
+        AppRoles.AdminSysteme => "settings",
+        _ => "user"
+    };
+    string roleDesc = role switch
+    {
+        AppRoles.Enseignant => "Peut gérer ses séances, faire l'appel et renseigner ses cahiers de texte.",
+        AppRoles.ResponsablePedagogique => "Supervise les enseignants, valide les contenus et suit les présences.",
+        AppRoles.Etudiant => "Consulte les cahiers validés, ses présences et les annonces du campus.",
+        AppRoles.AdminSysteme => "Accès complet à la gestion des comptes et à la configuration du système.",
+        _ => ""
     };
 }
-<h1 class="text-2xl font-semibold mb-4">Créer un compte — @roleLabel</h1>
 
-<form asp-action="Create" asp-route-role="@role" method="post" class="max-w-lg space-y-3 bg-white p-4 border rounded">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="text-red-700"></div>
+<div class="dash-shell animate-in">
 
-    <div>
-        <label asp-for="Nom" class="block font-medium"></label>
-        <input asp-for="Nom" class="w-full rounded border px-3 py-2" />
-        <span asp-validation-for="Nom" class="text-red-700 text-sm"></span>
-    </div>
-    <div>
-        <label asp-for="Prenom" class="block font-medium"></label>
-        <input asp-for="Prenom" class="w-full rounded border px-3 py-2" />
-        <span asp-validation-for="Prenom" class="text-red-700 text-sm"></span>
-    </div>
-    <div>
-        <label asp-for="Email" class="block font-medium"></label>
-        <input asp-for="Email" class="w-full rounded border px-3 py-2" placeholder="nom@saintjeaningenieur.org" />
-        <span asp-validation-for="Email" class="text-red-700 text-sm"></span>
-        <p class="text-xs text-slate-600 mt-1">Domaine obligatoire : @AppConstants.AllowedEmailDomain</p>
-    </div>
-    @if (role == AppRoles.Etudiant)
-    {
-        <div>
-            <label asp-for="Matricule" class="block font-medium"></label>
-            <input asp-for="Matricule" class="w-full rounded border px-3 py-2" />
-            <span asp-validation-for="Matricule" class="text-red-700 text-sm"></span>
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Comptes utilisateurs
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer un compte</h1>
+            <p>Un email et un mot de passe temporaire seront envoyés à l'utilisateur.</p>
         </div>
-    }
-    <div>
-        <label asp-for="TempPassword" class="block font-medium"></label>
-        <input asp-for="TempPassword" class="w-full rounded border px-3 py-2" autocomplete="new-password" />
-        <span asp-validation-for="TempPassword" class="text-red-700 text-sm"></span>
-        <p class="text-xs text-slate-600 mt-1">L'utilisateur devra changer ce mot de passe à la première connexion.</p>
     </div>
 
-    <div class="flex gap-2">
-        <button type="submit" class="rounded bg-slate-900 px-4 py-2 text-white">Créer le compte</button>
-        <a asp-action="Index" class="rounded border px-4 py-2">Annuler</a>
+    <!-- Bandeau rôle -->
+    <div class="role-banner" style="max-width:42rem;">
+        <span class="rb-icon" aria-hidden="true"><i data-lucide="@roleIcon"></i></span>
+        <div class="rb-body">
+            <p class="rb-label">Rôle du compte</p>
+            <p class="rb-value">@roleLabel</p>
+        </div>
     </div>
-</form>
+
+    <!-- Carte formulaire -->
+    <div class="form-card" style="max-width:42rem;">
+        <form asp-action="Create" asp-route-role="@role" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-error" role="alert">
+                    <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <!-- Nom + Prénom -->
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label asp-for="Nom" class="form-label"></label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input asp-for="Nom" class="input" autofocus autocomplete="family-name" />
+                    <span asp-validation-for="Nom" class="form-error" role="alert"></span>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label asp-for="Prenom" class="form-label"></label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input asp-for="Prenom" class="input" autocomplete="given-name" />
+                    <span asp-validation-for="Prenom" class="form-error" role="alert"></span>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label asp-for="Email" class="form-label"></label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <div class="input-wrap">
+                    <span class="input-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+                    <input asp-for="Email" class="input" type="email"
+                           placeholder="nom@saintjeaningenieur.org"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="form-error" role="alert"></span>
+                <span class="form-help">
+                    Domaine obligatoire :
+                    <code style="font-family:var(--ec-font-mono); font-size:0.75rem; color:var(--ec-accent-cyan-strong);">
+                        @@@AppConstants.AllowedEmailDomain
+                    </code>
+                </span>
+            </div>
+
+            <!-- Matricule (étudiant uniquement) -->
+            @if (role == AppRoles.Etudiant)
+            {
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label asp-for="Matricule" class="form-label"></label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <div class="input-wrap">
+                        <span class="input-icon" aria-hidden="true"><i data-lucide="hash"></i></span>
+                        <input asp-for="Matricule" class="input"
+                               placeholder="ex. ETU-2024-001"
+                               autocomplete="off" />
+                    </div>
+                    <span asp-validation-for="Matricule" class="form-error" role="alert"></span>
+                    <span class="form-help">Identifiant unique de l'étudiant dans l'établissement.</span>
+                </div>
+            }
+
+            <!-- Mot de passe temporaire -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label asp-for="TempPassword" class="form-label"></label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <div class="input-wrap input-with-action">
+                    <span class="input-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                    <input asp-for="TempPassword" class="input" type="password"
+                           id="temp-password"
+                           autocomplete="new-password" />
+                    <div class="input-actions">
+                        <button type="button" class="input-action" id="toggle-password"
+                                aria-label="Afficher le mot de passe" title="Afficher">
+                            <i data-lucide="eye"></i>
+                        </button>
+                        <button type="button" class="input-action" id="generate-password"
+                                aria-label="Générer un mot de passe" title="Générer">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+                <span asp-validation-for="TempPassword" class="form-error" role="alert"></span>
+                <span class="form-help">
+                    L'utilisateur devra changer ce mot de passe à sa première connexion.
+                </span>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                    Créer le compte
+                </button>
+                <a class="btn btn-ghost" asp-action="Index">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Toggle affichage mot de passe
+            var toggleBtn = document.getElementById('toggle-password');
+            var pwdInput = document.getElementById('temp-password');
+            if (toggleBtn && pwdInput) {
+                toggleBtn.addEventListener('click', function () {
+                    var isPwd = pwdInput.type === 'password';
+                    pwdInput.type = isPwd ? 'text' : 'password';
+                    toggleBtn.setAttribute('aria-label', isPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+                    toggleBtn.setAttribute('title', isPwd ? 'Masquer' : 'Afficher');
+                    toggleBtn.innerHTML = '<i data-lucide="' + (isPwd ? 'eye-off' : 'eye') + '"></i>';
+                    if (typeof lucide !== 'undefined') lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+                });
+            }
+
+            // Générer un mot de passe aléatoire
+            var genBtn = document.getElementById('generate-password');
+            if (genBtn && pwdInput) {
+                genBtn.addEventListener('click', function () {
+                    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@@#$%';
+                    var pwd = '';
+                    for (var i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+                    pwdInput.value = pwd;
+                    pwdInput.type = 'text';
+                    pwdInput.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+            }
+        });
+    </script>
 }

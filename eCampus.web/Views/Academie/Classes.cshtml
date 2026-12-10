@@ -1,8 +1,109 @@
 @model List<Classe>
-@{ ViewData["Title"] = "Classes"; var niveaux = (List<Niveau>)ViewBag.Niveaux; }
-<h1 class="text-xl font-semibold mb-3">Classes</h1>
-<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateClasse">Nouvelle classe</a></p>
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Classe</th></tr></thead>
-<tbody>@foreach(var c in Model){<tr><td class="border px-2 py-1">@c.Niveau?.Libelle</td><td class="border px-2 py-1">@c.Libelle</td></tr>}</tbody>
-</table>
+@{
+    ViewData["Title"] = "Classes";
+    ViewData["Breadcrumb"] = "Classes";
+
+    var total = Model.Count;
+    var niveauxDistincts = Model
+        .Where(c => c.Niveau != null)
+        .Select(c => c.Niveau!.Libelle)
+        .Distinct()
+        .Count();
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Classes</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune classe enregistrée pour le moment.</text>
+                }
+                else
+                {
+                    <text>
+                        @total classe@(total > 1 ? "s" : "") au total
+                        @if (niveauxDistincts > 0)
+                        {
+                            <text> · réparties sur @niveauxDistincts niveau@(niveauxDistincts > 1 ? "x" : "")</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="CreateClasse">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nouvelle classe
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                <p class="te-title">Aucune classe</p>
+                <p class="te-text">
+                    Les classes regroupent les étudiants d'un même niveau (ex. 6ème A, L1 Informatique).
+                    Commencez par en créer une.
+                </p>
+                <div class="te-actions">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateClasse">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer une classe
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Classe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (c.Niveau != null)
+                                {
+                                    <span class="niveau-cell">
+                                        <span class="nc-icon" aria-hidden="true">
+                                            <i data-lucide="layers"></i>
+                                        </span>
+                                        <span class="nc-label">@c.Niveau.Libelle</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="classe-cell">
+                                    <span class="cc-label">@c.Libelle</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

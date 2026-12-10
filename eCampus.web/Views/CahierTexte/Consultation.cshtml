@@ -1,31 +1,168 @@
 @model List<EntreeCahierTexte>
 @{
     ViewData["Title"] = "Cahiers validés";
-}
-<h1 class="text-2xl font-semibold mb-4">Cahiers validés (consultation)</h1>
+    ViewData["Breadcrumb"] = "Cahiers validés";
 
-@if (!Model.Any())
-{
-    <p class="text-slate-700">Aucun cahier validé disponible pour votre inscription active (ou aucune inscription active).</p>
-}
-else
-{
-    <table class="min-w-full border bg-white text-sm">
-    <thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Contenu enseigné</th><th class="border px-2 py-1">Activités réalisées</th><th class="border px-2 py-1">Activités prévues</th></tr></thead>
-    <tbody>
-    @foreach (var e in Model)
+    var total = Model.Count;
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    string Initial(string? nom, string? prenom)
     {
-        <tr>
-            <td class="border px-2 py-1">@e.Seance?.DateSeance</td>
-            <td class="border px-2 py-1">@e.Seance?.HeureDebut - @e.Seance?.HeureFin</td>
-            <td class="border px-2 py-1">@e.Seance?.Salle</td>
-            <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code - @e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Libelle</td>
-            <td class="border px-2 py-1">@e.AuteurEnseignant?.User?.Nom @e.AuteurEnseignant?.User?.Prenom</td>
-            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ContenuEnseigne</td>
-            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ActivitesRealisees</td>
-            <td class="border px-2 py-1 whitespace-pre-wrap">@e.ActivitesPrevues</td>
-        </tr>
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
     }
-    </tbody>
-    </table>
 }
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-controller="Home" asp-action="Dashboard">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Tableau de bord
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Cahiers validés</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun cahier validé disponible pour votre inscription active.</text>
+                }
+                else
+                {
+                    <text>@total cahier@(total > 1 ? "s" : "") validé@(total > 1 ? "s" : "") à consulter.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Liste ou empty state -->
+    @if (Model.Count == 0)
+    {
+        <div class="cahier-empty">
+            <span class="ce-icon" aria-hidden="true"><i data-lucide="book-x"></i></span>
+            <p class="ce-title">Aucun cahier validé</p>
+            <p class="ce-text">
+                Aucun cahier validé n'est disponible pour votre inscription active.
+                Les cahiers apparaîtront ici au fur et à mesure de leur validation par le responsable pédagogique.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="cahier-list">
+            @foreach (var e in Model)
+            {
+                var nom = e.AuteurEnseignant?.User?.Nom;
+                var prenom = e.AuteurEnseignant?.User?.Prenom;
+                var nomComplet = $"{nom} {prenom}".Trim();
+                var initiale = Initial(nom, prenom);
+                var matiere = e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere;
+
+                <article class="cahier-card">
+                    <!-- En-tête -->
+                    <header class="cahier-card-head">
+                        <div class="cahier-card-title">
+                            <span class="cct-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                            <div class="cct-text">
+                                <p class="cct-code">@matiere?.Code</p>
+                                <p class="cct-label">@matiere?.Libelle</p>
+                            </div>
+                        </div>
+                        <div class="cahier-card-meta">
+                            @if (e.Seance?.DateSeance != null)
+                            {
+                                <span class="ccm-item">
+                                    <i data-lucide="calendar" aria-hidden="true"></i>
+                                    @e.Seance.DateSeance.ToString("dd MMM yyyy", ci)
+                                </span>
+                            }
+                            @if (e.Seance?.HeureDebut != null && e.Seance?.HeureFin != null)
+                            {
+                                <span class="ccm-item">
+                                    <i data-lucide="clock" aria-hidden="true"></i>
+                                    @e.Seance.HeureDebut.ToString(@"hh\:mm") → @e.Seance.HeureFin.ToString(@"hh\:mm")
+                                </span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(e.Seance?.Salle))
+                            {
+                                <span class="ccm-item">
+                                    <i data-lucide="map-pin" aria-hidden="true"></i>
+                                    @e.Seance!.Salle
+                                </span>
+                            }
+                        </div>
+                    </header>
+
+                    <!-- Corps (3 sections de contenu) -->
+                    <div class="cahier-card-body">
+                        <div class="cahier-section">
+                            <h2 class="cs-title">
+                                <i data-lucide="file-text" aria-hidden="true"></i>
+                                Contenu enseigné
+                            </h2>
+                            @if (string.IsNullOrWhiteSpace(e.ContenuEnseigne))
+                            {
+                                <p class="cs-text empty">Aucun contenu renseigné.</p>
+                            }
+                            else
+                            {
+                                <p class="cs-text">@e.ContenuEnseigne</p>
+                            }
+                        </div>
+
+                        <div class="cahier-section">
+                            <h2 class="cs-title">
+                                <i data-lucide="activity" aria-hidden="true"></i>
+                                Activités réalisées
+                            </h2>
+                            @if (string.IsNullOrWhiteSpace(e.ActivitesRealisees))
+                            {
+                                <p class="cs-text empty">Aucune activité renseignée.</p>
+                            }
+                            else
+                            {
+                                <p class="cs-text">@e.ActivitesRealisees</p>
+                            }
+                        </div>
+
+                        <div class="cahier-section">
+                            <h2 class="cs-title">
+                                <i data-lucide="calendar-clock" aria-hidden="true"></i>
+                                Activités prévues
+                            </h2>
+                            @if (string.IsNullOrWhiteSpace(e.ActivitesPrevues))
+                            {
+                                <p class="cs-text empty">Aucune activité prévue renseignée.</p>
+                            }
+                            else
+                            {
+                                <p class="cs-text">@e.ActivitesPrevues</p>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Pied (enseignant) -->
+                    <footer class="cahier-card-foot">
+                        @if (e.AuteurEnseignant?.User != null)
+                        {
+                            <div class="enseignant-cell">
+                                <span class="ec-avatar" aria-hidden="true">@initiale</span>
+                                <div class="ec-info">
+                                    <p class="ec-nom">@nomComplet</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="font-size:0.75rem;">—</span>
+                        }
+                    </footer>
+                </article>
+            }
+        </div>
+    }
+</div>

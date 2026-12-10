@@ -1,47 +1,319 @@
 @model List<ProgrammeHebdomadaire>
 @{
     ViewData["Title"] = "Programmes hebdomadaires";
-    var programmes = (List<Programme>)ViewBag.Programmes;
-}
-<h1 class="text-xl font-semibold mb-3">Programmes hebdomadaires</h1>
+    ViewData["Breadcrumb"] = "Programmes hebdomadaires";
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold mb-2">Créer un programme hebdomadaire</h2>
-    <form asp-action="CreateProgrammeHebdo" method="post" class="grid gap-2 md:grid-cols-2">
-        @Html.AntiForgeryToken()
-        <select name="programmeId" class="border rounded px-2 py-1" required>
-            <option value="">Programme...</option>
-            @foreach (var p in programmes){ <option value="@p.Id">@p.AnneeAcademique?.Libelle - @p.Niveau?.Libelle - @p.Matiere?.Code</option> }
-        </select>
-        <div></div>
-        <div><label class="block text-sm">Début semaine</label><input type="date" name="semaineDebut" class="border rounded px-2 py-1 w-full" required /></div>
-        <div><label class="block text-sm">Fin semaine</label><input type="date" name="semaineFin" class="border rounded px-2 py-1 w-full" required /></div>
-        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
-    </form>
+    var programmes = (List<Programme>?)ViewBag.Programmes ?? new List<Programme>();
+    var total = Model.Count;
+    var publies = Model.Count(p => p.EstPublie);
+    var enAttente = total - publies;
+
+    var canCreate = programmes?.Count > 0;
+
+    // Formatage français
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Programmes hebdomadaires</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun programme hebdomadaire enregistré.</text>
+                }
+                else
+                {
+                    <text>
+                        @total programme@(total > 1 ? "s" : "") au total
+                        · @publies publié@publies > 1 ? "s" : ""
+                        @if (enAttente > 0)
+                        {
+                            <text> · @enAttente en attente</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Panneau de création -->
+    @if (!canCreate)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Impossible de créer un programme hebdomadaire.</strong>
+                Vous devez d'abord avoir au moins un programme.
+                <div style="margin-top:0.625rem;">
+                    <a class="btn btn-primary btn-sm" asp-action="Programmes">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Voir les programmes
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <details class="create-panel" id="create-panel">
+            <summary>
+                <span class="cp-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
+                Créer un programme hebdomadaire
+                <span class="cp-count">Programme + Semaine</span>
+            </summary>
+            <div class="create-panel-body">
+                <form asp-action="CreateProgrammeHebdo" method="post" class="form-stack">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewContext.HttpContext.Request.Method == "POST")
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <div class="create-grid">
+                        <!-- Programme -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-programme">Programme</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="programmeId" id="create-programme" class="select" required>
+                                    <option value="">— Choisir un programme —</option>
+                                    @foreach (var p in programmes)
+                                    {
+                                        <option value="@p.Id">
+                                            @p.AnneeAcademique?.Libelle — @p.Niveau?.Libelle — @p.Matiere?.Code
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <span class="form-help">
+                                Le programme (matière + niveau + semestre) auquel cette semaine se rattache.
+                            </span>
+                        </div>
+
+                        <!-- Début semaine -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-debut">Début de semaine</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="date" name="semaineDebut" id="create-debut" class="input" required />
+                        </div>
+
+                        <!-- Fin semaine -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-fin">Fin de semaine</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="date" name="semaineFin" id="create-fin" class="input" required />
+                        </div>
+                    </div>
+
+                    <!-- Hint durée calculée -->
+                    <div class="date-range-hint" id="date-range-hint" style="display:none;">
+                        <span class="drh-icon" aria-hidden="true"><i data-lucide="calendar-range"></i></span>
+                        <span id="date-range-text">—</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">
+                            <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer la semaine
+                        </button>
+                        <button type="button" class="btn btn-ghost"
+                                onclick="document.getElementById('create-panel').removeAttribute('open');">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    }
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
+                <p class="te-title">Aucun programme hebdomadaire</p>
+                <p class="te-text">
+                    Les programmes hebdomadaires définissent la planification semaine par semaine
+                    pour chaque programme. Créez-en un pour commencer.
+                </p>
+                @if (canCreate)
+                {
+                    <div class="te-actions">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="document.getElementById('create-panel').setAttribute('open',''); document.getElementById('create-panel').scrollIntoView({behavior:'smooth'});">
+                            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer une semaine
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Semaine</th>
+                            <th scope="col">Publication</th>
+                            <th scope="col" class="cell-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            var duree = p.SemaineFin.DayNumber - p.SemaineDebut.DayNumber + 1;
+                            <tr>
+                                <td>
+                                    @if (p.Programme != null)
+                                    {
+                                        <div class="programme-cell">
+                                            <div class="pc-top">
+                                                <span class="pc-code">@p.Programme.Matiere?.Code</span>
+                                            </div>
+                                            <span class="pc-niveau">
+                                                @p.Programme?.Niveau?.Libelle
+                                                @if (p.Programme?.AnneeAcademique != null)
+                                                {
+                                                    <span class="text-muted" style="font-weight:400; font-size:0.75rem;">
+                                                        · p.Programme?.AnneeAcademique?.Libelle
+                                                    </span>
+                                                }
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="week-cell">
+                                        <span class="wc-range">
+                                            <i data-lucide="calendar" aria-hidden="true"></i>
+                                            @p.SemaineDebut.ToString("dd MMM", ci) → @p.SemaineFin.ToString("dd MMM yyyy", ci)
+                                        </span>
+                                        <span class="wc-duration">@duree jour@(duree > 1 ? "s" : "")</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (p.EstPublie)
+                                    {
+                                        <div class="publish-status">
+                                            <span class="status-badge status-active">
+                                                <span class="dot" aria-hidden="true"></span>
+                                                Publié
+                                            </span>
+                                            @if (p.PublieLeUtc != null)
+                                            {
+                                                <span class="ps-date" title="@p.PublieLeUtc.Value.ToString("dd MMM yyyy HH:mm", ci)">
+                                                    @p.PublieLeUtc.Value.ToString("dd MMM", ci)
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-inactive">
+                                            <span class="dot" aria-hidden="true"></span>
+                                            Brouillon
+                                        </span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    <div class="week-actions">
+                                        @if (!p.EstPublie)
+                                        {
+                                            <form asp-action="PublierProgrammeHebdo" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@p.Id" />
+                                                <input type="hidden" name="programmeId" value="@p.ProgrammeId" />
+                                                <button type="submit" class="btn-table btn-table-accent"
+                                                        aria-label="Publier la semaine">
+                                                    <i data-lucide="send" aria-hidden="true"></i>
+                                                    Publier
+                                                </button>
+                                            </form>
+                                        }
+                                        <a class="btn-table btn-table-muted"
+                                        asp-action="Seances"
+                                        asp-route-programmeHebdoId="@p.Id"
+                                        aria-label="Voir les séances de cette semaine">
+                                            <i data-lucide="list" aria-hidden="true"></i>
+                                            Séances
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
 
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Programme</th><th class="border px-2 py-1">Semaine</th><th class="border px-2 py-1">Publié</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var p in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@p.Programme?.Niveau?.Libelle - @p.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@p.SemaineDebut → @p.SemaineFin</td>
-        <td class="border px-2 py-1">@(p.EstPublie ? $"Oui ({p.PublieLeUtc:u})" : "Non")</td>
-        <td class="border px-2 py-1">
-            @if (!p.EstPublie)
-            {
-                <form asp-action="PublierProgrammeHebdo" method="post" class="inline">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@p.Id" />
-                    <input type="hidden" name="programmeId" value="@p.ProgrammeId" />
-                    <button class="border rounded px-2 py-1" type="submit">Publier</button>
-                </form>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Auto-open du panneau si erreur POST
+            var hasError = document.querySelector('.create-panel-body .alert-error');
+            if (hasError) {
+                var panel = document.getElementById('create-panel');
+                if (panel) panel.setAttribute('open', '');
             }
-            <a class="underline text-blue-700 ml-2" asp-action="Seances" asp-route-programmeHebdoId="@p.Id">Séances</a>
-        </td>
-    </tr>
+
+            // Validation dates + hint durée
+            var debut = document.getElementById('create-debut');
+            var fin = document.getElementById('create-fin');
+            var hint = document.getElementById('date-range-hint');
+            var hintText = document.getElementById('date-range-text');
+
+            if (debut && fin && hint && hintText) {
+                function updateRange() {
+                    if (debut.value) fin.min = debut.value;
+                    if (debut.value && fin.value) {
+                        var d1 = new Date(debut.value);
+                        var d2 = new Date(fin.value);
+                        if (d2 >= d1) {
+                            var days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+                            hint.style.display = 'inline-flex';
+                            hintText.textContent = 'Durée : ' + days + ' jour' + (days > 1 ? 's' : '');
+                        } else {
+                            hint.style.display = 'inline-flex';
+                            hintText.textContent = 'La date de fin doit être ≥ à la date de début.';
+                        }
+                    } else {
+                        hint.style.display = 'none';
+                    }
+                }
+                debut.addEventListener('change', updateRange);
+                fin.addEventListener('change', updateRange);
+                updateRange();
+            }
+        });
+    </script>
 }
-</tbody>
-</table>

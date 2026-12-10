@@ -1,59 +1,324 @@
 @model List<Programme>
 @{
     ViewData["Title"] = "Programmes";
-    var annees = (List<AnneeAcademique>)ViewBag.Annees;
-    var matieres = (List<Matiere>)ViewBag.Matieres;
-    var niveaux = (List<Niveau>)ViewBag.Niveaux;
-    var semestres = (List<Semestre>)ViewBag.Semestres;
+    ViewData["Breadcrumb"] = "Programmes";
+
+    var annees    = (List<AnneeAcademique>?)ViewBag.Annees ?? new List<AnneeAcademique>();
+    var matieres  = (List<Matiere>?)ViewBag.Matieres ?? new List<Matiere>();
+    var niveaux   = (List<Niveau>?)ViewBag.Niveaux ?? new List<Niveau>();
+    var semestres = (List<Semestre>?)ViewBag.Semestres ?? new List<Semestre>();
+
+    var anneeFiltre = ViewContext.HttpContext.Request.Query["anneeId"].ToString();
+    var total = Model.Count;
+
+    var canCreate = annees.Count > 0 && semestres.Count > 0
+                 && niveaux.Count > 0 && matieres.Count > 0;
 }
-<h1 class="text-xl font-semibold mb-3">Programmes (Matière + Niveau + Semestre + Année)</h1>
 
-<form method="get" class="mb-4">
-    <label>Filtrer par année :</label>
-    <select name="anneeId" class="border rounded px-2 py-1">
-        <option value="">Toutes</option>
-        @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
-    </select>
-    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
-</form>
+<div class="dash-shell animate-in">
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold mb-2">Créer un programme</h2>
-    <form asp-action="CreateProgramme" method="post" class="grid gap-2 md:grid-cols-2">
-        @Html.AntiForgeryToken()
-        <select name="anneeId" class="border rounded px-2 py-1" required>
-            <option value="">Année...</option>
-            @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
-        </select>
-        <select name="semestreId" class="border rounded px-2 py-1" required>
-            <option value="">Semestre...</option>
-            @foreach (var s in semestres){ <option value="@s.Id">@s.AnneeAcademique?.Libelle - @s.Libelle</option> }
-        </select>
-        <select name="niveauId" class="border rounded px-2 py-1" required>
-            <option value="">Niveau...</option>
-            @foreach (var n in niveaux){ <option value="@n.Id">@n.Libelle</option> }
-        </select>
-        <select name="matiereId" class="border rounded px-2 py-1" required>
-            <option value="">Matière...</option>
-            @foreach (var m in matieres){ <option value="@m.Id">@m.Code - @m.Libelle</option> }
-        </select>
-        <input name="code" placeholder="Code (optionnel)" class="border rounded px-2 py-1" />
-        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Programmes</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun programme enregistré pour le moment.</text>
+                }
+                else
+                {
+                    <text>@total programme@(total > 1 ? "s" : "") au total.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Barre de filtre -->
+    <form method="get" class="filter-bar" role="search" aria-label="Filtrer les programmes">
+        <label class="filter-label" for="anneeId">
+            <i data-lucide="filter" aria-hidden="true"></i>
+            Filtrer par année
+        </label>
+        <div class="select-wrap filter-select" style="flex:1;">
+            <select name="anneeId" id="anneeId" class="select">
+                <option value="">Toutes les années</option>
+                @foreach (var a in annees ?? new List<AnneeAcademique>())
+                {
+                    <option value="@a!.Id" selected="@(anneeFiltre == @a!.Id.ToString())">@a!.Libelle</option>
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+                Filtrer
+            </button>
+            @if (!string.IsNullOrEmpty(anneeFiltre))
+            {
+                <a class="filter-reset" asp-action="Programmes">
+                    <i data-lucide="x" style="width:0.75rem; height:0.75rem;" aria-hidden="true"></i>
+                    Réinitialiser
+                </a>
+            }
+        </div>
     </form>
+
+    <!-- Panneau de création (repliable) -->
+    @if (!canCreate)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Impossible de créer un programme.</strong>
+                Vous devez d'abord avoir au moins une année, un semestre, un niveau et une matière.
+            </div>
+        </div>
+    }
+    else
+    {
+        <details class="create-panel" id="create-panel">
+            <summary>
+                <span class="cp-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
+                Créer un programme
+                <span class="cp-count">Année + Semestre + Niveau + Matière</span>
+            </summary>
+            <div class="create-panel-body">
+                <form asp-action="CreateProgramme" method="post" class="form-stack">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewContext.HttpContext.Request.Method == "POST")
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <div class="create-grid">
+                        <!-- Année -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-annee">Année académique</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="anneeId" id="create-annee" class="select" required>
+                                    <option value="">— Choisir une année —</option>
+                                    @foreach (var a in annees)
+                                    {
+                                        <option value="@a.Id" selected="@(anneeFiltre == a.Id.ToString())">@a.Libelle</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Semestre -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-semestre">Semestre</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="semestreId" id="create-semestre" class="select" required>
+                                    <option value="">— Choisir un semestre —</option>
+                                    @foreach (var s in semestres)
+                                    {
+                                        <option value="@s.Id">@s.AnneeAcademique?.Libelle — @s.Libelle</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Niveau -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-niveau">Niveau</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="niveauId" id="create-niveau" class="select" required>
+                                    <option value="">— Choisir un niveau —</option>
+                                    @foreach (var n in niveaux)
+                                    {
+                                        <option value="@n.Id">@n.Libelle</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Matière -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-matiere">Matière</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="matiereId" id="create-matiere" class="select" required>
+                                    <option value="">— Choisir une matière —</option>
+                                    @foreach (var m in matieres)
+                                    {
+                                        <option value="@m.Id">@m.Code — @m.Libelle</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Code optionnel -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-code">Code du programme</label>
+                                <span class="label-hint">optionnel</span>
+                            </div>
+                            <input name="code" id="create-code" class="input"
+                                   placeholder="ex. MATH-6A-S1"
+                                   maxlength="50" />
+                            <span class="form-help">
+                                Identifiant court pour ce programme (facultatif).
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">
+                            <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer le programme
+                        </button>
+                        <button type="button" class="btn btn-ghost"
+                                onclick="document.getElementById('create-panel').removeAttribute('open');">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    }
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="list-checks"></i></span>
+                <p class="te-title">
+                    @if (!string.IsNullOrEmpty(anneeFiltre))
+                    {
+                        <text>Aucun programme pour cette année</text>
+                    }
+                    else
+                    {
+                        <text>Aucun programme</text>
+                    }
+                </p>
+                <p class="te-text">
+                    Les programmes relient une matière à un niveau, un semestre et une année académique.
+                </p>
+                @if (canCreate)
+                {
+                    <div class="te-actions">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="document.getElementById('create-panel').setAttribute('open',''); document.getElementById('create-panel').scrollIntoView({behavior:'smooth'});">
+                            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer un programme
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Année</th>
+                            <th scope="col">Semestre</th>
+                            <th scope="col">Niveau</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Code</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (p.AnneeAcademique != null)
+                                    {
+                                        <span class="badge badge-neutral">@p.AnneeAcademique.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (p.Semestre != null)
+                                    {
+                                        <span style="font-size:0.875rem; color:var(--ec-text-secondary);">@p.Semestre.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (p.Niveau != null)
+                                    {
+                                        <span class="badge badge-cyan">@p.Niveau.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (p.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-programme">
+                                            <span class="mcp-code">@p.Matiere.Code</span>
+                                            <span class="mcp-label">@p.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(p.Code))
+                                    {
+                                        <span class="programme-code">@p.Code</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="programme-code empty">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
 
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Année</th><th class="border px-2 py-1">Semestre</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Code</th></tr></thead>
-<tbody>
-@foreach (var p in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@p.AnneeAcademique?.Libelle</td>
-        <td class="border px-2 py-1">@p.Semestre?.Libelle</td>
-        <td class="border px-2 py-1">@p.Niveau?.Libelle</td>
-        <td class="border px-2 py-1">@p.Matiere?.Code - @p.Matiere?.Libelle</td>
-        <td class="border px-2 py-1">@p.Code</td>
-    </tr>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Ouvre le panneau de création si on arrive avec un POST invalide (ModelState)
+            var hasError = document.querySelector('.create-panel-body .alert-error');
+            if (hasError) {
+                var panel = document.getElementById('create-panel');
+                if (panel) panel.setAttribute('open', '');
+            }
+        });
+    </script>
 }
-</tbody>
-</table>

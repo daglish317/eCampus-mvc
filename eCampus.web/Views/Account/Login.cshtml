@@ -1,6 +1,6 @@
 ﻿@model LoginVm
-@{ 
-    ViewData["Title"] = "Connexion"; 
+@{
+    ViewData["Title"] = "Connexion";
     Layout = null;
 }
 <!DOCTYPE html>
@@ -8,77 +8,163 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2528" />
+    <meta name="description" content="Connexion à la plateforme eCampus." />
     <title>@ViewData["Title"] — eCampus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
-<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md">
-        <!-- Logo et titre -->
-        <div class="text-center mb-8">
-            <div class="flex justify-center mb-4">
-                <img src="~/image/WhatsApp Image 2026-12-07 at 1.34.48 PM.jpeg" alt="Logo eCampus" class="h-20 w-auto" />
-            </div>
-            <h1 class="text-3xl font-bold text-slate-900 mb-2">Bienvenue sur eCampus</h1>
-            <p class="text-slate-600">Connectez-vous à votre compte pour continuer</p>
+<body class="auth-page">
+
+    <!-- ============================================================
+         PANNEAU VISUEL (abysse — desktop uniquement)
+         ============================================================ -->
+    <aside class="auth-visual" aria-hidden="true">
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <img src="~/images/logo.svg" alt="" />
+            <span>eCampus</span>
+        </a>
+
+        <div>
+            <h2 class="visual-headline">La vie académique, simplement.</h2>
+            <p class="visual-lead">
+                Une seule plateforme pour gérer le cahier de texte, les présences et la communication du campus.
+            </p>
+
+            <ul class="visual-list">
+                <li>
+                    <span class="mark"><i data-lucide="check"></i></span>
+                    Cahier de texte numérique validé et consultable
+                </li>
+                <li>
+                    <span class="mark"><i data-lucide="check"></i></span>
+                    Suivi des présences en temps réel
+                </li>
+                <li>
+                    <span class="mark"><i data-lucide="check"></i></span>
+                    Référentiel académique centralisé
+                </li>
+                <li>
+                    <span class="mark"><i data-lucide="check"></i></span>
+                    Annonces et événements du campus
+                </li>
+            </ul>
         </div>
 
-        <!-- Carte de connexion -->
-        <div class="card">
-            <form asp-action="Login" method="post" class="space-y-4">
-                @Html.AntiForgeryToken()
-                
-                <!-- Messages d'erreur -->
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div class="alert alert-error">
-                        <div asp-validation-summary="ModelOnly" class="text-sm"></div>
+        <div class="visual-footer">© @DateTime.Now.Year eCampus — Design durable</div>
+    </aside>
+
+    <!-- ============================================================
+         FORMULAIRE (blanc)
+         ============================================================ -->
+    <main class="auth-form-side">
+        <div class="auth-form-wrap">
+
+            <a asp-controller="Home" asp-action="Index" class="auth-brand-mobile">
+                <img src="~/images/logo.svg" alt="" aria-hidden="true" />
+                <span>eCampus</span>
+            </a>
+
+            <h1 class="auth-title">Connexion</h1>
+            <p class="auth-subtitle">Bienvenue. Connectez-vous à votre compte pour continuer.</p>
+
+            <div class="auth-card">
+                <form asp-action="Login" method="post" class="form-stack" aria-labelledby="login-form-title">
+                    <h2 id="login-form-title" class="sr-only">Formulaire de connexion</h2>
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly" class="text-sm"></div>
+                        </div>
+                    }
+
+                    <!-- Email -->
+                    <div>
+                        <label asp-for="Email" class="form-label">Adresse e-mail</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <i data-lucide="mail"></i>
+                            </span>
+                            <input asp-for="Email" class="input" type="email"
+                                   autocomplete="username" autofocus
+                                   placeholder="votre.email@exemple.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="form-error" role="alert"></span>
                     </div>
-                }
 
-                <!-- Email -->
-                <div class="form-group">
-                    <label asp-for="Email" class="form-label">Adresse e-mail</label>
-                    <input asp-for="Email" class="input" type="email" autocomplete="username" placeholder="votre.email@exemple.com" />
-                    <span asp-validation-for="Email" class="form-error"></span>
-                </div>
+                    <!-- Mot de passe -->
+                    <div>
+                        <label asp-for="Password" class="form-label">Mot de passe</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <i data-lucide="lock"></i>
+                            </span>
+                            <input asp-for="Password" class="input" type="password"
+                                   id="password-input"
+                                   autocomplete="current-password"
+                                   placeholder="••••••••" />
+                            <button type="button" class="input-toggle" id="toggle-password"
+                                    aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+                                <i data-lucide="eye" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="form-error" role="alert"></span>
+                    </div>
 
-                <!-- Mot de passe -->
-                <div class="form-group">
-                    <label asp-for="Password" class="form-label">Mot de passe</label>
-                    <input asp-for="Password" class="input" type="password" autocomplete="current-password" placeholder="••••••••" />
-                    <span asp-validation-for="Password" class="form-error"></span>
-                </div>
+                    <!-- Options -->
+                    <div class="auth-options">
+                        <div class="flex items-center gap-2">
+                            <input asp-for="RememberMe" type="checkbox" class="checkbox" id="RememberMe" />
+                            <label for="RememberMe" class="text-sm text-secondary cursor-pointer">Se souvenir de moi</label>
+                        </div>
+                    </div>
 
-                <!-- Se souvenir de moi -->
-                <div class="flex items-center">
-                    <input asp-for="RememberMe" type="checkbox" class="checkbox" id="RememberMe" />
-                    <label for="RememberMe" class="ml-2 text-sm text-slate-700 cursor-pointer">Se souvenir de moi</label>
-                </div>
-
-                <!-- Bouton de connexion -->
-                <button type="submit" class="btn-primary w-full">
-                    <span class="flex items-center justify-center gap-2">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                        </svg>
+                    <button type="submit" class="btn btn-primary w-full">
+                        <i data-lucide="log-in" class="h-5 w-5" aria-hidden="true"></i>
                         Se connecter
-                    </span>
-                </button>
-            </form>
-        </div>
+                    </button>
+                </form>
+            </div>
 
-        <!-- Liens supplémentaires -->
-        <div class="mt-6 text-center text-sm text-slate-600">
-            <p>Besoin d'aide ? Contactez votre administrateur</p>
-        </div>
+            <p class="auth-help">
+                Besoin d'aide ?
+                <a href="mailto:support@ecampus.example">Contactez votre administrateur</a>
+            </p>
 
-        <!-- Footer -->
-        <div class="mt-8 text-center text-xs text-slate-500">
-            <p>© @DateTime.Now.Year eCampus. Tous droits réservés.</p>
-            <p class="mt-1">Plateforme de gestion et de suivi des activités académiques</p>
+            <p class="auth-footer-note">
+                © @DateTime.Now.Year eCampus. Tous droits réservés.<br />
+                Plateforme de gestion et de suivi des activités académiques.
+            </p>
         </div>
-    </div>
+    </main>
 
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+            }
+
+            // Toggle mot de passe
+            var btn = document.getElementById('toggle-password');
+            var pwd = document.getElementById('password-input');
+            if (btn && pwd) {
+                btn.addEventListener('click', function () {
+                    var isPwd = pwd.type === 'password';
+                    pwd.type = isPwd ? 'text' : 'password';
+                    btn.setAttribute('aria-label', isPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+                    btn.innerHTML = '<i data-lucide="' + (isPwd ? 'eye-off' : 'eye') + '" class="h-4 w-4"></i>';
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

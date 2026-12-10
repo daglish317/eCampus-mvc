@@ -3,71 +3,308 @@
     var seance = (eCampus.web.Models.Seance)ViewBag.Seance;
     var feuilles = (List<FeuillePresence>)ViewBag.Feuilles;
     ViewData["Title"] = "Feuille de présence";
+    ViewData["Breadcrumb"] = "Feuille de présence";
+
     bool dejaEnregistree = feuilles.Any();
     var map = feuilles.ToDictionary(f => f.EtudiantId);
-}
-<h1 class="text-2xl font-semibold mb-2">Feuille de présence</h1>
-<div class="bg-white border rounded p-4 mb-4 text-sm">
-    <p><strong>Matière :</strong> @seance.ProgrammeHebdomadaire?.Programme?.Matiere?.Code - @seance.ProgrammeHebdomadaire?.Programme?.Matiere?.Libelle</p>
-    <p><strong>Date :</strong> @seance.DateSeance @seance.HeureDebut - @seance.HeureFin</p>
-    <p><strong>Salle :</strong> @seance.Salle</p>
-    <p><strong>Durée :</strong> @((seance.HeureFin - seance.HeureDebut).TotalHours) h</p>
-</div>
 
-@if (dejaEnregistree)
-{
-    <div class="mb-3 rounded border border-amber-200 bg-amber-50 p-3">Feuille déjà enregistrée. Seul le responsable pédagogique peut corriger.</div>
-}
+    var ci = new System.Globalization.CultureInfo("fr-FR");
 
-<form asp-action="Enregistrer" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="seanceId" value="@seance.Id" />
-    <table class="min-w-full border bg-white text-sm">
-        <thead class="bg-slate-100"><tr><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Matricule</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">Heures d'absence</th><th class="border px-2 py-1">H. présence</th></tr></thead>
-        <tbody>
-        @foreach (var et in Model)
-        {
-            map.TryGetValue(et.Id, out var f);
-            <tr>
-                <td class="border px-2 py-1">
-                    @et.User?.Nom @et.User?.Prenom
-                    <input type="hidden" name="etudiantIds" value="@et.Id" />
-                </td>
-                <td class="border px-2 py-1">@et.Matricule</td>
-                <td class="border px-2 py-1">
-                    @if (dejaEnregistree)
-                    {
-                        <span>@f?.Statut</span>
-                        <input type="hidden" name="statuts" value="@(f?.Statut.ToString() ?? "Present")" />
-                    }
-                    else
-                    {
-                        <select name="statuts" class="border rounded px-2 py-1">
-                            <option value="Present">Présent</option>
-                            <option value="Absent">Absent</option>
-                            <option value="AbsencePartielle">Heures d'absence</option>
-                        </select>
-                    }
-                </td>
-                <td class="border px-2 py-1">
-                    @if (dejaEnregistree)
-                    {
-                        <span>@f?.HeuresAbsence</span>
-                        <input type="hidden" name="heuresAbsence" value="@(f?.HeuresAbsence ?? 0)" />
-                    }
-                    else
-                    {
-                        <input type="number" step="0.5" min="0" name="heuresAbsence" value="0" class="border rounded px-2 py-1 w-24" />
-                    }
-                </td>
-                <td class="border px-2 py-1">@(f?.HeuresPresence.ToString() ?? "-")</td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    // Durée de la séance
+    var duree = (seance.HeureFin - seance.HeureDebut).TotalHours;
+    var heures = (int)duree;
+    var minutes = (int)((duree - heures) * 60);
+    var dureeLabel = minutes > 0 ? $"{heures}h {minutes:00}" : $"{heures}h";
 
-    @if (!dejaEnregistree && Model.Any())
+    // Compteurs (si déjà enregistrée)
+    var nbPresents = feuilles.Count(f => f.Statut.ToString() == "Present");
+    var nbAbsents = feuilles.Count(f => f.Statut.ToString() == "Absent");
+    var nbPartiels = feuilles.Count(f => f.Statut.ToString() == "AbsencePartielle");
+
+    string PresenceCss(object? statut) => statut?.ToString() switch
     {
-        <button type="submit" class="mt-3 rounded bg-slate-900 text-white px-4 py-2">Enregistrer la feuille</button>
+        "Present" => "pb-present",
+        "Absent" => "pb-absent",
+        "AbsencePartielle" => "pb-partial",
+        _ => "pb-present"
+    };
+    string PresenceLabel(object? statut) => statut?.ToString() switch
+    {
+        "Present" => "Présent",
+        "Absent" => "Absent",
+        "AbsencePartielle" => "Absence partielle",
+        _ => "—"
+    };
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
     }
-</form>
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="MesSeances">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Mes séances
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Feuille de présence</h1>
+            <p>
+                @if (dejaEnregistree)
+                {
+                    <text>Feuille déjà enregistrée — affichage en lecture seule.</text>
+                }
+                else
+                {
+                    <text>Remplissez les statuts pour chaque étudiant puis enregistrez.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Carte contexte -->
+    <div class="context-card">
+        <div class="context-card-head">
+            <div class="context-card-title">
+                <span class="cct-icon" aria-hidden="true"><i data-lucide="clipboard-check"></i></span>
+                <div class="cct-text">
+                    <p class="cct-code">
+                        @seance.ProgrammeHebdomadaire?.Programme?.Matiere?.Code
+                    </p>
+                    <p class="cct-label">
+                        @seance.ProgrammeHebdomadaire?.Programme?.Matiere?.Libelle
+                    </p>
+                </div>
+            </div>
+            @if (dejaEnregistree)
+            {
+                <span class="cahier-status cs-validated">
+                    <span class="cs-dot" aria-hidden="true"></span>
+                    Enregistrée
+                </span>
+            }
+            else
+            {
+                <span class="cahier-status cs-draft">
+                    <span class="cs-dot" aria-hidden="true"></span>
+                    À remplir
+                </span>
+            }
+        </div>
+
+        <div class="context-grid">
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                <span>
+                    <span class="ci-label">Date :</span>
+                    <span class="ci-value">@seance.DateSeance.ToString("dd MMM yyyy", ci)</span>
+                </span>
+            </div>
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <span>
+                    <span class="ci-label">Horaire :</span>
+                    <span class="ci-value">
+                        @seance.HeureDebut.ToString(@"hh\:mm") → @seance.HeureFin.ToString(@"hh\:mm")
+                        <span class="text-muted" style="font-weight:400;"> (@dureeLabel)</span>
+                    </span>
+                </span>
+            </div>
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                <span>
+                    <span class="ci-label">Salle :</span>
+                    <span class="ci-value">@(string.IsNullOrWhiteSpace(seance.Salle) ? "—" : seance.Salle)</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerte déjà enregistrée -->
+    @if (dejaEnregistree)
+    {
+        <div class="info-banner" role="note" style="margin-bottom:1rem;">
+            <span class="ib-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+            <div>
+                <p class="ib-title">Feuille déjà enregistrée</p>
+                <p class="ib-text">
+                    Cette feuille a déjà été remplie. Seul le responsable pédagogique peut la corriger.
+                    Vous consultez actuellement les données enregistrées.
+                </p>
+            </div>
+        </div>
+    }
+
+    <!-- Récap rapide (si déjà enregistrée) -->
+    @if (dejaEnregistree)
+    {
+        <div class="presence-summary">
+            <div class="ps-tile ps-present">
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                <div class="ps-body">
+                    <p class="ps-value">@nbPresents</p>
+                    <p class="ps-label">Présents</p>
+                </div>
+            </div>
+            <div class="ps-tile ps-absent">
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="x-circle"></i></span>
+                <div class="ps-body">
+                    <p class="ps-value">@nbAbsents</p>
+                    <p class="ps-label">Absents</p>
+                </div>
+            </div>
+            <div class="ps-tile ps-partial">
+                <span class="ps-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <div class="ps-body">
+                    <p class="ps-value">@nbPartiels</p>
+                    <p class="ps-label">Absences partielles</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Tableau / formulaire -->
+    <form asp-action="Enregistrer" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="seanceId" value="@seance.Id" />
+
+        <div class="table-container">
+            @if (Model.Count == 0)
+            {
+                <div class="table-empty">
+                    <span class="te-icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                    <p class="te-title">Aucun étudiant inscrit</p>
+                    <p class="te-text">
+                        Aucun étudiant n'est inscrit dans la classe associée à cette séance.
+                        Contactez le responsable pédagogique.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Étudiant</th>
+                                <th scope="col">Matricule</th>
+                                <th scope="col">Statut</th>
+                                <th scope="col">Heures d'absence</th>
+                                <th scope="col">H. présence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var et in Model)
+                            {
+                                map.TryGetValue(et.Id, out var f);
+                                var nom = et.User?.Nom;
+                                var prenom = et.User?.Prenom;
+                                var nomComplet = $"{nom} {prenom}".Trim();
+                                var initiale = Initial(nom, prenom);
+
+                                <tr>
+                                    <td>
+                                        <div class="etudiant-cell">
+                                            <span class="etu-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="etu-info">
+                                                <p class="etu-nom">@nomComplet</p>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="etudiantIds" value="@et.Id" />
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(et.Matricule))
+                                        {
+                                            <span class="code-badge">@et.Matricule</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (dejaEnregistree)
+                                        {
+                                            <span class="presence-badge @PresenceCss(f?.Statut)">
+                                                <span class="pb-dot" aria-hidden="true"></span>
+                                                @PresenceLabel(f?.Statut)
+                                            </span>
+                                            <input type="hidden" name="statuts" value="@(f?.Statut.ToString() ?? "Present")" />
+                                        }
+                                        else
+                                        {
+                                            <select name="statuts" class="presence-select"
+                                                    aria-label="Statut de présence pour @nomComplet">
+                                                <option value="Present">Présent</option>
+                                                <option value="Absent">Absent</option>
+                                                <option value="AbsencePartielle">Absence partielle</option>
+                                            </select>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (dejaEnregistree)
+                                        {
+                                            <span class="cell-mono">@(f?.HeuresAbsence ?? 0) h</span>
+                                            <input type="hidden" name="heuresAbsence" value="@(f?.HeuresAbsence ?? 0)" />
+                                        }
+                                        else
+                                        {
+                                            <input type="number" step="0.5" min="0" max="@duree"
+                                                   name="heuresAbsence" value="0"
+                                                   class="hours-input"
+                                                   aria-label="Heures d'absence pour @nomComplet" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (f != null)
+                                        {
+                                            <span class="cell-mono">@f.HeuresPresence.ToString("0.#") h</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- Total -->
+                    @if (dejaEnregistree)
+                    {
+                        var totalPresence = feuilles.Sum(f => f.HeuresPresence);
+                        var totalAbsence = feuilles.Sum(f => f.HeuresAbsence);
+                        <div class="presence-total">
+                            <span class="pt-item">
+                                <i data-lucide="check-circle-2" style="width:0.75rem; height:0.75rem;" aria-hidden="true"></i>
+                                Présence : <strong>@totalPresence.ToString("0.#") h</strong>
+                            </span>
+                            <span class="pt-item">
+                                <i data-lucide="x-circle" style="width:0.75rem; height:0.75rem;" aria-hidden="true"></i>
+                                Absence : <strong>@totalAbsence.ToString("0.#") h</strong>
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!dejaEnregistree && Model.Count > 0)
+        {
+            <div class="form-actions" style="margin-top:1rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
+                    Enregistrer la feuille
+                </button>
+                <a class="btn btn-ghost" asp-action="MesSeances">Annuler</a>
+            </div>
+        }
+    </form>
+</div>

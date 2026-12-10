@@ -3,39 +3,40 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
+@{
+    var userName = User.Identity?.Name ?? string.Empty;
+    var initial = string.IsNullOrWhiteSpace(userName)
+        ? "U"
+        : userName.Trim().Substring(0, 1).ToUpperInvariant();
+}
+
 @if (SignInManager.IsSignedIn(User))
 {
-    <div class="flex items-center gap-3">
-        <!-- Avatar et nom utilisateur -->
-        <div class="flex items-center gap-2">
-            <div class="avatar h-9 w-9 text-sm">
-                @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-            </div>
-            <span class="hidden md:block text-sm font-medium text-slate-700">@User.Identity?.Name</span>
+    <div class="flex items-center gap-2">
+
+        <!-- Avatar + nom -->
+        <div class="flex items-center gap-2" title="@userName">
+            <div class="avatar-header" aria-hidden="true">@initial</div>
+            <span class="hidden md:block text-sm font-medium truncate max-w-[12rem]"
+                  style="color: rgba(255,255,255,0.9);">
+                @userName
+            </span>
         </div>
-        
-        <!-- Bouton de déconnexion -->
-        <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+
+        <!-- Déconnexion -->
+        <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn-secondary text-sm py-1.5 px-3">
-                <span class="flex items-center gap-2">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                    <span class="hidden md:inline">Déconnexion</span>
-                </span>
+            <button type="submit" class="btn-header" title="Se déconnecter" aria-label="Se déconnecter">
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                <span class="hidden md:inline">Déconnexion</span>
             </button>
         </form>
     </div>
 }
 else
 {
-    <a class="btn-primary" asp-controller="Account" asp-action="Login">
-        <span class="flex items-center gap-2">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-            </svg>
-            Connexion
-        </span>
+    <a class="btn-header btn-header-accent" asp-controller="Account" asp-action="Login" title="Se connecter">
+        <i data-lucide="log-in" class="h-4 w-4"></i>
+        <span>Connexion</span>
     </a>
 }

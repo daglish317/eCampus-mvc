@@ -1,0 +1,159 @@
+@using eCampus.web.Models
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2528" />
+    <title>@ViewData["Title"] — eCampus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body class="min-h-screen" data-theme="">
+
+    <a href="#contenu" class="skip-link">Aller au contenu principal</a>
+
+    <div class="app-shell">
+        <partial name="_Sidebar" />
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <div class="app-main">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button type="button" class="topbar-burger" id="topbar-burger"
+                        aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="app-sidebar">
+                    <i data-lucide="menu" class="h-5 w-5"></i>
+                </button>
+
+                <nav class="topbar-breadcrumb" aria-label="Fil d'Ariane">
+                    <a class="bc-home" asp-controller="Home" asp-action="Dashboard">Mon espace</a>
+                    @if (ViewData["Breadcrumb"] is string bc && !string.IsNullOrWhiteSpace(bc))
+                    {
+                        <span class="bc-sep" aria-hidden="true">/</span>
+                        <span class="bc-current" aria-current="page">@bc</span>
+                    }
+                </nav>
+
+                <div class="topbar-actions">
+                    <button id="theme-toggle" class="topbar-theme" type="button"
+                            aria-label="Basculer le mode sombre" title="Mode sombre">
+                        <i data-lucide="moon" data-theme-icon="dark"></i>
+                        <i data-lucide="sun" data-theme-icon="light" class="hidden"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Contenu -->
+            <main id="contenu" class="app-content">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="alert alert-success" role="status">
+                        <i data-lucide="check-circle-2" class="icon h-5 w-5"></i>
+                        <span>@success</span>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-error" role="alert">
+                        <i data-lucide="alert-circle" class="icon h-5 w-5"></i>
+                        <span>@error</span>
+                    </div>
+                }
+                @if (TempData["Warning"] is string warning)
+                {
+                    <div class="alert alert-warning" role="alert">
+                        <i data-lucide="alert-triangle" class="icon h-5 w-5"></i>
+                        <span>@warning</span>
+                    </div>
+                }
+                @if (TempData["Info"] is string info)
+                {
+                    <div class="alert alert-info" role="status">
+                        <i data-lucide="info" class="icon h-5 w-5"></i>
+                        <span>@info</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Icônes Lucide
+            function refreshIcons() {
+                if (typeof lucide === 'undefined') return;
+                var isDark = document.body.classList.contains('dark');
+                lucide.createIcons({
+                    attrs: {
+                        stroke: 'currentColor',
+                        'stroke-width': 1.75
+                    }
+                });
+            }
+            refreshIcons();
+
+            // Thème
+            (function () {
+                var btn = document.getElementById('theme-toggle');
+                if (!btn) return;
+                var iconMoon = btn.querySelector('[data-theme-icon="dark"]');
+                var iconSun  = btn.querySelector('[data-theme-icon="light"]');
+                var body = document.body;
+                var saved = localStorage.getItem('ecampus-theme');
+
+                function enableDark() {
+                    body.classList.add('dark');
+                    body.setAttribute('data-theme', 'dark');
+                    iconMoon.classList.add('hidden');
+                    iconSun.classList.remove('hidden');
+                    localStorage.setItem('ecampus-theme', 'dark');
+                }
+                function disableDark() {
+                    body.classList.remove('dark');
+                    body.removeAttribute('data-theme');
+                    iconMoon.classList.remove('hidden');
+                    iconSun.classList.add('hidden');
+                    localStorage.setItem('ecampus-theme', 'light');
+                }
+                if (saved === 'dark') enableDark();
+                btn.addEventListener('click', function () {
+                    body.classList.contains('dark') ? disableDark() : enableDark();
+                });
+            })();
+
+            // Sidebar mobile
+            (function () {
+                var burger = document.getElementById('topbar-burger');
+                var sidebar = document.getElementById('app-sidebar');
+                var backdrop = document.getElementById('sidebar-backdrop');
+                if (!burger || !sidebar || !backdrop) return;
+
+                function open() {
+                    sidebar.classList.add('open');
+                    backdrop.classList.add('show');
+                    burger.setAttribute('aria-expanded', 'true');
+                }
+                function close() {
+                    sidebar.classList.remove('open');
+                    backdrop.classList.remove('show');
+                    burger.setAttribute('aria-expanded', 'false');
+                }
+                burger.addEventListener('click', function () {
+                    sidebar.classList.contains('open') ? close() : open();
+                });
+                backdrop.addEventListener('click', close);
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && sidebar.classList.contains('open')) close();
+                });
+            })();
+        });
+    </script>
+</body>
+</html>

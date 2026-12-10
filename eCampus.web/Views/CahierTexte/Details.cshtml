@@ -1,62 +1,283 @@
 @model EntreeCahierTexte
 @{
-    ViewData["Title"] = "Détail entrée cahier";
-}
-<h1 class="text-2xl font-semibold mb-3">Détail du cahier</h1>
+    ViewData["Title"] = "Détail du cahier";
+    ViewData["Breadcrumb"] = "Détail du cahier";
 
-<div class="bg-white border rounded p-4 mb-4 text-sm">
-    <p><strong>Matière :</strong> @Model.CahierTexte?.Programme?.Matiere?.Code - @Model.CahierTexte?.Programme?.Matiere?.Libelle</p>
-    <p><strong>Niveau :</strong> @Model.CahierTexte?.Programme?.Niveau?.Libelle</p>
-    <p><strong>Séance :</strong> @Model.Seance?.DateSeance @Model.Seance?.HeureDebut - @Model.Seance?.HeureFin (Salle @Model.Seance?.Salle)</p>
-    <p><strong>Enseignant auteur :</strong> @Model.AuteurEnseignant?.User?.Nom @Model.AuteurEnseignant?.User?.Prenom</p>
-    <p><strong>Statut :</strong> @Model.Statut</p>
-</div>
+    bool enAttente = Model.Statut == StatutEntreeCahier.EnAttente;
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold">Contenu enseigné</h2>
-    <p class="whitespace-pre-wrap">@Model.ContenuEnseigne</p>
-    <h2 class="font-semibold mt-3">Activités réalisées</h2>
-    <p class="whitespace-pre-wrap">@Model.ActivitesRealisees</p>
-    <h2 class="font-semibold mt-3">Activités prévues</h2>
-    <p class="whitespace-pre-wrap">@Model.ActivitesPrevues</p>
-</div>
-
-@if (Model.Statut == StatutEntreeCahier.EnAttente)
-{
-    <div class="bg-white border rounded p-4 mb-4">
-        <h2 class="font-semibold mb-2">Décision</h2>
-        <form asp-action="Valider" method="post" class="inline mr-2">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="id" value="@Model.Id" />
-            <button class="rounded bg-green-700 text-white px-4 py-2" type="submit">Valider</button>
-        </form>
-
-        <form asp-action="Retourner" method="post" class="mt-3">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="id" value="@Model.Id" />
-            <label class="block font-medium">Commentaire (obligatoire pour retour)</label>
-            <textarea name="commentaire" class="w-full border rounded px-2 py-2" rows="3" required></textarea>
-            <button class="rounded bg-amber-600 text-white px-4 py-2 mt-2" type="submit">Retourner</button>
-        </form>
-    </div>
-}
-
-<div class="bg-white border rounded p-4">
-    <h2 class="font-semibold mb-2">Historique des décisions</h2>
-    @if (Model.Decisions?.Any() == true)
+    string StatutCss(StatutEntreeCahier s) => s switch
     {
-        <ul class="text-sm space-y-2">
-        @foreach (var d in Model.Decisions.OrderBy(x => x.DateDecisionUtc))
-        {
-            <li class="border-b pb-2">
-                <strong>@d.TypeDecision</strong> — @d.DateDecisionUtc.ToLocalTime() — @d.Auteur?.Nom @d.Auteur?.Prenom
-                @if (!string.IsNullOrWhiteSpace(d.Commentaire)) { <div>Commentaire : @d.Commentaire</div> }
-            </li>
-        }
-        </ul>
+        StatutEntreeCahier.NonRempli     => "cs-empty",
+        StatutEntreeCahier.EnPreparation => "cs-draft",
+        StatutEntreeCahier.EnAttente     => "cs-submitted",
+        StatutEntreeCahier.Retourne      => "cs-draft",
+        StatutEntreeCahier.Valide        => "cs-validated",
+        _ => "cs-empty"
+    };
+    string StatutLabel(StatutEntreeCahier s) => s switch
+    {
+        StatutEntreeCahier.NonRempli     => "Non rempli",
+        StatutEntreeCahier.EnPreparation => "En préparation",
+        StatutEntreeCahier.EnAttente     => "En attente",
+        StatutEntreeCahier.Retourne      => "Retourné",
+        StatutEntreeCahier.Valide        => "Validé",
+        _ => s.ToString()
+    };
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+    var seance = Model.Seance;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="ValidationIndex">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        File de validation
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Détail du cahier</h1>
+            <p>Consultez le contenu soumis et prenez une décision.</p>
+        </div>
+    </div>
+
+    <!-- Carte contexte -->
+    <div class="context-card">
+        <div class="context-card-head">
+            <div class="context-card-title">
+                <span class="cct-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                <div class="cct-text">
+                    <p class="cct-code">
+                        @Model.CahierTexte?.Programme?.Matiere?.Code
+                        @if (Model.CahierTexte?.Programme?.Niveau != null)
+                        {
+                            <text> · @Model.CahierTexte.Programme.Niveau.Libelle</text>
+                        }
+                    </p>
+                    <p class="cct-label">@Model.CahierTexte?.Programme?.Matiere?.Libelle</p>
+                </div>
+            </div>
+            <span class="cahier-status @StatutCss(Model.Statut)">
+                <span class="cs-dot" aria-hidden="true"></span>
+                @StatutLabel(Model.Statut)
+            </span>
+        </div>
+
+        <div class="context-grid">
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                <span>
+                    <span class="ci-label">Date :</span>
+                    <span class="ci-value">
+                        @(seance?.DateSeance != null ? seance.DateSeance.ToString("dd MMM yyyy", ci) : "—")
+                    </span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <span>
+                    <span class="ci-label">Horaire :</span>
+                    <span class="ci-value">
+                        @if (seance?.HeureDebut != null && seance?.HeureFin != null)
+                        {
+                            @seance.HeureDebut.ToString(@"hh\:mm")
+                            <text> → </text>
+                            @seance.HeureFin.ToString(@"hh\:mm")
+                        }
+                        else
+                        {
+                            <text>—</text>
+                        }
+                    </span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                <span>
+                    <span class="ci-label">Salle :</span>
+                    <span class="ci-value">@(string.IsNullOrWhiteSpace(seance?.Salle) ? "—" : seance!.Salle)</span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                <span>
+                    <span class="ci-label">Enseignant :</span>
+                    <span class="ci-value">
+                        @Model.AuteurEnseignant?.User?.Nom @Model.AuteurEnseignant?.User?.Prenom
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu du cahier -->
+    <div class="content-panel">
+        <div class="cp-block">
+            <h2 class="cp-title">
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                Contenu enseigné
+            </h2>
+            @if (string.IsNullOrWhiteSpace(Model.ContenuEnseigne))
+            {
+                <p class="cp-text empty">Aucun contenu renseigné.</p>
+            }
+            else
+            {
+                <p class="cp-text">@Model.ContenuEnseigne</p>
+            }
+        </div>
+
+        <div class="cp-block">
+            <h2 class="cp-title">
+                <i data-lucide="activity" aria-hidden="true"></i>
+                Activités réalisées
+            </h2>
+            @if (string.IsNullOrWhiteSpace(Model.ActivitesRealisees))
+            {
+                <p class="cp-text empty">Aucune activité renseignée.</p>
+            }
+            else
+            {
+                <p class="cp-text">@Model.ActivitesRealisees</p>
+            }
+        </div>
+
+        <div class="cp-block">
+            <h2 class="cp-title">
+                <i data-lucide="calendar-clock" aria-hidden="true"></i>
+                Activités prévues
+            </h2>
+            @if (string.IsNullOrWhiteSpace(Model.ActivitesPrevues))
+            {
+                <p class="cp-text empty">Aucune activité prévue renseignée.</p>
+            }
+            else
+            {
+                <p class="cp-text">@Model.ActivitesPrevues</p>
+            }
+        </div>
+    </div>
+
+    <!-- Panneau de décision -->
+    @if (enAttente)
+    {
+        <div class="decision-panel">
+            <h2>
+                <i data-lucide="gavel" aria-hidden="true"></i>
+                Décision
+            </h2>
+
+            <div class="decision-grid">
+                <!-- Valider -->
+                <div class="decision-card decision-approve">
+                    <div class="dc-head">
+                        <span class="dc-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                        <h3 class="dc-title">Valider le cahier</h3>
+                    </div>
+                    <p class="dc-desc">
+                        Le cahier sera marqué comme validé et consultable par les étudiants.
+                        Aucun commentaire n'est requis.
+                    </p>
+                    <form asp-action="Valider" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-primary w-full">
+                            <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                            Valider
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Retourner -->
+                <div class="decision-card decision-return">
+                    <div class="dc-head">
+                        <span class="dc-icon" aria-hidden="true"><i data-lucide="undo-2"></i></span>
+                        <h3 class="dc-title">Retourner pour correction</h3>
+                    </div>
+                    <p class="dc-desc">
+                        Le cahier sera renvoyé à l'enseignant pour modification.
+                        Un commentaire est obligatoire pour expliquer la demande.
+                    </p>
+                    <form asp-action="Retourner" method="post" class="form-stack">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" for="commentaire">Commentaire</label>
+                            <textarea name="commentaire" id="commentaire" class="textarea"
+                                      rows="3" required maxlength="1000"
+                                      placeholder="Expliquez à l'enseignant ce qui doit être corrigé…"></textarea>
+                            <span class="form-help">Ce commentaire sera visible par l'enseignant.</span>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-full">
+                            <i data-lucide="undo-2" class="h-4 w-4" aria-hidden="true"></i>
+                            Retourner
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     }
     else
     {
-        <p class="text-sm text-slate-600">Aucune décision.</p>
+        <div class="info-banner" role="note" style="margin-bottom:1.5rem;">
+            <span class="ib-icon" aria-hidden="true"><i data-lucide="info"></i></span>
+            <div>
+                <p class="ib-title">Aucune décision requise</p>
+                <p class="ib-text">
+                    Cette entrée est au statut <strong>@StatutLabel(Model.Statut)</strong>.
+                    Vous ne pouvez plus prendre de décision dessus.
+                </p>
+            </div>
+        </div>
     }
+
+    <!-- Historique des décisions -->
+    <div class="history-panel">
+        <div class="history-panel-head">
+            <h2>
+                <i data-lucide="history" aria-hidden="true"></i>
+                Historique des décisions
+            </h2>
+            @if (Model.Decisions?.Any() == true)
+            {
+                <span class="hp-count">@Model.Decisions.Count</span>
+            }
+        </div>
+
+        @if (Model.Decisions?.Any() == true)
+        {
+            <ul class="history-list">
+                @foreach (var d in Model.Decisions.OrderBy(x => x.DateDecisionUtc))
+                {
+                    <li class="history-item">
+                        <div class="hi-head">
+                            <span class="hi-type">@d.TypeDecision</span>
+                            <span class="hi-date">@d.DateDecisionUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm", ci)</span>
+                        </div>
+                        <p class="hi-author">
+                            Par <strong>@d.Auteur?.Nom @d.Auteur?.Prenom</strong>
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(d.Commentaire))
+                        {
+                            <p class="hi-comment">@d.Commentaire</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="empty-inline">
+                <span class="ei-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <p class="ei-title">Aucune décision enregistrée</p>
+                <p class="ei-text">L'historique apparaîtra après la première décision.</p>
+            </div>
+        }
+    </div>
 </div>

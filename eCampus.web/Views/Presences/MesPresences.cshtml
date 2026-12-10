@@ -1,46 +1,267 @@
 @model List<FeuillePresence>
 @{
     ViewData["Title"] = "Mes présences";
-    var annees = (List<AnneeAcademique>)ViewBag.Annees;
-}
-<h1 class="text-2xl font-semibold mb-4">Mes présences</h1>
+    ViewData["Breadcrumb"] = "Mes présences";
 
-<form method="get" class="mb-4">
-    <label>Année académique :</label>
-    <select name="anneeId" class="border rounded px-2 py-1">
-        <option value="">(active / toutes)</option>
-        @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
-    </select>
-    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
-</form>
+    var annees = (List<AnneeAcademique>?)ViewBag.Annees ?? new List<AnneeAcademique>();
+    var anneeFiltre = ViewContext.HttpContext.Request.Query["anneeId"].ToString();
 
-<div class="grid gap-4 md:grid-cols-4 mb-4">
-    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures prévues</div><div class="text-2xl font-bold">@(ViewBag.Prevues ?? 0)</div></div>
-    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures de présence</div><div class="text-2xl font-bold text-green-700">@(ViewBag.Presence ?? 0)</div></div>
-    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Heures d'absence</div><div class="text-2xl font-bold text-red-700">@(ViewBag.Absence ?? 0)</div></div>
-    <div class="bg-white border rounded p-3"><div class="text-sm text-slate-600">Taux de présence</div><div class="text-2xl font-bold">@(ViewBag.Taux ?? 0)%</div></div>
-</div>
+    var total = Model.Count;
 
-@if (!Model.Any())
-{
-    <p>Aucune donnée de présence disponible.</p>
-}
-else
-{
-    <table class="min-w-full border bg-white text-sm">
-    <thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">H. présence</th><th class="border px-2 py-1">H. absence</th></tr></thead>
-    <tbody>
-    @foreach (var f in Model)
+    // KPI (issus du ViewBag)
+    decimal prevues = (decimal)(ViewBag.Prevues ?? 0m);
+    decimal presence = (decimal)(ViewBag.Presence ?? 0m);
+    decimal absence = (decimal)(ViewBag.Absence ?? 0m);
+    decimal taux = (decimal)(ViewBag.Taux ?? 0m);
+
+    // Fill de la jauge selon le taux
+    string FillClass(decimal t) => t >= 85 ? "fill-good" : t >= 70 ? "fill-warn" : "fill-bad";
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    string PresenceCss(object? statut) => statut?.ToString() switch
     {
-        <tr>
-            <td class="border px-2 py-1">@f.Seance?.DateSeance</td>
-            <td class="border px-2 py-1">@f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
-            <td class="border px-2 py-1">@f.Seance?.Enseignant?.User?.Nom @f.Seance?.Enseignant?.User?.Prenom</td>
-            <td class="border px-2 py-1">@f.Statut</td>
-            <td class="border px-2 py-1">@f.HeuresPresence</td>
-            <td class="border px-2 py-1">@f.HeuresAbsence</td>
-        </tr>
+        "Present" => "pb-present",
+        "Absent" => "pb-absent",
+        "AbsencePartielle" => "pb-partial",
+        _ => "pb-present"
+    };
+    string PresenceLabel(object? statut) => statut?.ToString() switch
+    {
+        "Present" => "Présent",
+        "Absent" => "Absent",
+        "AbsencePartielle" => "Absence partielle",
+        _ => "—"
+    };
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
     }
-    </tbody>
-    </table>
 }
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-controller="Home" asp-action="Dashboard">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Tableau de bord
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Mes présences</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune donnée de présence disponible.</text>
+                }
+                else
+                {
+                    <text>@total feuille@(total > 1 ? "s" : "") de présence enregistrée@(total > 1 ? "s" : "").</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Filtre par année -->
+    <form method="get" class="filter-bar" role="search" aria-label="Filtrer par année académique">
+        <label class="filter-label" for="anneeId">
+            <i data-lucide="filter" aria-hidden="true"></i>
+            Année académique
+        </label>
+        <div class="select-wrap filter-select" style="flex:1;">
+            <select name="anneeId" id="anneeId" class="select">
+                <option value="">Année active / toutes</option>
+                @foreach (var a in annees)
+                {
+                    if (anneeFiltre == a.Id.ToString())
+                    {
+                        <option value="@a.Id" selected>@a.Libelle</option>
+                    }
+                    else
+                    {
+                        <option value="@a.Id">@a.Libelle</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+                Filtrer
+            </button>
+            @if (!string.IsNullOrEmpty(anneeFiltre))
+            {
+                <a class="filter-reset" asp-action="MesPresences">
+                    <i data-lucide="x" style="width:0.75rem; height:0.75rem;" aria-hidden="true"></i>
+                    Réinitialiser
+                </a>
+            }
+        </div>
+    </form>
+
+    <!-- KPI -->
+    <section class="kpi-grid" aria-label="Statistiques de présence">
+
+        <article class="kpi-tile animate-in animate-in-1">
+            <div class="kpi-top">
+                <p class="kpi-label">Heures prévues</p>
+                <span class="kpi-icon tone-cyan" aria-hidden="true"><i data-lucide="calendar-clock"></i></span>
+            </div>
+            <p class="kpi-value">@prevues.ToString("0.#")<span style="font-size:1rem; color:var(--ec-text-muted);"> h</span></p>
+            <p class="kpi-trend flat">Total planifié</p>
+        </article>
+
+        <article class="kpi-tile animate-in animate-in-2">
+            <div class="kpi-top">
+                <p class="kpi-label">Heures de présence</p>
+                <span class="kpi-icon tone-accent" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+            </div>
+            <p class="kpi-value">@presence.ToString("0.#")<span style="font-size:1rem; color:var(--ec-text-muted);"> h</span></p>
+            <p class="kpi-trend up">
+                <i data-lucide="trending-up" aria-hidden="true"></i>
+                Présent
+            </p>
+        </article>
+
+        <article class="kpi-tile animate-in animate-in-3">
+            <div class="kpi-top">
+                <p class="kpi-label">Heures d'absence</p>
+                <span class="kpi-icon tone-danger" aria-hidden="true"><i data-lucide="x-circle"></i></span>
+            </div>
+            <p class="kpi-value">@absence.ToString("0.#")<span style="font-size:1rem; color:var(--ec-text-muted);"> h</span></p>
+            <p class="kpi-trend @(absence > 0 ? "down" : "flat")">
+                @if (absence > 0)
+                {
+                    <i data-lucide="trending-down" aria-hidden="true"></i>
+                    <text>Absences cumulées</text>
+                }
+                else
+                {
+                    <text>Aucune absence</text>
+                }
+            </p>
+        </article>
+
+        <article class="kpi-tile animate-in animate-in-4">
+            <div class="kpi-top">
+                <p class="kpi-label">Taux de présence</p>
+                <span class="kpi-icon tone-cyan" aria-hidden="true"><i data-lucide="bar-chart-2"></i></span>
+            </div>
+            <p class="kpi-value">@taux.ToString("0.#")<span style="font-size:1rem; color:var(--ec-text-muted);">%</span></p>
+            <div class="kpi-progress" role="progressbar" aria-valuenow="@taux.ToString("0")" aria-valuemin="0" aria-valuemax="100" aria-label="Taux de présence">
+                <div class="kpi-progress-fill @FillClass(taux)" style="width:@taux.ToString("0")%;"></div>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="clipboard-x"></i></span>
+                <p class="te-title">Aucune donnée de présence</p>
+                <p class="te-text">
+                    Vos feuilles de présence apparaîtront ici au fur et à mesure
+                    que vos enseignants les rempliront.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Enseignant</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">H. présence</th>
+                            <th scope="col">H. absence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.OrderByDescending(x => x.Seance?.DateSeance))
+                        {
+                            var nom = f.Seance?.Enseignant?.User?.Nom;
+                            var prenom = f.Seance?.Enseignant?.User?.Prenom;
+                            var nomComplet = $"{nom} {prenom}".Trim();
+                            var initiale = Initial(nom, prenom);
+
+                            <tr>
+                                <td>
+                                    @if (f.Seance?.DateSeance != null)
+                                    {
+                                        <div class="date-cell">
+                                            <span class="dc-jour">@f.Seance.DateSeance.ToString("ddd", ci)</span>
+                                            <span class="dc-date">@f.Seance.DateSeance.ToString("dd MMM yyyy", ci)</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-presence">
+                                            <span class="mcp-code">@f.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code</span>
+                                            <span class="mcp-label">@f.Seance.ProgrammeHebdomadaire.Programme.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (f.Seance?.Enseignant?.User != null)
+                                    {
+                                        <div class="enseignant-cell">
+                                            <span class="ec-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="ec-info">
+                                                <p class="ec-nom">@nomComplet</p>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="presence-badge @PresenceCss(f.Statut)">
+                                        <span class="pb-dot" aria-hidden="true"></span>
+                                        @PresenceLabel(f.Statut)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="cell-mono">@f.HeuresPresence.ToString("0.#") h</span>
+                                </td>
+                                <td>
+                                    @if (f.HeuresAbsence > 0)
+                                    {
+                                        <span class="cell-mono" style="color:#DC2626; font-weight:600;">
+                                            @f.HeuresAbsence.ToString("0.#") h
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

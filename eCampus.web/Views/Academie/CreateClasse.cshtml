@@ -1,12 +1,96 @@
-@{ ViewData["Title"] = "Créer une classe"; var niveaux = (List<Niveau>)ViewBag.Niveaux; }
-<h1 class="text-xl font-semibold mb-3">Créer une classe</h1>
-<form asp-action="CreateClasse" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
-@Html.AntiForgeryToken()
-<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
-<div><label class="block">Niveau</label>
-<select name="niveauId" class="w-full border rounded px-2 py-1">
-@foreach(var n in niveaux){ <option value="@n.Id">@n.Libelle</option> }
-</select></div>
-<div><label class="block">Libellé</label><input name="libelle" class="w-full border rounded px-2 py-1" required /></div>
-<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
-</form>
+@{
+    ViewData["Title"] = "Créer une classe";
+    ViewData["Breadcrumb"] = "Créer une classe";
+    var niveaux = (List<Niveau>)ViewBag.Niveaux;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Classes">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Classes
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer une classe</h1>
+            <p>Ajoutez une nouvelle classe au référentiel pédagogique.</p>
+        </div>
+    </div>
+
+    <!-- Alerte si aucun niveau -->
+    @if (niveaux == null || niveaux.Count == 0)
+    {
+        <div class="alert alert-warning" role="alert" style="max-width:36rem;">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Aucun niveau disponible.</strong>
+                Vous devez d'abord créer un niveau avant de pouvoir ajouter une classe.
+                <div style="margin-top:0.625rem;">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateNiveau">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer un niveau
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="form-card">
+            <form asp-action="CreateClasse" method="post" class="form-stack">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-error" role="alert">
+                        <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                }
+
+                <!-- Niveau -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="niveauId">Niveau</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <div class="select-wrap">
+                        <select name="niveauId" id="niveauId" class="select" required>
+                            @foreach (var n in niveaux)
+                            {
+                                <option value="@n.Id">@n.Libelle</option>
+                            }
+                        </select>
+                    </div>
+                    <span class="form-help">Le niveau auquel cette classe appartient.</span>
+                </div>
+
+                <!-- Libellé -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="libelle">Libellé</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input name="libelle" id="libelle" class="input"
+                           placeholder="ex. 6ème A, Terminale C, L1 Informatique"
+                           required autofocus />
+                    <span class="form-help">Le nom affiché de la classe dans toute l'application.</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer la classe
+                    </button>
+                    <a class="btn btn-ghost" asp-action="Classes">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    }
+</div>

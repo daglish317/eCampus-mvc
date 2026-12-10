@@ -1,6 +1,85 @@
 @model List<Matiere>
-@{ ViewData["Title"] = "Matières"; }
-<h1 class="text-xl font-semibold mb-3">Matières</h1>
-<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateMatiere">Nouvelle matière</a></p>
-<table class="min-w-full border bg-white text-sm"><thead class="bg-slate-100"><tr><th class="border px-2 py-1">Code</th><th class="border px-2 py-1">Libellé</th></tr></thead>
-<tbody>@foreach(var m in Model){<tr><td class="border px-2 py-1">@m.Code</td><td class="border px-2 py-1">@m.Libelle</td></tr>}</tbody></table>
+@{
+    ViewData["Title"] = "Matières";
+    ViewData["Breadcrumb"] = "Matières";
+    var total = Model.Count;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Matières</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune matière enregistrée pour le moment.</text>
+                }
+                else
+                {
+                    <text>@total matière@(total > 1 ? "s" : "") au total.</text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="CreateMatiere">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nouvelle matière
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="book-marked"></i></span>
+                <p class="te-title">Aucune matière</p>
+                <p class="te-text">
+                    Les matières sont les disciplines enseignées (ex. Mathématiques, Français, Informatique).
+                    Commencez par en créer une.
+                </p>
+                <div class="te-actions">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateMatiere">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer une matière
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width:8rem;">Code</th>
+                        <th scope="col">Libellé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="code-badge">@m.Code</span>
+                            </td>
+                            <td>
+                                <div class="matiere-cell">
+                                    <span class="mc-label">@m.Libelle</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

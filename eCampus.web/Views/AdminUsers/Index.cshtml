@@ -1,54 +1,190 @@
+@using eCampus.web.Models
 @model List<UserListItemVm>
 @{
     ViewData["Title"] = "Gestion des comptes";
-}
-<div class="flex items-center justify-between mb-4">
-    <h1 class="text-2xl font-semibold">Comptes utilisateurs</h1>
-</div>
+    ViewData["Breadcrumb"] = "Comptes utilisateurs";
 
-<div class="mb-4 flex flex-wrap gap-2">
-    <a class="rounded bg-slate-900 px-3 py-2 text-white" asp-action="Create" asp-route-role="@AppRoles.Enseignant">Créer un enseignant</a>
-    <a class="rounded bg-slate-900 px-3 py-2 text-white" asp-action="Create" asp-route-role="@AppRoles.ResponsablePedagogique">Créer un responsable pédagogique</a>
-    <a class="rounded bg-slate-900 px-3 py-2 text-white" asp-action="Create" asp-route-role="@AppRoles.Etudiant">Créer un étudiant</a>
-    <a class="rounded bg-slate-700 px-3 py-2 text-white" asp-action="Create" asp-route-role="@AppRoles.AdminSysteme">Créer un administrateur</a>
-</div>
+    int total = Model.Count;
+    int actifs = Model.Count(u => u.IsActive);
+    int inactifs = total - actifs;
 
-<table class="min-w-full border bg-white text-sm">
-    <thead class="bg-slate-100">
-        <tr>
-            <th class="border px-2 py-2 text-left">Nom</th>
-            <th class="border px-2 py-2 text-left">Prénom</th>
-            <th class="border px-2 py-2 text-left">Email</th>
-            <th class="border px-2 py-2 text-left">Rôles</th>
-            <th class="border px-2 py-2 text-left">État</th>
-            <th class="border px-2 py-2 text-left">Mot de passe</th>
-            <th class="border px-2 py-2 text-left">Action</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var u in Model)
+    string RoleCss(string role) => role switch
     {
-        <tr>
-            <td class="border px-2 py-1">@u.Nom</td>
-            <td class="border px-2 py-1">@u.Prenom</td>
-            <td class="border px-2 py-1">@u.Email</td>
-            <td class="border px-2 py-1">@u.Roles</td>
-            <td class="border px-2 py-1">
-                @if (u.IsActive) { <span class="text-green-700 font-medium">Actif</span> }
-                else { <span class="text-red-700 font-medium">Désactivé</span> }
-            </td>
-            <td class="border px-2 py-1">@(u.MustChangePassword ? "À changer" : "OK")</td>
-            <td class="border px-2 py-1">
-                <form asp-action="ToggleActivation" method="post" class="inline">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@u.Id" />
-                    <input type="hidden" name="activate" value="@((!u.IsActive).ToString().ToLower())" />
-                    <button type="submit" class="rounded border px-2 py-1 hover:bg-slate-50">
-                        @(u.IsActive ? "Désactiver" : "Réactiver")
-                    </button>
-                </form>
-            </td>
-        </tr>
+        "AdminSysteme" => "role-admin",
+        "ResponsablePedagogique" => "role-resp",
+        "Enseignant" => "role-prof",
+        "Etudiant" => "role-etu",
+        _ => "role-other"
+    };
+    string RoleLabel(string role) => role switch
+    {
+        "AdminSysteme" => "Admin",
+        "ResponsablePedagogique" => "Resp.",
+        "Enseignant" => "Prof",
+        "Etudiant" => "Étu.",
+        _ => role
+    };
+    string Initial(string nom, string prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
     }
-    </tbody>
-</table>
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- ============================================================
+         EN-TÊTE
+         ============================================================ -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Comptes utilisateurs</h1>
+            <p>
+                @total compte@(total > 1 ? "s" : "")
+                · @actifs actif@(actifs > 1 ? "s" : "")
+                @if (inactifs > 0)
+                {
+                    <text> · @inactifs désactivé@(inactifs > 1 ? "s" : "")</text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions create-menu">
+            <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-role="@AppRoles.Enseignant">
+                <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                Enseignant
+            </a>
+            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.ResponsablePedagogique">
+                <i data-lucide="shield" class="h-4 w-4" aria-hidden="true"></i>
+                Responsable
+            </a>
+            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.Etudiant">
+                <i data-lucide="graduation-cap" class="h-4 w-4" aria-hidden="true"></i>
+                Étudiant
+            </a>
+            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.AdminSysteme">
+                <i data-lucide="settings" class="h-4 w-4" aria-hidden="true"></i>
+                Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         TABLEAU
+         ============================================================ -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                <p class="te-title">Aucun compte utilisateur</p>
+                <p class="te-text">Commencez par créer votre premier compte.</p>
+                <a class="btn btn-primary btn-sm" asp-action="Create">
+                    <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                    Créer un compte
+                </a>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Utilisateur</th>
+                            <th scope="col">Rôles</th>
+                            <th scope="col">État</th>
+                            <th scope="col">Mot de passe</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            var initials = Initial(u.Nom, u.Prenom);
+                            var rolesList = string.IsNullOrWhiteSpace(u.Roles)
+                                ? new List<string>()
+                                : u.Roles.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <span class="user-avatar" aria-hidden="true">@initials</span>
+                                        <div class="user-info">
+                                            <p class="ui-name">@u.Prenom @u.Nom</p>
+                                            <p class="ui-email">@u.Email</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (rolesList.Count == 0)
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="role-group">
+                                            @foreach (var r in rolesList)
+                                            {
+                                                <span class="role-badge @RoleCss(r)">@RoleLabel(r)</span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (u.IsActive)
+                                    {
+                                        <span class="status-badge status-active">
+                                            <span class="dot" aria-hidden="true"></span>
+                                            Actif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-inactive">
+                                            <span class="dot" aria-hidden="true"></span>
+                                            Désactivé
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (u.MustChangePassword)
+                                    {
+                                        <span class="badge badge-cyan">À changer</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-neutral">OK</span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    <form asp-action="ToggleActivation" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+                                        <input type="hidden" name="activate" value="@((!u.IsActive).ToString().ToLower())" />
+                                        @if (u.IsActive)
+                                        {
+                                            <button type="submit" class="btn-table btn-table-danger"
+                                                    aria-label="Désactiver le compte de @u.Prenom @u.Nom">
+                                                <i data-lucide="user-x" aria-hidden="true"></i>
+                                                Désactiver
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn-table btn-table-accent"
+                                                    aria-label="Réactiver le compte de @u.Prenom @u.Nom">
+                                                <i data-lucide="user-check" aria-hidden="true"></i>
+                                                Réactiver
+                                            </button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

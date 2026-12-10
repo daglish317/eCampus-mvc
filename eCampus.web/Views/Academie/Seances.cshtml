@@ -1,69 +1,422 @@
 @model List<Seance>
 @{
     ViewData["Title"] = "Séances";
-    var hebdos = (List<ProgrammeHebdomadaire>)ViewBag.ProgrammesHebdo;
-    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
-    int? selected = ViewBag.Selected as int?;
+    ViewData["Breadcrumb"] = "Séances";
+
+    var hebdos      = (List<ProgrammeHebdomadaire>?)ViewBag.ProgrammesHebdo ?? new List<ProgrammeHebdomadaire>();
+    var enseignants = (List<Enseignant>?)ViewBag.Enseignants ?? new List<Enseignant>();
+    int? selectedHebdo = ViewBag.Selected as int?;
+
+    var total = Model.Count;
+    var publiees = Model.Count(s => s.EstPublie);
+    var enAttente = total - publiees;
+
+    var canCreate = hebdos.Count > 0 && enseignants.Count > 0;
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
+    }
 }
-<h1 class="text-xl font-semibold mb-3">Séances</h1>
 
-<form method="get" class="mb-4">
-    <label>Programme hebdomadaire :</label>
-    <select name="programmeHebdoId" class="border rounded px-2 py-1">
-        <option value="">Tous</option>
-        @foreach (var h in hebdos)
-        {
-            <option value="@h.Id" selected="@(selected == h.Id)">@h.Programme?.Niveau?.Libelle - @h.Programme?.Matiere?.Code (@h.SemaineDebut)</option>
-        }
-    </select>
-    <button class="border rounded px-2 py-1" type="submit">Filtrer</button>
-</form>
+<div class="dash-shell animate-in">
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold mb-2">Créer une séance</h2>
-    <form asp-action="CreateSeance" method="post" class="grid gap-2 md:grid-cols-2">
-        @Html.AntiForgeryToken()
-        <select name="programmeHebdoId" class="border rounded px-2 py-1" required>
-            <option value="">Programme hebdomadaire...</option>
-            @foreach (var h in hebdos){ <option value="@h.Id" selected="@(selected == h.Id)">@h.Programme?.Niveau?.Libelle - @h.Programme?.Matiere?.Code (@h.SemaineDebut)</option> }
-        </select>
-        <select name="enseignantId" class="border rounded px-2 py-1" required>
-            <option value="">Enseignant...</option>
-            @foreach (var e in enseignants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option> }
-        </select>
-        <div><label class="block text-sm">Date</label><input type="date" name="dateSeance" class="border rounded px-2 py-1 w-full" required /></div>
-        <div><label class="block text-sm">Salle</label><input name="salle" class="border rounded px-2 py-1 w-full" required /></div>
-        <div><label class="block text-sm">Heure début</label><input type="time" name="heureDebut" class="border rounded px-2 py-1 w-full" required /></div>
-        <div><label class="block text-sm">Heure fin</label><input type="time" name="heureFin" class="border rounded px-2 py-1 w-full" required /></div>
-        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Créer</button>
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Séances</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune séance enregistrée.</text>
+                }
+                else
+                {
+                    <text>
+                        @total séance@(total > 1 ? "s" : "") au total
+                        · @publiees publiée@publiees > 1 ? "s" : ""
+                        @if (enAttente > 0)
+                        {
+                            <text> · @enAttente en attente</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Barre de filtre -->
+    <form method="get" class="filter-bar" role="search" aria-label="Filtrer les séances">
+        <label class="filter-label" for="programmeHebdoId">
+            <i data-lucide="filter" aria-hidden="true"></i>
+            Filtrer par programme hebdo
+        </label>
+        <div class="select-wrap filter-select" style="flex:1;">
+            <select name="programmeHebdoId" id="programmeHebdoId" class="select">
+                <option value="">Tous les programmes</option>
+                @foreach (var h in hebdos)
+                {
+                    if (selectedHebdo == h.Id)
+                    {
+                        <option value="@h.Id" selected>
+                            @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@h.Id">
+                            @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary btn-sm" type="submit">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+                Filtrer
+            </button>
+            @if (selectedHebdo.HasValue)
+            {
+                <a class="filter-reset" asp-action="Seances">
+                    <i data-lucide="x" style="width:0.75rem; height:0.75rem;" aria-hidden="true"></i>
+                    Réinitialiser
+                </a>
+            }
+        </div>
     </form>
-    <p class="text-xs text-slate-600 mt-2">Règle : l'enseignant doit être affecté au programme à la date de la séance.</p>
+
+    <!-- Panneau de création -->
+    @if (!canCreate)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Impossible de créer une séance.</strong>
+                Vous devez d'abord avoir au moins un programme hebdomadaire et un enseignant.
+            </div>
+        </div>
+    }
+    else
+    {
+        <details class="create-panel" id="create-panel">
+            <summary>
+                <span class="cp-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
+                Créer une séance
+                <span class="cp-count">6 champs</span>
+            </summary>
+            <div class="create-panel-body">
+                <form asp-action="CreateSeance" method="post" class="form-stack">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewContext.HttpContext.Request.Method == "POST")
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <div class="create-grid">
+                        <!-- Programme hebdo -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-hebdo">Programme hebdomadaire</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="programmeHebdoId" id="create-hebdo" class="select" required>
+                                    <option value="">— Choisir un programme hebdo —</option>
+                                    @foreach (var h in hebdos)
+                                    {
+                                        <option value="@h.Id">
+                                            @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Enseignant -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-enseignant">Enseignant</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="enseignantId" id="create-enseignant" class="select" required>
+                                    <option value="">— Choisir un enseignant —</option>
+                                    @foreach (var e in enseignants)
+                                    {
+                                        <option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-date">Date de la séance</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="date" name="dateSeance" id="create-date" class="input" required />
+                        </div>
+
+                        <!-- Salle -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-salle">Salle</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input name="salle" id="create-salle" class="input"
+                                   placeholder="ex. Amphi A, Salle 204" required maxlength="50" />
+                        </div>
+
+                        <!-- Heure début -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-heure-debut">Heure de début</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="time" name="heureDebut" id="create-heure-debut" class="input" required />
+                        </div>
+
+                        <!-- Heure fin -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-heure-fin">Heure de fin</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="time" name="heureFin" id="create-heure-fin" class="input" required />
+                        </div>
+                    </div>
+
+                    <!-- Hint durée calculée -->
+                    <div class="date-range-hint" id="horaire-hint" style="display:none;">
+                        <span class="drh-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                        <span id="horaire-text">—</span>
+                    </div>
+
+                    <!-- Règle métier -->
+                    <div class="create-rule">
+                        <span class="cr-icon" aria-hidden="true"><i data-lucide="info"></i></span>
+                        <p class="cr-text">
+                            <strong>Règle :</strong> l'enseignant doit être affecté au programme à la date de la séance.
+                        </p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">
+                            <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer la séance
+                        </button>
+                        <button type="button" class="btn btn-ghost"
+                                onclick="document.getElementById('create-panel').removeAttribute('open');">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    }
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="calendar-clock"></i></span>
+                <p class="te-title">
+                    @if (selectedHebdo.HasValue)
+                    {
+                        <text>Aucune séance pour ce programme hebdo</text>
+                    }
+                    else
+                    {
+                        <text>Aucune séance</text>
+                    }
+                </p>
+                <p class="te-text">
+                    Les séances représentent les cours effectivement programmés à une date et une heure données.
+                </p>
+                @if (canCreate)
+                {
+                    <div class="te-actions">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="document.getElementById('create-panel').setAttribute('open',''); document.getElementById('create-panel').scrollIntoView({behavior:'smooth'});">
+                            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Créer une séance
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Horaire</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Enseignant</th>
+                            <th scope="col">Salle</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            var nomComplet = $"{s.Enseignant?.User?.Nom} {s.Enseignant?.User?.Prenom}".Trim();
+                            var initiale = Initial(s.Enseignant?.User?.Nom, s.Enseignant?.User?.Prenom);
+
+                            <tr>
+                                <td>
+                                    <div class="date-cell">
+                                        <span class="dc-jour">@s.DateSeance.ToString("ddd", ci)</span>
+                                        <span class="dc-date">@s.DateSeance.ToString("dd MMM yyyy", ci)</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="horaire-badge">
+                                        @s.HeureDebut.ToString(@"hh\:mm")
+                                        <span class="hb-sep">→</span>
+                                        @s.HeureFin.ToString(@"hh\:mm")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (s.ProgrammeHebdomadaire?.Programme?.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-seance">
+                                            <span class="mcs-code">@s.ProgrammeHebdomadaire.Programme.Matiere.Code</span>
+                                            <span class="mcs-label">@s.ProgrammeHebdomadaire.Programme.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (s.Enseignant?.User != null)
+                                    {
+                                        <div class="enseignant-cell">
+                                            <span class="ec-avatar" aria-hidden="true">@initiale</span>
+                                            <span class="ec-nom">@nomComplet</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(s.Salle))
+                                    {
+                                        <span class="badge badge-neutral">@s.Salle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (s.EstPublie)
+                                    {
+                                        <span class="status-badge status-active">
+                                            <span class="dot" aria-hidden="true"></span>
+                                            Publiée
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-inactive">
+                                            <span class="dot" aria-hidden="true"></span>
+                                            Brouillon
+                                        </span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    @if (!s.EstPublie)
+                                    {
+                                        <form asp-action="PublierSeance" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <input type="hidden" name="programmeHebdoId" value="@s.ProgrammeHebdomadaireId" />
+                                            <button type="submit" class="btn-table btn-table-accent"
+                                                    aria-label="Publier la séance">
+                                                <i data-lucide="send" aria-hidden="true"></i>
+                                                Publier
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
 
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Publié</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var s in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@s.DateSeance</td>
-        <td class="border px-2 py-1">@s.HeureDebut - @s.HeureFin</td>
-        <td class="border px-2 py-1">@s.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@s.Enseignant?.User?.Nom @s.Enseignant?.User?.Prenom</td>
-        <td class="border px-2 py-1">@s.Salle</td>
-        <td class="border px-2 py-1">@(s.EstPublie ? "Oui" : "Non")</td>
-        <td class="border px-2 py-1">
-            @if (!s.EstPublie)
-            {
-                <form asp-action="PublierSeance" method="post" class="inline">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@s.Id" />
-                    <input type="hidden" name="programmeHebdoId" value="@s.ProgrammeHebdomadaireId" />
-                    <button class="border rounded px-2 py-1" type="submit">Publier</button>
-                </form>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Auto-open si erreur POST
+            var hasError = document.querySelector('.create-panel-body .alert-error');
+            if (hasError) {
+                var panel = document.getElementById('create-panel');
+                if (panel) panel.setAttribute('open', '');
             }
-        </td>
-    </tr>
+
+            // Hint durée horaire
+            var hd = document.getElementById('create-heure-debut');
+            var hf = document.getElementById('create-heure-fin');
+            var hint = document.getElementById('horaire-hint');
+            var hintText = document.getElementById('horaire-text');
+
+            if (hd && hf && hint && hintText) {
+                function updateHoraire() {
+                    if (hd.value) hf.min = hd.value;
+                    if (hd.value && hf.value) {
+                        var [h1, m1] = hd.value.split(':').map(Number);
+                        var [h2, m2] = hf.value.split(':').map(Number);
+                        var minutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+                        hint.style.display = 'inline-flex';
+                        if (minutes > 0) {
+                            var h = Math.floor(minutes / 60);
+                            var m = minutes % 60;
+                            hintText.textContent = 'Durée : ' + (h > 0 ? h + 'h ' : '') + (m > 0 ? m + 'min' : (h > 0 ? '' : m + 'min'));
+                        } else {
+                            hintText.textContent = 'L\'heure de fin doit être après l\'heure de début.';
+                        }
+                    } else {
+                        hint.style.display = 'none';
+                    }
+                }
+                hd.addEventListener('change', updateHoraire);
+                hf.addEventListener('change', updateHoraire);
+                updateHoraire();
+            }
+        });
+    </script>
 }
-</tbody>
-</table>

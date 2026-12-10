@@ -1,66 +1,64 @@
-Tu es un expert UI/UX et Tailwind CSS. Tu travailles sur une application web
-scolaire de gestion des notes (élèves, enseignants, administration).
-Applique strictement le système d'identité visuelle suivant sur TOUTE
-l'application, sans exception.
+Tu es un expert UI/UX. Tu travailles sur l'application web scolaire eCampus (gestion des notes, élèves, enseignants, administration).
+Applique strictement le système d'identité visuelle suivant sur TOUTE l'application, sans exception.
 
 ## Règle des couleurs : 60 / 30 / 10
 
-1. 60 % : BLANC (dominant)
-   - Fond principal des pages, cartes, tableaux, modales, formulaires, en-têtes.
-   - Classes : bg-white
+1. 60 % : BLANC MINÉRAL / BLANC PUR (dominant)
+   - #F8FAFC (fond global des pages) et #FFFFFF (cartes de contenu).
+   - Classes : bg-background, bg-white
 
-2. 30 % : NUANCE DE BLANC (secondaire)
-   - Fond de l'application derrière les cartes, sidebar, zones de regroupement,
-     en-têtes de tableau, lignes alternées, champs désactivés, séparateurs, bordures.
-   - Classes : bg-slate-50, bg-slate-100, border-slate-200
-   - Texte secondaire : text-slate-500 / text-slate-600
-   - Texte principal : text-slate-900 (jamais de noir pur)
+2. 30 % : BLEU-VERT ABYSSE #0A2528 (secondaire / structure hybride Tech & Nature)
+   - Fond de la barre de navigation, pied de page, titres principaux, sections de chiffres clés.
+   - Classes : bg-structure, text-structure
+   - Bordures fines : #D1E0E0 (classe .border / .border-color)
 
-3. 10 % : BLEU (réservé UNIQUEMENT aux éléments cliquables / interactifs)
-   - Boutons principaux, liens, onglets actifs, éléments de menu actifs,
-     cases à cocher, boutons radio, toggles, pagination active, focus des champs.
-   - Normal : bg-blue-600 / text-blue-600
-   - Hover : hover:bg-blue-700 / hover:text-blue-700
-   - Actif : active:bg-blue-800
-   - Focus : focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-   - Fond léger (élément de menu actif, badge cliquable) : bg-blue-50 text-blue-700
+3. 10 % : ACCENTS (action & énergie durable), utilisés UNIQUEMENT en touches focales
+   - Vert émeraude électrique #10B981 : boutons principaux (CTA : Candidater, Découvrir les cursus, Se connecter).
+     Classe : btn-primary, text-accent, bg-accent
+   - Cyan tech #0EA5E9 : badges numériques, dégradé subtil uniquement (jamais en fond de section étendu).
+     Classe : badge-cyan, bg-accent-cyan-soft, text-accent-cyan
 
 ## Règles strictes
 
-- Le bleu n'est JAMAIS utilisé pour la décoration (pas de gros blocs bleus,
-  pas de fonds de section bleus, pas de titres bleus non cliquables).
-  Si c'est bleu, c'est cliquable.
-- Aucun dégradé, aucune autre couleur d'accent dominante.
-- Couleurs sémantiques autorisées uniquement pour les états, en petites touches
-  (badges, messages, notes) : vert (succès / note réussie : emerald-600),
-  rouge (erreur / note échouée : red-600), orange (avertissement : amber-500).
-  Elles ne doivent jamais dépasser le bleu en proportion.
-- Les boutons secondaires sont blancs avec bordure : bg-white border border-slate-300
-  text-slate-700 hover:bg-slate-50.
+- L'abysse (#0A2528) est réservé à la structure (nav, pied, titres) — pas de gros blocs abysse en décoration de fond étendu.
+- L'émeraude (#10B981) est réservé aux boutons d'action principale.
+- Le cyan (#0EA5E9) est réservé aux badges numériques et dégradés subtils.
+- Aucune autre couleur d'accent dominante.
+- Couleurs sémantiques autorisées uniquement pour les états, en petites touches (badges, messages) : vert succès, rouge erreur, orange avertissement.
+- Les boutons secondaires sont structure (#0A2528) avec texte blanc ; les boutons fantômes ont bordure #D1E0E0.
+- Pas d'ombres lourdes : cartes avec bordure fine #D1E0E0, coins 10px.
 
 ## Style général
 
-- Design épuré, aéré, professionnel, adapté à un public scolaire.
-- Coins arrondis : rounded-lg (cartes, boutons, champs), rounded-full (badges, avatars).
-- Ombres très légères : shadow-sm (shadow-md uniquement pour modales et menus déroulants).
+- Design épuré, aéré, professionnel, adapté à un public scolaire et une école d'informatique.
+- Coins arrondis : 10px (cartes, boutons, champs), 9999px (badges, avatars).
+- Ombres très légères ou absentes (privilégier les bordures fines).
 - Espacement généreux : p-4 à p-6 pour les cartes, gap-4 à gap-6 entre les blocs.
-- Police : font-sans (Inter si disponible), titres en font-semibold, texte en font-normal.
-- Tableaux de notes : en-tête bg-slate-50, lignes bg-white, survol hover:bg-slate-50,
-  bordures divide-y divide-slate-200.
-- Transitions sur tous les éléments interactifs : transition-colors duration-150.
-- Accessibilité : contraste minimum WCAG AA, états focus visibles, taille de
-  clic minimale de 40px.
+- Polices (Google Fonts) :
+  - Titres (H1-H3) : Space Grotesk (SemiBold / Bold)
+  - Corps : Inter
+  - Détails techniques / tags : JetBrains Mono
+- Transitions sur tous les éléments interactifs : transition-colors duration-150 (150ms ease).
+- Accessibilité : contraste minimum WCAG AA, états focus visibles, taille de clic minimale 44px.
+- Mode sombre optionnel basé sur #0A2528 (éco-conception OLED), basculable depuis le header.
 
-## Mise en œuvre
+## Icônes
 
-- Centralise les couleurs dans tailwind.config.js (ou @theme en Tailwind v4)
-  avec des noms sémantiques : surface (white), surface-muted (slate-50),
-  border (slate-200), primary (blue-600), primary-hover (blue-700).
-- Crée des composants réutilisables (Button, Input, Card, Table, Badge, Modal,
-  Sidebar) qui respectent ces règles, afin qu'aucune page n'ait de style ad hoc.
-- Avant de livrer chaque écran, vérifie que la répartition visuelle est bien
-  d'environ 60 % blanc, 30 % nuance de blanc, 10 % bleu (éléments cliquables).
+- Bibliothèque Lucide (unpkg.com/lucide@latest).
+- Trait fin (stroke-width 1.75px), couleur abysse #0A2528 en zone claire, blanc en zone sombre.
+- Initialisation : lucide.createIcons({ attrs: { stroke: '#0A2528', 'stroke-width': 1.75 } })
 
 ## LOGO
 
--le logo se trouve dans le dossier image tu rajoutera le logo sur la page de connexion ainsi que sur les different dashboard et de chaque utilisateur le logo doit etre present avec une taille adéquatte
+- Le logo se trouve dans ~/images/logo.svg (SVG).
+- Le logo doit être présent sur la page de connexion, les dashboards et chaque espace utilisateur, avec une taille adéquate.
+- Classes : .logo-container, .logo-img, .logo-text
+
+## Mise en œuvre
+
+- Centralise les couleurs dans /wwwroot/css/site.css avec des noms sémantiques : surface (blanc), structure (#0A2528), accent (#10B981), accent-cyan (#0EA5E9), border (#D1E0E0).
+- Crée des composants réutilisables (Button, Input, Card, Table, Badge, Modal) qui respectent ces règles, afin qu'aucune page n'ait de style ad hoc.
+- Avant de livrer chaque écran, vérifie que la répartition visuelle est d'environ 60 % blanc, 30 % abysse, 10 % accents.
+- Utilise les classes utilitaires définies dans site.css (bg-white, bg-structure, text-structure, text-accent, .card, .btn-primary, .badge, .input, etc.)
+
+﻿

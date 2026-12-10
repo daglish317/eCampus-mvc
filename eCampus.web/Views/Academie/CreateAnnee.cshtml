@@ -1,12 +1,141 @@
 @model AnneeAcademique
-@{ ViewData["Title"] = "Créer une année académique"; }
-<h1 class="text-xl font-semibold mb-3">Créer une année académique</h1>
-<form asp-action="CreateAnnee" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
-@Html.AntiForgeryToken()
-<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
-<div><label asp-for="Libelle"></label><input asp-for="Libelle" class="w-full border rounded px-2 py-1" /><span asp-validation-for="Libelle" class="text-red-700"></span></div>
-<div><label asp-for="DateDebut"></label><input asp-for="DateDebut" type="date" class="w-full border rounded px-2 py-1" /></div>
-<div><label asp-for="DateFin"></label><input asp-for="DateFin" type="date" class="w-full border rounded px-2 py-1" /></div>
-<div class="flex items-center gap-2"><input asp-for="EstActive" type="checkbox" /><label asp-for="EstActive">Activer cette année</label></div>
-<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
-</form>
+@{
+    ViewData["Title"] = "Créer une année académique";
+    ViewData["Breadcrumb"] = "Créer une année académique";
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Annees">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Années académiques
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer une année académique</h1>
+            <p>Définissez une nouvelle période académique (ex. 2024-2025).</p>
+        </div>
+    </div>
+
+    <!-- Carte formulaire -->
+    <div class="form-card">
+        <form asp-action="CreateAnnee" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-error" role="alert">
+                    <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <!-- Libellé -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label asp-for="Libelle" class="form-label"></label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <input asp-for="Libelle" class="input"
+                       placeholder="ex. 2024-2025"
+                       autofocus maxlength="50" />
+                <span asp-validation-for="Libelle" class="form-error" role="alert"></span>
+                <span class="form-help">
+                    Format recommandé :
+                    <code style="font-family:var(--ec-font-mono); font-size:0.75rem; color:var(--ec-accent-cyan-strong);">AAAA-AAAA</code>
+                </span>
+            </div>
+
+            <!-- Dates -->
+            <div class="form-row-dates">
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label asp-for="DateDebut" class="form-label"></label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input asp-for="DateDebut" type="date" class="input" id="date-debut" />
+                    <span asp-validation-for="DateDebut" class="form-error" role="alert"></span>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label asp-for="DateFin" class="form-label"></label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input asp-for="DateFin" type="date" class="input" id="date-fin" />
+                    <span asp-validation-for="DateFin" class="form-error" role="alert"></span>
+                </div>
+            </div>
+
+            <!-- Hint durée calculée -->
+            <div class="date-range-hint" id="date-range-hint" style="display:none;">
+                <span class="drh-icon" aria-hidden="true"><i data-lucide="calendar-range"></i></span>
+                <span id="date-range-text">—</span>
+            </div>
+
+            <!-- Activer cette année -->
+            <label class="form-check" for="EstActive">
+                <input asp-for="EstActive" type="checkbox" />
+                <div class="fc-body">
+                    <p class="fc-label">Activer cette année immédiatement</p>
+                    <p class="fc-hint">
+                        Si activée, cette année deviendra l'année académique courante
+                        et les autres années seront désactivées.
+                    </p>
+                </div>
+            </label>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                    Créer l'année
+                </button>
+                <a class="btn btn-ghost" asp-action="Annees">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var debut = document.getElementById('date-debut');
+            var fin = document.getElementById('date-fin');
+            var hint = document.getElementById('date-range-hint');
+            var hintText = document.getElementById('date-range-text');
+
+            if (!debut || !fin || !hint || !hintText) return;
+
+            function updateRange() {
+                // Bloque le picker : la fin ne peut pas être avant le début
+                if (debut.value) {
+                    fin.min = debut.value;
+                }
+
+                if (debut.value && fin.value) {
+                    var d1 = new Date(debut.value);
+                    var d2 = new Date(fin.value);
+                    if (d2 >= d1) {
+                        var months = (d2.getFullYear() - d1.getFullYear()) * 12
+                                   + (d2.getMonth() - d1.getMonth());
+                        var days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+                        hint.style.display = 'inline-flex';
+                        hintText.textContent = 'Durée : ' + months + ' mois · ' + days + ' jours';
+                    } else {
+                        hint.style.display = 'inline-flex';
+                        hintText.textContent = 'La date de fin doit être postérieure à la date de début.';
+                    }
+                } else {
+                    hint.style.display = 'none';
+                }
+            }
+
+            debut.addEventListener('change', updateRange);
+            fin.addEventListener('change', updateRange);
+            updateRange();
+        });
+    </script>
+}

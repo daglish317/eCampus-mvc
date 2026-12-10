@@ -1,6 +1,84 @@
 @{
     ViewData["Title"] = "Accès refusé";
+    Layout = null;
 }
-<h1>Accès refusé</h1>
-<p>Vous n'avez pas les droits nécessaires pour accéder à cette ressource.</p>
-<p class="mt-3"><a class="text-blue-700 underline" asp-controller="Home" asp-action="Index">Retour à l'accueil</a></p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2528" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] — eCampus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+
+    <main class="error-page">
+        <div class="error-card animate-in">
+
+            <!-- Illustration -->
+            <div class="error-illustration tone-danger" aria-hidden="true">
+                <i data-lucide="shield-x"></i>
+            </div>
+
+            <!-- Titre -->
+            <h1 class="error-title">Accès refusé</h1>
+            <p class="error-text">
+                Vous n'avez pas les droits nécessaires pour accéder à cette ressource.
+                Cette page est réservée aux utilisateurs disposant du rôle approprié.
+            </p>
+
+            <!-- Suggestions -->
+            <ul class="error-tips" aria-label="Que faire maintenant ?">
+                <li>Vérifiez que vous êtes connecté avec le bon compte.</li>
+                <li>Si vous pensez qu'il s'agit d'une erreur, contactez votre administrateur.</li>
+                <li>Vous pouvez revenir à l'accueil pour poursuivre votre navigation.</li>
+            </ul>
+
+            <!-- Actions -->
+            <div class="error-actions">
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+                    <i data-lucide="home" class="h-4 w-4" aria-hidden="true"></i>
+                    Retour à l'accueil
+                </a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-ghost" asp-controller="Home" asp-action="Dashboard">
+                        <i data-lucide="layout-dashboard" class="h-4 w-4" aria-hidden="true"></i>
+                        Mon espace
+                    </a>
+                }
+            </div>
+
+            <!-- Footer -->
+            <p class="error-footer">
+                <span class="err-code">HTTP 403</span>
+                <span aria-hidden="true">·</span>
+                <span>© @DateTime.Now.Year eCampus</span>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span aria-hidden="true">·</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="err-logout" aria-label="Se déconnecter et changer de compte">
+                            Changer de compte
+                        </button>
+                    </form>
+                }
+            </p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+            }
+        });
+    </script>
+</body>
+</html>

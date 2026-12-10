@@ -1,0 +1,171 @@
+@using eCampus.web.Models
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string ActiveClass(string controller, string? action = null)
+    {
+        if (!string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)) return "";
+        if (action != null && !string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)) return "";
+        return "active";
+    }
+
+    var rawName = User.Identity?.Name ?? "Utilisateur";
+    var displayName = rawName.Contains('@') ? rawName.Split('@')[0] : rawName;
+    var initial = string.IsNullOrWhiteSpace(rawName) ? "U" : rawName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    string RoleLabel()
+    {
+        if (User.IsInRole(AppRoles.AdminSysteme)) return "Administrateur";
+        if (User.IsInRole(AppRoles.ResponsablePedagogique)) return "Responsable";
+        if (User.IsInRole(AppRoles.Enseignant)) return "Enseignant";
+        if (User.IsInRole(AppRoles.Etudiant)) return "Étudiant";
+        return "Utilisateur";
+    }
+}
+
+<aside class="sidebar" id="app-sidebar" aria-label="Navigation latérale">
+
+    <!-- Logo -->
+    <a asp-controller="Home" asp-action="Index" class="sidebar-brand">
+        <img src="~/images/logo.svg" alt="" aria-hidden="true" />
+        <span class="brand-name">eCampus</span>
+        <span class="brand-badge">v1</span>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav" aria-label="Navigation principale">
+
+        <!-- PRINCIPAL -->
+        <div class="sidebar-group">
+            <p class="sidebar-group-label">Principal</p>
+            <a class="sidebar-link @ActiveClass("Home", "AdminDashboard") @ActiveClass("Home", "ResponsableDashboard") @ActiveClass("Home", "EnseignantDashboard") @ActiveClass("Home", "EtudiantDashboard") @ActiveClass("Home", "Dashboard")"
+               asp-controller="Home" asp-action="Dashboard">
+                <span class="sb-icon" aria-hidden="true"><i data-lucide="layout-dashboard"></i></span>
+                <span class="sb-label">Tableau de bord</span>
+            </a>
+        </div>
+
+        <!-- ADMIN SYSTÈME -->
+        @if (User.IsInRole(AppRoles.AdminSysteme))
+        {
+            <div class="sidebar-group">
+                <p class="sidebar-group-label">Administration</p>
+                <a class="sidebar-link @ActiveClass("AdminUsers", "Index")"
+                   asp-controller="AdminUsers" asp-action="Index">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="users"></i></span>
+                    <span class="sb-label">Comptes utilisateurs</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("AdminUsers", "Create")"
+                   asp-controller="AdminUsers" asp-action="Create">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="user-plus"></i></span>
+                    <span class="sb-label">Créer un compte</span>
+                </a>
+            </div>
+        }
+
+        <!-- RESPONSABLE -->
+        @if (User.IsInRole(AppRoles.ResponsablePedagogique))
+        {
+            <div class="sidebar-group">
+                <p class="sidebar-group-label">Modules</p>
+                <a class="sidebar-link @ActiveClass("Academie")"
+                   asp-controller="Academie" asp-action="Index">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+                    <span class="sb-label">e-Académie</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("CahierTexte", "ValidationIndex")"
+                   asp-controller="CahierTexte" asp-action="ValidationIndex">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                    <span class="sb-label">e-TextBook</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Presences", "Suivi")"
+                   asp-controller="Presences" asp-action="Suivi">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                    <span class="sb-label">e-Présence</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Babillard")"
+                   asp-controller="Babillard" asp-action="Manage">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+                    <span class="sb-label">e-Babillard</span>
+                </a>
+            </div>
+        }
+
+        <!-- ENSEIGNANT -->
+        @if (User.IsInRole(AppRoles.Enseignant))
+        {
+            <div class="sidebar-group">
+                <p class="sidebar-group-label">Mes modules</p>
+                <a class="sidebar-link @ActiveClass("CahierTexte", "MesSeances")"
+                   asp-controller="CahierTexte" asp-action="MesSeances">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                    <span class="sb-label">Mes séances</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Presences", "MesSeances")"
+                   asp-controller="Presences" asp-action="MesSeances">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                    <span class="sb-label">Présences</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Babillard", "Index")"
+                   asp-controller="Babillard" asp-action="Index">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+                    <span class="sb-label">Babillard</span>
+                </a>
+            </div>
+        }
+
+        <!-- ÉTUDIANT -->
+        @if (User.IsInRole(AppRoles.Etudiant))
+        {
+            <div class="sidebar-group">
+                <p class="sidebar-group-label">Mon espace</p>
+                <a class="sidebar-link @ActiveClass("CahierTexte", "Consultation")"
+                   asp-controller="CahierTexte" asp-action="Consultation">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                    <span class="sb-label">Cahiers validés</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Presences", "MesPresences")"
+                   asp-controller="Presences" asp-action="MesPresences">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                    <span class="sb-label">Mes présences</span>
+                </a>
+                <a class="sidebar-link @ActiveClass("Babillard", "Index")"
+                   asp-controller="Babillard" asp-action="Index">
+                    <span class="sb-icon" aria-hidden="true"><i data-lucide="bell"></i></span>
+                    <span class="sb-label">Babillard</span>
+                </a>
+            </div>
+        }
+
+        <!-- LIENS -->
+        <div class="sidebar-group">
+            <p class="sidebar-group-label">Liens</p>
+            <a class="sidebar-link" asp-controller="Home" asp-action="Index">
+                <span class="sb-icon" aria-hidden="true"><i data-lucide="home"></i></span>
+                <span class="sb-label">Accueil public</span>
+            </a>
+            <a class="sidebar-link" asp-controller="Home" asp-action="Privacy">
+                <span class="sb-icon" aria-hidden="true"><i data-lucide="info"></i></span>
+                <span class="sb-label">Confidentialité</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- User footer -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="su-avatar" aria-hidden="true">@initial</div>
+            <div class="su-info">
+                <p class="su-name" title="@rawName">@displayName</p>
+                <p class="su-role">@RoleLabel()</p>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post" aria-label="Se déconnecter">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="su-logout" title="Se déconnecter" aria-label="Se déconnecter">
+                    <i data-lucide="log-out" class="h-4 w-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>

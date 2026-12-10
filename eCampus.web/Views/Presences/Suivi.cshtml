@@ -1,57 +1,426 @@
 @model List<FeuillePresence>
 @{
     ViewData["Title"] = "Suivi des présences";
-    var annees = (List<AnneeAcademique>)ViewBag.Annees;
-    var classes = (List<Classe>)ViewBag.Classes;
-    var matieres = (List<Matiere>)ViewBag.Matieres;
-    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
-    var etudiants = (List<Etudiant>)ViewBag.Etudiants;
-    var alertes = (List<AlerteAbsence>)ViewBag.Alertes;
-}
-<h1 class="text-2xl font-semibold mb-4">Suivi des présences (RP)</h1>
+    ViewData["Breadcrumb"] = "Suivi des présences";
 
-@if (alertes.Any())
-{
-    <div class="mb-4 rounded border border-red-200 bg-red-50 p-4">
-        <h2 class="font-semibold mb-2">Alertes d'absence (seuil 15h)</h2>
-        <ul class="text-sm list-disc pl-5">
-        @foreach (var a in alertes)
-        {
-            <li>@a.Etudiant?.User?.Nom @a.Etudiant?.User?.Prenom (@a.Etudiant?.Matricule) — cumul @a.CumulHeuresAbsence h — année @a.AnneeAcademique?.Libelle — déclenchée le @a.DeclencheeLeUtc.ToLocalTime()</li>
-        }
-        </ul>
+    var annees      = (List<AnneeAcademique>?)ViewBag.Annees ?? new List<AnneeAcademique>();
+    var classes     = (List<Classe>?)ViewBag.Classes ?? new List<Classe>();
+    var matieres    = (List<Matiere>?)ViewBag.Matieres ?? new List<Matiere>();
+    var enseignants = (List<Enseignant>?)ViewBag.Enseignants ?? new List<Enseignant>();
+    var etudiants   = (List<Etudiant>?)ViewBag.Etudiants ?? new List<Etudiant>();
+    var alertes     = (List<AlerteAbsence>?)ViewBag.Alertes ?? new List<AlerteAbsence>();
+
+    var q = Context.Request.Query;
+    var anneeFiltre      = q["anneeId"].ToString();
+    var classeFiltre     = q["classeId"].ToString();
+    var matiereFiltre    = q["matiereId"].ToString();
+    var enseignantFiltre = q["enseignantId"].ToString();
+    var etudiantFiltre   = q["etudiantId"].ToString();
+
+    var total = Model.Count;
+    var hasFilters = !string.IsNullOrEmpty(anneeFiltre) || !string.IsNullOrEmpty(classeFiltre)
+                  || !string.IsNullOrEmpty(matiereFiltre) || !string.IsNullOrEmpty(enseignantFiltre)
+                  || !string.IsNullOrEmpty(etudiantFiltre);
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    string PresenceCss(object? statut) => statut?.ToString() switch
+    {
+        "Present" => "pb-present",
+        "Absent" => "pb-absent",
+        "AbsencePartielle" => "pb-partial",
+        _ => "pb-present"
+    };
+    string PresenceLabel(object? statut) => statut?.ToString() switch
+    {
+        "Present" => "Présent",
+        "Absent" => "Absent",
+        "AbsencePartielle" => "Absence partielle",
+        _ => "—"
+    };
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
+    }
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-controller="Home" asp-action="Dashboard">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Tableau de bord
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Suivi des présences</h1>
+            <p>
+                @if (total == 0 && alertes.Count == 0)
+                {
+                    <text>Aucune donnée de présence à afficher.</text>
+                }
+                else
+                {
+                    <text>
+                        @total feuille@(total > 1 ? "s" : "") affichée@(total > 1 ? "s" : "")
+                        @if (alertes.Count > 0)
+                        {
+                            <text> · @alertes.Count alerte@(alertes.Count > 1 ? "s" : "")</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
     </div>
-}
 
-<form method="get" class="bg-white border rounded p-4 mb-4 grid gap-2 md:grid-cols-3 text-sm">
-    <select name="anneeId" class="border rounded px-2 py-1"><option value="">Année...</option>@foreach(var a in annees){<option value="@a.Id">@a.Libelle</option>}</select>
-    <select name="classeId" class="border rounded px-2 py-1"><option value="">Classe...</option>@foreach(var c in classes){<option value="@c.Id">@c.Niveau?.Libelle - @c.Libelle</option>}</select>
-    <select name="matiereId" class="border rounded px-2 py-1"><option value="">Matière...</option>@foreach(var m in matieres){<option value="@m.Id">@m.Code</option>}</select>
-    <select name="enseignantId" class="border rounded px-2 py-1"><option value="">Enseignant...</option>@foreach(var e in enseignants){<option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>}</select>
-    <select name="etudiantId" class="border rounded px-2 py-1"><option value="">Étudiant...</option>@foreach(var e in etudiants){<option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>}</select>
-    <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Filtrer</button>
-</form>
+    <!-- Alertes d'absence -->
+    @if (alertes.Count > 0)
+    {
+        <section class="alert-panel animate-in animate-in-1" aria-labelledby="alertes-title">
+            <div class="alert-panel-head">
+                <span class="ap-icon" aria-hidden="true"><i data-lucide="alert-triangle"></i></span>
+                <h2 id="alertes-title">Alertes d'absence (seuil 15h)</h2>
+                <span class="ap-count">@alertes.Count</span>
+            </div>
+            <ul class="alert-list">
+                @foreach (var a in alertes)
+                {
+                    var nom = a.Etudiant?.User?.Nom;
+                    var prenom = a.Etudiant?.User?.Prenom;
+                    var nomComplet = $"{nom} {prenom}".Trim();
+                    var initiale = Initial(nom, prenom);
+                    <li class="al-item">
+                        <span class="al-avatar" aria-hidden="true">@initiale</span>
+                        <div class="al-body">
+                            <p class="al-name">@nomComplet</p>
+                            <p class="al-meta">
+                                @if (!string.IsNullOrWhiteSpace(a.Etudiant?.Matricule))
+                                {
+                                    <text>@a.Etudiant.Matricule · </text>
+                                }
+                                @if (a.AnneeAcademique != null)
+                                {
+                                    <text>@a.AnneeAcademique.Libelle · </text>
+                                }
+                                @a.DeclencheeLeUtc.ToLocalTime().ToString("dd MMM yyyy", ci)
+                            </p>
+                        </div>
+                        <span class="al-hours">@a.CumulHeuresAbsence.ToString("0.#") h</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 
-<div class="mb-3 flex gap-2 text-sm">
-    <a class="border rounded px-3 py-1" asp-action="ExportCsv" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter CSV</a>
-    <a class="border rounded px-3 py-1" asp-action="ExportExcel" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter Excel</a>
-    <a class="border rounded px-3 py-1" asp-action="ExportPdf" asp-route-anneeId="@Context.Request.Query["anneeId"]" asp-route-classeId="@Context.Request.Query["classeId"]" asp-route-matiereId="@Context.Request.Query["matiereId"]" asp-route-enseignantId="@Context.Request.Query["enseignantId"]" asp-route-etudiantId="@Context.Request.Query["etudiantId"]">Exporter PDF (imprimable)</a>
+    <!-- Panneau de filtres -->
+    <form method="get" class="filter-panel animate-in animate-in-2" role="search" aria-label="Filtrer les présences">
+        <div class="filter-panel-head">
+            <h2>
+                <i data-lucide="filter" aria-hidden="true"></i>
+                Filtres
+            </h2>
+        </div>
+
+        <div class="filter-grid">
+            <div class="filter-group">
+                <label for="f-annee">Année académique</label>
+                <div class="select-wrap">
+                    <select name="anneeId" id="f-annee" class="select">
+                        <option value="">Toutes les années</option>
+                        @foreach (var a in annees)
+                        {
+                            if (anneeFiltre == a.Id.ToString())
+                            {
+                                <option value="@a.Id" selected>@a.Libelle</option>
+                            }
+                            else
+                            {
+                                <option value="@a.Id">@a.Libelle</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="f-classe">Classe</label>
+                <div class="select-wrap">
+                    <select name="classeId" id="f-classe" class="select">
+                        <option value="">Toutes les classes</option>
+                        @foreach (var c in classes)
+                        {
+                            if (classeFiltre == c.Id.ToString())
+                            {
+                                <option value="@c.Id" selected>@c.Niveau?.Libelle — @c.Libelle</option>
+                            }
+                            else
+                            {
+                                <option value="@c.Id">@c.Niveau?.Libelle — @c.Libelle</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="f-matiere">Matière</label>
+                <div class="select-wrap">
+                    <select name="matiereId" id="f-matiere" class="select">
+                        <option value="">Toutes les matières</option>
+                        @foreach (var m in matieres)
+                        {
+                            if (matiereFiltre == m.Id.ToString())
+                            {
+                                <option value="@m.Id" selected>@m.Code — @m.Libelle</option>
+                            }
+                            else
+                            {
+                                <option value="@m.Id">@m.Code — @m.Libelle</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="f-enseignant">Enseignant</label>
+                <div class="select-wrap">
+                    <select name="enseignantId" id="f-enseignant" class="select">
+                        <option value="">Tous les enseignants</option>
+                        @foreach (var e in enseignants)
+                        {
+                            if (enseignantFiltre == e.Id.ToString())
+                            {
+                                <option value="@e.Id" selected>@e.User?.Nom @e.User?.Prenom</option>
+                            }
+                            else
+                            {
+                                <option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label for="f-etudiant">Étudiant</label>
+                <div class="select-wrap">
+                    <select name="etudiantId" id="f-etudiant" class="select">
+                        <option value="">Tous les étudiants</option>
+                        @foreach (var e in etudiants)
+                        {
+                            if (etudiantFiltre == e.Id.ToString())
+                            {
+                                <option value="@e.Id" selected>@e.User?.Nom @e.User?.Prenom</option>
+                            }
+                            else
+                            {
+                                <option value="@e.Id">@e.User?.Nom @e.User?.Prenom</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-panel-actions">
+            <button class="btn btn-primary btn-sm" type="submit">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+                Filtrer
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn-ghost btn-sm" asp-action="Suivi">
+                    <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                    Réinitialiser
+                </a>
+            }
+            <span class="fpa-spacer" aria-hidden="true"></span>
+            <span class="text-muted" style="font-size:0.75rem; align-self:center;">
+                @total résultat@(total > 1 ? "s" : "")
+            </span>
+        </div>
+    </form>
+
+    <!-- Exports -->
+    <div class="export-group animate-in animate-in-3">
+        <a class="btn-export btn-export-csv"
+           asp-action="ExportCsv"
+           asp-route-anneeId="@anneeFiltre"
+           asp-route-classeId="@classeFiltre"
+           asp-route-matiereId="@matiereFiltre"
+           asp-route-enseignantId="@enseignantFiltre"
+           asp-route-etudiantId="@etudiantFiltre">
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            Exporter CSV
+        </a>
+        <a class="btn-export btn-export-excel"
+           asp-action="ExportExcel"
+           asp-route-anneeId="@anneeFiltre"
+           asp-route-classeId="@classeFiltre"
+           asp-route-matiereId="@matiereFiltre"
+           asp-route-enseignantId="@enseignantFiltre"
+           asp-route-etudiantId="@etudiantFiltre">
+            <i data-lucide="table-2" aria-hidden="true"></i>
+            Exporter Excel
+        </a>
+        <a class="btn-export btn-export-pdf"
+           asp-action="ExportPdf"
+           asp-route-anneeId="@anneeFiltre"
+           asp-route-classeId="@classeFiltre"
+           asp-route-matiereId="@matiereFiltre"
+           asp-route-enseignantId="@enseignantFiltre"
+           asp-route-etudiantId="@etudiantFiltre">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            Exporter PDF
+        </a>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container animate-in animate-in-4">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="clipboard-x"></i></span>
+                <p class="te-title">
+                    @if (hasFilters)
+                    {
+                        <text>Aucun résultat pour ces filtres</text>
+                    }
+                    else
+                    {
+                        <text>Aucune donnée de présence</text>
+                    }
+                </p>
+                <p class="te-text">
+                    @if (hasFilters)
+                    {
+                        <text>Essayez d'élargir vos critères de recherche.</text>
+                    }
+                    else
+                    {
+                        <text>Les feuilles de présence apparaîtront ici dès qu'elles seront remplies.</text>
+                    }
+                </p>
+                @if (hasFilters)
+                {
+                    <div class="te-actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Suivi">
+                            <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                            Réinitialiser les filtres
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Étudiant</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">H. présence</th>
+                            <th scope="col">H. absence</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.OrderByDescending(x => x.Seance?.DateSeance))
+                        {
+                            var nom = f.Etudiant?.User?.Nom;
+                            var prenom = f.Etudiant?.User?.Prenom;
+                            var nomComplet = $"{nom} {prenom}".Trim();
+                            var initiale = Initial(nom, prenom);
+
+                            <tr>
+                                <td>
+                                    @if (f.Seance?.DateSeance != null)
+                                    {
+                                        <div class="date-cell">
+                                            <span class="dc-jour">@f.Seance.DateSeance.ToString("ddd", ci)</span>
+                                            <span class="dc-date">@f.Seance.DateSeance.ToString("dd MMM yyyy", ci)</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-presence">
+                                            <span class="mcp-code">@f.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code</span>
+                                            <span class="mcp-label">@f.Seance.ProgrammeHebdomadaire.Programme.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (f.Etudiant?.User != null)
+                                    {
+                                        <div class="etudiant-cell">
+                                            <span class="etu-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="etu-info">
+                                                <p class="etu-nom">@nomComplet</p>
+                                                @if (!string.IsNullOrWhiteSpace(f.Etudiant.Matricule))
+                                                {
+                                                    <p class="etu-matricule">@f.Etudiant.Matricule</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="presence-badge @PresenceCss(f.Statut)">
+                                        <span class="pb-dot" aria-hidden="true"></span>
+                                        @PresenceLabel(f.Statut)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="cell-mono">@f.HeuresPresence.ToString("0.#") h</span>
+                                </td>
+                                <td>
+                                    @if (f.HeuresAbsence > 0)
+                                    {
+                                        <span class="cell-mono" style="color:#DC2626; font-weight:600;">
+                                            @f.HeuresAbsence.ToString("0.#") h
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    <a class="btn-table btn-table-muted"
+                                       asp-action="DetailsSeance"
+                                       asp-route-seanceId="@f.SeanceId"
+                                       aria-label="Voir le détail de la séance">
+                                        <i data-lucide="eye" aria-hidden="true"></i>
+                                        Détail
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
-
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Statut</th><th class="border px-2 py-1">H. présence</th><th class="border px-2 py-1">H. absence</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var f in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@f.Seance?.DateSeance</td>
-        <td class="border px-2 py-1">@f.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@f.Etudiant?.User?.Nom @f.Etudiant?.User?.Prenom</td>
-        <td class="border px-2 py-1">@f.Statut</td>
-        <td class="border px-2 py-1">@f.HeuresPresence</td>
-        <td class="border px-2 py-1">@f.HeuresAbsence</td>
-        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="DetailsSeance" asp-route-seanceId="@f.SeanceId">Détail séance</a></td>
-    </tr>
-}
-</tbody>
-</table>

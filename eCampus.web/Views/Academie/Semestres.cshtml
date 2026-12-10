@@ -1,6 +1,105 @@
 @model List<Semestre>
-@{ ViewData["Title"] = "Semestres"; var annees = (List<AnneeAcademique>)ViewBag.Annees; }
-<h1 class="text-xl font-semibold mb-3">Semestres</h1>
-<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateSemestre">Nouveau semestre</a></p>
-<table class="min-w-full border bg-white text-sm"><thead class="bg-slate-100"><tr><th class="border px-2 py-1">Année</th><th class="border px-2 py-1">Semestre</th></tr></thead>
-<tbody>@foreach(var s in Model){<tr><td class="border px-2 py-1">@s.AnneeAcademique?.Libelle</td><td class="border px-2 py-1">@s.Libelle</td></tr>}</tbody></table>
+@{
+    ViewData["Title"] = "Semestres";
+    ViewData["Breadcrumb"] = "Semestres";
+
+    var total = Model.Count;
+    var anneesDistinctes = Model
+        .Where(s => s.AnneeAcademique != null)
+        .Select(s => s.AnneeAcademique!.Libelle)
+        .Distinct()
+        .Count();
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Semestres</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun semestre enregistré pour le moment.</text>
+                }
+                else
+                {
+                    <text>
+                        @total semestre@(total > 1 ? "s" : "") au total
+                        @if (anneesDistinctes > 0)
+                        {
+                            <text> · répartis sur @anneesDistinctes année@(anneesDistinctes > 1 ? "s" : "")</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="CreateSemestre">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nouveau semestre
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="calendar-range"></i></span>
+                <p class="te-title">Aucun semestre</p>
+                <p class="te-text">
+                    Les semestres organisent les périodes d'enseignement de chaque année académique.
+                    Commencez par en créer un.
+                </p>
+                <div class="te-actions">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateSemestre">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer un semestre
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Année académique</th>
+                        <th scope="col">Semestre</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (s.AnneeAcademique != null)
+                                {
+                                    <span class="year-cell">
+                                        <span class="year-dot" aria-hidden="true"></span>
+                                        @s.AnneeAcademique.Libelle
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                }
+                            </td>
+                            <td>
+                                <strong style="color:var(--ec-structure); font-weight:600;">@s.Libelle</strong>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

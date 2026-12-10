@@ -1,69 +1,291 @@
 @model EntreeCahierTexte
 @{
-    ViewData["Title"] = "Entrée cahier de texte";
-    bool editable = Model.Statut == StatutEntreeCahier.EnPreparation || Model.Statut == StatutEntreeCahier.Retourne || Model.Statut == StatutEntreeCahier.NonRempli;
-}
-<h1 class="text-2xl font-semibold mb-2">Cahier de texte — séance</h1>
+    ViewData["Title"] = "Cahier de texte";
+    ViewData["Breadcrumb"] = "Cahier de texte";
 
-<div class="bg-white border rounded p-4 mb-4 text-sm">
-    <p><strong>Matière :</strong> @Model.CahierTexte?.Programme?.Matiere?.Code - @Model.CahierTexte?.Programme?.Matiere?.Libelle</p>
-    <p><strong>Niveau :</strong> @Model.CahierTexte?.Programme?.Niveau?.Libelle</p>
-    <p><strong>Date :</strong> @Model.Seance?.DateSeance @Model.Seance?.HeureDebut - @Model.Seance?.HeureFin</p>
-    <p><strong>Salle :</strong> @Model.Seance?.Salle</p>
-    <p><strong>Statut :</strong> @Model.Statut</p>
-    <p><strong>Auteur :</strong> @Model.AuteurEnseignant?.User?.Nom @Model.AuteurEnseignant?.User?.Prenom</p>
-</div>
+    bool editable = Model.Statut == StatutEntreeCahier.EnPreparation
+                 || Model.Statut == StatutEntreeCahier.Retourne
+                 || Model.Statut == StatutEntreeCahier.NonRempli;
 
-@if (Model.Decisions?.Any() == true)
-{
-    <div class="bg-amber-50 border border-amber-200 rounded p-4 mb-4">
-        <h2 class="font-semibold mb-2">Historique des décisions</h2>
-        <ul class="text-sm space-y-1">
-            @foreach (var d in Model.Decisions.OrderByDescending(x => x.DateDecisionUtc))
-            {
-                <li>
-                    <strong>@d.TypeDecision</strong> — @d.DateDecisionUtc.ToLocalTime() — @d.Auteur?.Nom @d.Auteur?.Prenom
-                    @if (!string.IsNullOrWhiteSpace(d.Commentaire)) { <div>Commentaire : @d.Commentaire</div> }
-                </li>
-            }
-        </ul>
-    </div>
-}
-
-<form asp-action="Enregistrer" method="post" class="bg-white border rounded p-4 space-y-3">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="id" value="@Model.Id" />
-
-    <div>
-        <label class="block font-medium">Contenu enseigné (obligatoire pour soumettre)</label>
-        <textarea name="contenuEnseigne" class="w-full border rounded px-2 py-2" rows="4" @(editable ? "" : "disabled")>@Model.ContenuEnseigne</textarea>
-    </div>
-    <div>
-        <label class="block font-medium">Activités réalisées</label>
-        <textarea name="activitesRealisees" class="w-full border rounded px-2 py-2" rows="3" @(editable ? "" : "disabled")>@Model.ActivitesRealisees</textarea>
-    </div>
-    <div>
-        <label class="block font-medium">Activités prévues</label>
-        <textarea name="activitesPrevues" class="w-full border rounded px-2 py-2" rows="3" @(editable ? "" : "disabled")>@Model.ActivitesPrevues</textarea>
-    </div>
-
-    @if (editable)
+    // Libellé + CSS du statut
+    string StatutCss(StatutEntreeCahier s) => s switch
     {
-        <div class="flex gap-2">
-            <button type="submit" class="rounded border px-4 py-2">Enregistrer le brouillon</button>
+        StatutEntreeCahier.NonRempli     => "cs-empty",
+        StatutEntreeCahier.EnPreparation => "cs-draft",
+        StatutEntreeCahier.Retourne      => "cs-draft",
+        StatutEntreeCahier.EnAttente     => "cs-submitted",
+        StatutEntreeCahier.Valide        => "cs-validated",
+        _ => "cs-empty"
+    };
+    string StatutLabel(StatutEntreeCahier s) => s switch
+    {
+        StatutEntreeCahier.NonRempli     => "Non rempli",
+        StatutEntreeCahier.EnPreparation => "En préparation",
+        StatutEntreeCahier.Retourne      => "Retourné",
+        StatutEntreeCahier.EnAttente     => "En attente",
+        StatutEntreeCahier.Valide        => "Validé",
+        _ => s.ToString()
+    };
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+    var dateSeance = Model.Seance?.DateSeance;
+    var heureDebut = Model.Seance?.HeureDebut;
+    var heureFin = Model.Seance?.HeureFin;
+}
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+    var dateSeance = Model.Seance?.DateSeance;
+    var heureDebut = Model.Seance?.HeureDebut;
+    var heureFin = Model.Seance?.HeureFin;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="MesSeances">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Mes séances
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Cahier de texte</h1>
+            <p>Renseignez le contenu enseigné et les activités de cette séance.</p>
+        </div>
+    </div>
+
+    <!-- Carte de contexte -->
+    <div class="context-card">
+        <div class="context-card-head">
+            <div class="context-card-title">
+                <span class="cct-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                <div class="cct-text">
+                    <p class="cct-code">
+                        @Model.CahierTexte?.Programme?.Matiere?.Code
+                        @if (Model.CahierTexte?.Programme?.Niveau != null)
+                        {
+                            <text> · @Model.CahierTexte.Programme.Niveau.Libelle</text>
+                        }
+                    </p>
+                    <p class="cct-label">@Model.CahierTexte?.Programme?.Matiere?.Libelle</p>
+                </div>
+            </div>
+            <span class="cahier-status @StatutCss(Model.Statut)">
+                <span class="cs-dot" aria-hidden="true"></span>
+                @StatutLabel(Model.Statut)
+            </span>
+        </div>
+
+        <div class="context-grid">
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="calendar"></i></span>
+                <span>
+                    <span class="ci-label">Date :</span>
+                    <span class="ci-value">
+                        @if (dateSeance.HasValue)
+                        {
+                            @dateSeance.Value.ToString("dd MMM yyyy", ci)
+                        }
+                        else
+                        {
+                            <text>—</text>
+                        }
+                    </span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
+                <span>
+                    <span class="ci-label">Horaire :</span>
+                    <span class="ci-value">
+                        @if (heureDebut.HasValue && heureFin.HasValue)
+                        {
+                            @heureDebut.Value.ToString(@"hh\:mm")
+                            <text> → </text>
+                            @heureFin.Value.ToString(@"hh\:mm")
+                        }
+                        else
+                        {
+                            <text>—</text>
+                        }
+                    </span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+                <span>
+                    <span class="ci-label">Salle :</span>
+                    <span class="ci-value">@(string.IsNullOrWhiteSpace(Model.Seance?.Salle) ? "—" : Model.Seance!.Salle)</span>
+                </span>
+            </div>
+
+            <div class="context-item">
+                <span class="ci-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                <span>
+                    <span class="ci-label">Auteur :</span>
+                    <span class="ci-value">
+                        @Model.AuteurEnseignant?.User?.Nom @Model.AuteurEnseignant?.User?.Prenom
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique des décisions -->
+    @if (Model.Decisions?.Any() == true)
+    {
+        <div class="history-panel">
+            <div class="history-panel-head">
+                <h2>
+                    <i data-lucide="history" aria-hidden="true"></i>
+                    Historique des décisions
+                </h2>
+                <span class="hp-count">@Model.Decisions.Count</span>
+            </div>
+            <ul class="history-list">
+                @foreach (var d in Model.Decisions.OrderByDescending(x => x.DateDecisionUtc))
+                {
+                    <li class="history-item">
+                        <div class="hi-head">
+                            <span class="hi-type">@d.TypeDecision</span>
+                            <span class="hi-date">@d.DateDecisionUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm", ci)</span>
+                        </div>
+                        <p class="hi-author">
+                            Par <strong>@d.Auteur?.Nom @d.Auteur?.Prenom</strong>
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(d.Commentaire))
+                        {
+                            <p class="hi-comment">@d.Commentaire</p>
+                        }
+                    </li>
+                }
+            </ul>
         </div>
     }
-</form>
 
-@if (editable)
-{
-    <form asp-action="Soumettre" method="post" class="mt-3">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="id" value="@Model.Id" />
-        <button type="submit" class="rounded bg-slate-900 text-white px-4 py-2">Soumettre au responsable pédagogique</button>
-    </form>
-}
-else
-{
-    <p class="mt-3 text-slate-600">Cette entrée n'est plus modifiable (statut: @Model.Statut).</p>
+    <!-- Info banner si non éditable -->
+    @if (!editable)
+    {
+        <div class="info-banner" role="note" style="margin-bottom:1rem;">
+            <span class="ib-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+            <div>
+                <p class="ib-title">Entrée non modifiable</p>
+                <p class="ib-text">
+                    Cette entrée est au statut <strong>@StatutLabel(Model.Statut)</strong>.
+                    Vous ne pouvez plus la modifier. Contactez le responsable pédagogique si nécessaire.
+                </p>
+            </div>
+        </div>
+    }
+
+    <!-- Formulaire d'édition -->
+    <div class="form-card" style="max-width:56rem;">
+        <form asp-action="Enregistrer" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <!-- Contenu enseigné -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="contenuEnseigne">Contenu enseigné</label>
+                    <span class="label-hint">requis pour soumettre</span>
+                </div>
+                <textarea name="contenuEnseigne" id="contenuEnseigne" class="textarea"
+                          rows="5"
+                          maxlength="2000"
+                          placeholder="Décrivez le contenu effectivement enseigné lors de cette séance…"
+                          @(editable ? "" : "disabled")>@Model.ContenuEnseigne</textarea>
+                <div class="char-counter" data-for="contenuEnseigne">
+                    <span class="cc-current">0</span> / 2000 caractères
+                </div>
+            </div>
+
+            <!-- Activités réalisées -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="activitesRealisees">Activités réalisées</label>
+                    <span class="label-hint">optionnel</span>
+                </div>
+                <textarea name="activitesRealisees" id="activitesRealisees" class="textarea"
+                          rows="3"
+                          maxlength="1000"
+                          placeholder="Exercices, travaux dirigés, évaluations…"
+                          @(editable ? "" : "disabled")>@Model.ActivitesRealisees</textarea>
+                <div class="char-counter" data-for="activitesRealisees">
+                    <span class="cc-current">0</span> / 1000 caractères
+                </div>
+            </div>
+
+            <!-- Activités prévues -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="activitesPrevues">Activités prévues</label>
+                    <span class="label-hint">optionnel</span>
+                </div>
+                <textarea name="activitesPrevues" id="activitesPrevues" class="textarea"
+                          rows="3"
+                          maxlength="1000"
+                          placeholder="Ce qui est prévu pour la prochaine séance…"
+                          @(editable ? "" : "disabled")>@Model.ActivitesPrevues</textarea>
+                <div class="char-counter" data-for="activitesPrevues">
+                    <span class="cc-current">0</span> / 1000 caractères
+                </div>
+            </div>
+
+            <!-- Actions -->
+            @if (editable)
+            {
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-ghost">
+                        <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
+                        Enregistrer le brouillon
+                    </button>
+                </div>
+            }
+        </form>
+    </div>
+
+    <!-- Formulaire de soumission (séparé) -->
+    @if (editable)
+    {
+        <form asp-action="Soumettre" method="post" style="margin-top:1rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-primary">
+                <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
+                Soumettre au responsable pédagogique
+            </button>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Char counters
+            document.querySelectorAll('.char-counter').forEach(function (counter) {
+                var targetId = counter.getAttribute('data-for');
+                var textarea = document.getElementById(targetId);
+                if (!textarea) return;
+                var current = counter.querySelector('.cc-current');
+                var max = parseInt(textarea.getAttribute('maxlength') || '0', 10);
+
+                function update() {
+                    var len = textarea.value.length;
+                    if (current) current.textContent = len;
+                    counter.classList.remove('near-limit', 'over-limit');
+                    if (max > 0) {
+                        if (len > max * 0.9) counter.classList.add('over-limit');
+                        else if (len > max * 0.75) counter.classList.add('near-limit');
+                    }
+                }
+                textarea.addEventListener('input', update);
+                update();
+            });
+        });
+    </script>
 }

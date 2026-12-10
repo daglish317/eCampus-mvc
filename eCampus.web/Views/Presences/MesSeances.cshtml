@@ -1,18 +1,152 @@
 @model List<eCampus.web.Models.Seance>
-@{ ViewData["Title"] = "Mes séances (présence)"; }
-<h1 class="text-2xl font-semibold mb-4">Mes séances — prise de présence</h1>
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Date</th><th class="border px-2 py-1">Horaire</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Salle</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var s in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@s.DateSeance</td>
-        <td class="border px-2 py-1">@s.HeureDebut - @s.HeureFin</td>
-        <td class="border px-2 py-1">@s.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@s.Salle</td>
-        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="Feuille" asp-route-seanceId="@s.Id">Feuille de présence</a></td>
-    </tr>
+@{
+    ViewData["Title"] = "Mes séances (présence)";
+    ViewData["Breadcrumb"] = "Mes séances";
+
+    var total = Model.Count;
+    var aujourdhui = DateOnly.FromDateTime(DateTime.Today);
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    var aRemplir = Model.Count(s => s.DateSeance <= aujourdhui);
 }
-</tbody>
-</table>
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-controller="Home" asp-action="Dashboard">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Tableau de bord
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Mes séances — prise de présence</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune séance publiée pour le moment.</text>
+                }
+                else
+                {
+                    <text>
+                        @total séance@(total > 1 ? "s" : "") publiée@(total > 1 ? "s" : "")
+                        @if (aRemplir > 0)
+                        {
+                            <text> · @aRemplir à faire l'appel</text>
+                        }
+                    </text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="clipboard-check"></i></span>
+                <p class="te-title">Aucune séance</p>
+                <p class="te-text">
+                    Les séances publiées par le responsable pédagogique apparaîtront ici.
+                    Vous pourrez alors faire l'appel pour chaque séance.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Horaire</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Salle</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            var estPasse = s.DateSeance <= aujourdhui;
+                            var estAujourdHui = s.DateSeance == aujourdhui;
+
+                            <tr>
+                                <td>
+                                    <div class="date-cell">
+                                        <span class="dc-jour">@s.DateSeance.ToString("ddd", ci)</span>
+                                        <span class="dc-date">
+                                            @s.DateSeance.ToString("dd MMM yyyy", ci)
+                                        </span>
+                                        @if (estAujourdHui)
+                                        {
+                                            <span class="seance-tag tag-today">
+                                                <span class="st-dot" aria-hidden="true"></span>
+                                                Aujourd'hui
+                                            </span>
+                                        }
+                                        else if (!estPasse)
+                                        {
+                                            <span class="seance-tag tag-future">À venir</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="horaire-badge">
+                                        @s.HeureDebut.ToString(@"hh\:mm")
+                                        <span class="hb-sep">→</span>
+                                        @s.HeureFin.ToString(@"hh\:mm")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (s.ProgrammeHebdomadaire?.Programme?.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-cahier">
+                                            <span class="mcc-code">@s.ProgrammeHebdomadaire.Programme.Matiere.Code</span>
+                                            <span class="mcc-label">@s.ProgrammeHebdomadaire.Programme.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(s.Salle))
+                                    {
+                                        <span class="badge badge-neutral">@s.Salle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    @if (estPasse)
+                                    {
+                                        <a class="btn-table btn-table-accent"
+                                           asp-action="Feuille"
+                                           asp-route-seanceId="@s.Id"
+                                           aria-label="Faire l'appel pour la séance du @s.DateSeance.ToString("dd MMM yyyy", ci)">
+                                            <i data-lucide="clipboard-check" aria-hidden="true"></i>
+                                            Feuille de présence
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-neutral" title="La séance n'a pas encore eu lieu">
+                                            <i data-lucide="clock" style="width:0.6875rem; height:0.6875rem;" aria-hidden="true"></i>
+                                            À venir
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

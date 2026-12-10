@@ -1,3 +1,17 @@
 ﻿@{
-    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var dashboardActions = new[] { "AdminDashboard", "ResponsableDashboard", "EnseignantDashboard", "EtudiantDashboard", "Dashboard" };
+    var dashboardControllers = new[] { "AdminUsers", "Academie", "CahierTexte", "Presences", "Babillard" };
+
+    if ((controller == "Home" && dashboardActions.Contains(action))
+        || dashboardControllers.Contains(controller))
+    {
+        Layout = "_DashboardLayout";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
 }

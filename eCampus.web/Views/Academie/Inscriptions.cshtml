@@ -1,44 +1,271 @@
 @model List<Inscription>
 @{
     ViewData["Title"] = "Inscriptions";
-    var annees = (List<AnneeAcademique>)ViewBag.Annees;
-    var classes = (List<Classe>)ViewBag.Classes;
-    var etudiants = (List<Etudiant>)ViewBag.Etudiants;
-}
-<h1 class="text-xl font-semibold mb-3">Inscriptions des étudiants</h1>
+    ViewData["Breadcrumb"] = "Inscriptions";
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold mb-2">Inscrire un étudiant</h2>
-    <form asp-action="Inscrire" method="post" class="grid gap-2 md:grid-cols-2">
-        @Html.AntiForgeryToken()
-        <select name="etudiantId" class="border rounded px-2 py-1" required>
-            <option value="">Étudiant...</option>
-            @foreach (var e in etudiants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom (@e.Matricule)</option> }
-        </select>
-        <select name="classeId" class="border rounded px-2 py-1" required>
-            <option value="">Classe...</option>
-            @foreach (var c in classes){ <option value="@c.Id">@c.Niveau?.Libelle - @c.Libelle</option> }
-        </select>
-        <select name="anneeId" class="border rounded px-2 py-1" required>
-            <option value="">Année académique...</option>
-            @foreach (var a in annees){ <option value="@a.Id">@a.Libelle</option> }
-        </select>
-        <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Inscrire</button>
-    </form>
+    var annees    = (List<AnneeAcademique>?)ViewBag.Annees ?? new List<AnneeAcademique>();
+    var classes   = (List<Classe>?)ViewBag.Classes ?? new List<Classe>();
+    var etudiants = (List<Etudiant>?)ViewBag.Etudiants ?? new List<Etudiant>();
+
+    var total = Model.Count;
+    var canCreate = etudiants.Count > 0 && classes.Count > 0 && annees.Count > 0;
+
+    // Année académique active (pré-sélection)
+    var anneeActive = annees.FirstOrDefault(a => a.EstActive);
+
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
+    }
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Inscriptions des étudiants</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune inscription enregistrée.</text>
+                }
+                else
+                {
+                    <text>@total inscription@(total > 1 ? "s" : "") au total.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Panneau de création -->
+    @if (!canCreate)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Impossible d'inscrire un étudiant.</strong>
+                Vous devez d'abord avoir au moins un étudiant, une classe et une année académique.
+            </div>
+        </div>
+    }
+    else
+    {
+        <details class="create-panel" id="create-panel">
+            <summary>
+                <span class="cp-icon" aria-hidden="true"><i data-lucide="user-plus"></i></span>
+                Inscrire un étudiant
+                <span class="cp-count">Étudiant + Classe + Année</span>
+            </summary>
+            <div class="create-panel-body">
+                <form asp-action="Inscrire" method="post" class="form-stack">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewContext.HttpContext.Request.Method == "POST")
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <div class="create-grid">
+                        <!-- Étudiant -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-etudiant">Étudiant</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="etudiantId" id="create-etudiant" class="select" required>
+                                    <option value="">— Choisir un étudiant —</option>
+                                    @foreach (var e in etudiants)
+                                    {
+                                        <option value="@e.Id">
+                                            @e.User?.Nom @e.User?.Prenom (@e.Matricule)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Classe -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-classe">Classe</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="classeId" id="create-classe" class="select" required>
+                                    <option value="">— Choisir une classe —</option>
+                                    @foreach (var c in classes)
+                                    {
+                                        <option value="@c.Id">@c.Niveau?.Libelle — @c.Libelle</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Année -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-annee">Année académique</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="anneeId" id="create-annee" class="select" required>
+                                    <option value="">— Choisir une année —</option>
+                                    @foreach (var a in annees)
+                                    {
+                                        if (anneeActive != null && a.Id == anneeActive.Id)
+                                        {
+                                            <option value="@a.Id" selected>@a.Libelle (active)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@a.Id">@a.Libelle</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">
+                            <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Inscrire l'étudiant
+                        </button>
+                        <button type="button" class="btn btn-ghost"
+                                onclick="document.getElementById('create-panel').removeAttribute('open');">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    }
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="user-check"></i></span>
+                <p class="te-title">Aucune inscription</p>
+                <p class="te-text">
+                    Les inscriptions relient un étudiant à une classe pour une année académique donnée.
+                </p>
+                @if (canCreate)
+                {
+                    <div class="te-actions">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="document.getElementById('create-panel').setAttribute('open',''); document.getElementById('create-panel').scrollIntoView({behavior:'smooth'});">
+                            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Inscrire un étudiant
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Étudiant</th>
+                            <th scope="col">Classe</th>
+                            <th scope="col">Niveau</th>
+                            <th scope="col">Année</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model)
+                        {
+                            var nom = i.Etudiant?.User?.Nom;
+                            var prenom = i.Etudiant?.User?.Prenom;
+                            var nomComplet = $"{nom} {prenom}".Trim();
+                            var initiale = Initial(nom, prenom);
+
+                            <tr>
+                                <td>
+                                    @if (i.Etudiant?.User != null)
+                                    {
+                                        <div class="etudiant-cell">
+                                            <span class="etu-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="etu-info">
+                                                <p class="etu-nom">@nomComplet</p>
+                                                @if (!string.IsNullOrWhiteSpace(i.Etudiant.Matricule))
+                                                {
+                                                    <p class="etu-matricule">@i.Etudiant.Matricule</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (i.Classe != null)
+                                    {
+                                        <span class="badge badge-cyan">@i.Classe.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (i.Classe?.Niveau != null)
+                                    {
+                                        <span style="font-size:0.875rem; color:var(--ec-text-secondary);">
+                                            @i.Classe.Niveau.Libelle
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (i.AnneeAcademique != null)
+                                    {
+                                        <span class="badge badge-neutral">@i.AnneeAcademique.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
 
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Étudiant</th><th class="border px-2 py-1">Matricule</th><th class="border px-2 py-1">Classe</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Année</th></tr></thead>
-<tbody>
-@foreach (var i in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@i.Etudiant?.User?.Nom @i.Etudiant?.User?.Prenom</td>
-        <td class="border px-2 py-1">@i.Etudiant?.Matricule</td>
-        <td class="border px-2 py-1">@i.Classe?.Libelle</td>
-        <td class="border px-2 py-1">@i.Classe?.Niveau?.Libelle</td>
-        <td class="border px-2 py-1">@i.AnneeAcademique?.Libelle</td>
-    </tr>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-open si erreur POST
+            var hasError = document.querySelector('.create-panel-body .alert-error');
+            if (hasError) {
+                var panel = document.getElementById('create-panel');
+                if (panel) panel.setAttribute('open', '');
+            }
+        });
+    </script>
 }
-</tbody>
-</table>

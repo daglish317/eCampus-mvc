@@ -1,9 +1,98 @@
-@{ ViewData["Title"] = "Créer une matière"; }
-<h1 class="text-xl font-semibold mb-3">Créer une matière</h1>
-<form asp-action="CreateMatiere" method="post" class="max-w-md space-y-3 bg-white border p-4 rounded">
-@Html.AntiForgeryToken()
-<div asp-validation-summary="ModelOnly" class="text-red-700"></div>
-<div><label class="block">Code</label><input name="code" class="w-full border rounded px-2 py-1" required /></div>
-<div><label class="block">Libellé</label><input name="libelle" class="w-full border rounded px-2 py-1" required /></div>
-<button class="rounded bg-slate-900 text-white px-4 py-2" type="submit">Créer</button>
-</form>
+@{
+    ViewData["Title"] = "Créer une matière";
+    ViewData["Breadcrumb"] = "Créer une matière";
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Matieres">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Matières
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer une matière</h1>
+            <p>Ajoutez une nouvelle discipline au catalogue des matières.</p>
+        </div>
+    </div>
+
+    <!-- Carte formulaire -->
+    <div class="form-card">
+        <form asp-action="CreateMatiere" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-error" role="alert">
+                    <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <!-- Code -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="code">Code</label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <input name="code" id="code" class="input"
+                       placeholder="ex. MATH, FR, INFO"
+                       required autofocus maxlength="10"
+                       style="text-transform:uppercase;" />
+                <span class="form-help">
+                    Code court et unique (2 à 10 caractères, en majuscules de préférence).
+                </span>
+                <div class="code-preview" id="code-preview" style="display:none;">
+                    <span class="cp-label">Aperçu :</span>
+                    <span class="code-badge" id="code-preview-value">—</span>
+                </div>
+            </div>
+
+            <!-- Libellé -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="libelle">Libellé</label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <input name="libelle" id="libelle" class="input"
+                       placeholder="ex. Mathématiques, Français, Informatique"
+                       required maxlength="100" />
+                <span class="form-help">Le nom complet de la matière tel qu'il apparaîtra dans l'application.</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                    Créer la matière
+                </button>
+                <a class="btn btn-ghost" asp-action="Matieres">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var codeInput = document.getElementById('code');
+            var preview = document.getElementById('code-preview');
+            var previewValue = document.getElementById('code-preview-value');
+
+            if (!codeInput || !preview || !previewValue) return;
+
+            codeInput.addEventListener('input', function () {
+                var v = codeInput.value.trim();
+                if (v.length === 0) {
+                    preview.style.display = 'none';
+                } else {
+                    preview.style.display = 'inline-flex';
+                    previewValue.textContent = v.toUpperCase();
+                }
+            });
+        });
+    </script>
+}

@@ -1,21 +1,191 @@
 @model List<EntreeCahierTexte>
 @{
     ViewData["Title"] = "Validation des cahiers";
+    ViewData["Breadcrumb"] = "Validation des cahiers";
+
+    var total = Model.Count;
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+    var now = DateTime.UtcNow;
+
+    string DepositAge(DateTime? soumisLe)
+    {
+        if (!soumisLe.HasValue) return "";
+        var diff = now - soumisLe.Value;
+        if (diff.TotalMinutes < 60)
+            return $"il y a {(int)diff.TotalMinutes} min";
+        if (diff.TotalHours < 24)
+            return $"il y a {(int)diff.TotalHours} h";
+        if (diff.TotalDays < 2)
+            return "hier";
+        return $"il y a {(int)diff.TotalDays} jours";
+    }
+    string DepositAgeClass(DateTime? soumisLe)
+    {
+        if (!soumisLe.HasValue) return "";
+        var diff = now - soumisLe.Value;
+        if (diff.TotalDays >= 7) return "overdue";
+        if (diff.TotalDays >= 3) return "urgent";
+        return "";
+    }
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
+    }
 }
-<h1 class="text-2xl font-semibold mb-4">Cahiers en attente de validation</h1>
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Soumis le</th><th class="border px-2 py-1">Matière</th><th class="border px-2 py-1">Niveau</th><th class="border px-2 py-1">Séance</th><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1"></th></tr></thead>
-<tbody>
-@foreach (var e in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@e.SoumisLeUtc?.ToLocalTime()</td>
-        <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@e.Seance?.ProgrammeHebdomadaire?.Programme?.Niveau?.Libelle</td>
-        <td class="border px-2 py-1">@e.Seance?.DateSeance @e.Seance?.HeureDebut-@e.Seance?.HeureFin</td>
-        <td class="border px-2 py-1">@e.AuteurEnseignant?.User?.Nom @e.AuteurEnseignant?.User?.Prenom</td>
-        <td class="border px-2 py-1"><a class="text-blue-700 underline" asp-action="Details" asp-route-id="@e.Id">Ouvrir</a></td>
-    </tr>
-}
-</tbody>
-</table>
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-controller="Home" asp-action="Dashboard">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Tableau de bord
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Validation des cahiers</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun cahier en attente de validation. Tout est à jour ✨</text>
+                }
+                else
+                {
+                    <text>
+                        @total cahier@(total > 1 ? "s" : "") en attente de validation.
+                        Pensez à traiter les plus anciens en priorité.
+                    </text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                <p class="te-title">Aucun cahier en attente</p>
+                <p class="te-text">
+                    Tous les cahiers de texte soumis ont été traités. Revenez plus tard
+                    pour valider les prochains dépôts des enseignants.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Soumis le</th>
+                            <th scope="col">Matière</th>
+                            <th scope="col">Niveau</th>
+                            <th scope="col">Séance</th>
+                            <th scope="col">Enseignant</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in Model.OrderBy(x => x.SoumisLeUtc))
+                        {
+                            var nom = e.AuteurEnseignant?.User?.Nom;
+                            var prenom = e.AuteurEnseignant?.User?.Prenom;
+                            var nomComplet = $"{nom} {prenom}".Trim();
+                            var initiale = Initial(nom, prenom);
+                            var age = DepositAge(e.SoumisLeUtc);
+                            var ageClass = DepositAgeClass(e.SoumisLeUtc);
+
+                            <tr>
+                                <td>
+                                    @if (e.SoumisLeUtc.HasValue)
+                                    {
+                                        <div class="date-cell">
+                                            <span class="dc-jour">@e.SoumisLeUtc.Value.ToLocalTime().ToString("ddd", ci)</span>
+                                            <span class="dc-date">@e.SoumisLeUtc.Value.ToLocalTime().ToString("dd MMM yyyy", ci)</span>
+                                            <span class="deposit-age @ageClass" title="Déposé le @e.SoumisLeUtc.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm", ci)">
+                                                <span class="da-dot" aria-hidden="true"></span>
+                                                @age
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (e.Seance?.ProgrammeHebdomadaire?.Programme?.Matiere != null)
+                                    {
+                                        <div class="matiere-cell-cahier">
+                                            <span class="mcc-code">@e.Seance.ProgrammeHebdomadaire.Programme.Matiere.Code</span>
+                                            <span class="mcc-label">@e.Seance.ProgrammeHebdomadaire.Programme.Matiere.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (e.Seance?.ProgrammeHebdomadaire?.Programme?.Niveau != null)
+                                    {
+                                        <span class="badge badge-cyan">@e.Seance.ProgrammeHebdomadaire.Programme.Niveau.Libelle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="seance-cell">
+                                        @if (e.Seance?.DateSeance != null)
+                                        {
+                                            <span class="sc-date">@e.Seance.DateSeance.ToString("dd MMM yyyy", ci)</span>
+                                        }
+                                        @if (e.Seance?.HeureDebut != null && e.Seance?.HeureFin != null)
+                                        {
+                                            <span class="horaire-badge">
+                                                @e.Seance.HeureDebut.ToString(@"hh\:mm")
+                                                <span class="hb-sep">→</span>
+                                                @e.Seance.HeureFin.ToString(@"hh\:mm")
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (e.AuteurEnseignant?.User != null)
+                                    {
+                                        <div class="enseignant-cell">
+                                            <span class="ec-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="ec-info">
+                                                <p class="ec-nom">@nomComplet</p>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    <a class="btn-table btn-table-accent"
+                                       asp-action="Details"
+                                       asp-route-id="@e.Id"
+                                       aria-label="Ouvrir le cahier de @nomComplet pour validation">
+                                        <i data-lucide="eye" aria-hidden="true"></i>
+                                        Ouvrir
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,5 +1,89 @@
 @{
     ViewData["Title"] = "Aucun rôle";
+    Layout = null;
+
+    var userName = User.Identity?.Name ?? "—";
 }
-<h1 class="text-2xl font-semibold mb-2">Aucun rôle attribué</h1>
-<p>Votre compte est authentifié mais aucun rôle ne lui est attribué. Contactez l'administrateur système.</p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2528" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] — eCampus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+
+    <main class="error-page">
+        <div class="error-card animate-in">
+
+            <!-- Illustration -->
+            <div class="error-illustration tone-cyan" aria-hidden="true">
+                <i data-lucide="user-x"></i>
+            </div>
+
+            <!-- Titre -->
+            <h1 class="error-title">Aucun rôle attribué</h1>
+            <p class="error-text">
+                Votre compte a bien été authentifié, mais aucun rôle ne lui est actuellement attribué.
+                L'accès aux modules de la plateforme nécessite l'attribution d'un rôle par un administrateur.
+            </p>
+
+            <!-- Compte concerné -->
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="account-badge" role="status">
+                    <span class="ab-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                    <span class="ab-label">Compte connecté :</span>
+                    <span class="ab-value">@userName</span>
+                </div>
+            }
+
+            <!-- Suggestions -->
+            <ul class="error-tips" aria-label="Que faire maintenant ?">
+                <li>Contactez l'administrateur système pour demander l'attribution d'un rôle.</li>
+                <li>Indiquez-lui l'adresse e-mail associée à votre compte pour accélérer le traitement.</li>
+                <li>Une fois le rôle attribué, reconnectez-vous pour accéder à votre espace.</li>
+            </ul>
+
+            <!-- Actions -->
+            <div class="error-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary">
+                            <i data-lucide="log-out" class="h-4 w-4" aria-hidden="true"></i>
+                            Se déconnecter
+                        </button>
+                    </form>
+                }
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">
+                    <i data-lucide="home" class="h-4 w-4" aria-hidden="true"></i>
+                    Retour à l'accueil
+                </a>
+            </div>
+
+            <!-- Footer -->
+            <p class="error-footer">
+                <span class="err-code">Compte sans rôle</span>
+                <span aria-hidden="true">·</span>
+                <span>© @DateTime.Now.Year eCampus</span>
+            </p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons({ attrs: { stroke: 'currentColor', 'stroke-width': 1.75 } });
+            }
+        });
+    </script>
+</body>
+</html>

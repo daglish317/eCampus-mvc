@@ -1,7 +1,89 @@
 @model List<Niveau>
-@{ ViewData["Title"] = "Niveaux"; }
-<h1 class="text-xl font-semibold mb-3">Niveaux</h1>
-<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateNiveau">Nouveau niveau</a></p>
-<ul class="bg-white border rounded divide-y">
-@foreach(var n in Model){ <li class="px-3 py-2">@n.Libelle</li> }
-</ul>
+@{
+    ViewData["Title"] = "Niveaux";
+    ViewData["Breadcrumb"] = "Niveaux";
+    var total = Model.Count;
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Niveaux</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucun niveau enregistré pour le moment.</text>
+                }
+                else
+                {
+                    <text>@total niveau@(total > 1 ? "x" : "") au total.</text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="CreateNiveau">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nouveau niveau
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="layers"></i></span>
+                <p class="te-title">Aucun niveau</p>
+                <p class="te-text">
+                    Les niveaux définissent les paliers d'études (ex. 6ème, 5ème, Terminale, L1, M1).
+                    Commencez par en créer un.
+                </p>
+                <div class="te-actions">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateNiveau">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer un niveau
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width:4rem;">#</th>
+                        <th scope="col">Libellé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var index = 1;
+                    }
+                    @foreach (var n in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="level-badge" aria-label="Niveau @index">@index.ToString("00")</span>
+                            </td>
+                            <td>
+                                <div class="level-cell">
+                                    <span class="lc-label">@n.Libelle</span>
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

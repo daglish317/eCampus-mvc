@@ -1,56 +1,307 @@
 @model List<AffectationEnseignant>
 @{
     ViewData["Title"] = "Affectations enseignants";
-    var programmes = (List<Programme>)ViewBag.Programmes;
-    var enseignants = (List<Enseignant>)ViewBag.Enseignants;
-}
-<h1 class="text-xl font-semibold mb-3">Affectations enseignants aux programmes</h1>
+    ViewData["Breadcrumb"] = "Affectations";
 
-<div class="bg-white border rounded p-4 mb-4">
-    <h2 class="font-semibold mb-2">Affecter un enseignant</h2>
-    <form asp-action="Affecter" method="post" class="grid gap-2 md:grid-cols-2">
-        @Html.AntiForgeryToken()
-        <select name="enseignantId" class="border rounded px-2 py-1" required>
-            <option value="">Enseignant...</option>
-            @foreach (var e in enseignants){ <option value="@e.Id">@e.User?.Nom @e.User?.Prenom (@e.User?.Email)</option> }
-        </select>
-        <select name="programmeId" class="border rounded px-2 py-1" required>
-            <option value="">Programme...</option>
-            @foreach (var p in programmes){ <option value="@p.Id">@p.AnneeAcademique?.Libelle - @p.Niveau?.Libelle - @p.Matiere?.Code</option> }
-        </select>
-        <div>
-            <label class="block text-sm">Date de début</label>
-            <input type="date" name="dateDebut" class="border rounded px-2 py-1 w-full" required />
+    var programmes  = (List<Programme>?)ViewBag.Programmes ?? new List<Programme>();
+    var enseignants = (List<Enseignant>?)ViewBag.Enseignants ?? new List<Enseignant>();
+
+    var total = Model.Count;
+    var actives = Model.Count(a => a.DateFin == null);
+    var cloturees = total - actives;
+
+    var canCreate = programmes.Count > 0 && enseignants.Count > 0;
+
+    var ci = new System.Globalization.CultureInfo("fr-FR");
+
+    string Initial(string? nom, string? prenom)
+    {
+        var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
+                (!string.IsNullOrWhiteSpace(nom) ? nom!.Trim()[0] : '?');
+        return n.ToString().ToUpperInvariant();
+    }
+}
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Affectations enseignants</h1>
+            <p>
+                @if (total == 0)
+                {
+                    <text>Aucune affectation enregistrée.</text>
+                }
+                else
+                {
+                    <text>
+                        @total affectation@(total > 1 ? "s" : "")
+                        · @actives active@actives > 1 ? "s" : ""
+                        @if (cloturees > 0)
+                        {
+                            <text> · @cloturees clôturée@cloturees > 1 ? "s" : ""</text>
+                        }
+                    </text>
+                }
+            </p>
         </div>
-        <div class="flex items-end">
-            <button class="rounded bg-slate-900 text-white px-3 py-2" type="submit">Affecter</button>
+    </div>
+
+    <!-- Panneau de création -->
+    @if (!canCreate)
+    {
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Impossible d'affecter un enseignant.</strong>
+                Vous devez d'abord avoir au moins un enseignant et un programme.
+            </div>
         </div>
-    </form>
+    }
+    else
+    {
+        <details class="create-panel" id="create-panel">
+            <summary>
+                <span class="cp-icon" aria-hidden="true"><i data-lucide="user-check"></i></span>
+                Affecter un enseignant
+                <span class="cp-count">Enseignant + Programme + Date</span>
+            </summary>
+            <div class="create-panel-body">
+                <form asp-action="Affecter" method="post" class="form-stack">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid && ViewContext.HttpContext.Request.Method == "POST")
+                    {
+                        <div class="alert alert-error" role="alert">
+                            <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <div class="create-grid">
+                        <!-- Enseignant -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-enseignant">Enseignant</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="enseignantId" id="create-enseignant" class="select" required>
+                                    <option value="">— Choisir un enseignant —</option>
+                                    @foreach (var e in enseignants)
+                                    {
+                                        <option value="@e.Id">
+                                            @e.User?.Nom @e.User?.Prenom (@e.User?.Email)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Programme -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-programme">Programme</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="programmeId" id="create-programme" class="select" required>
+                                    <option value="">— Choisir un programme —</option>
+                                    @foreach (var p in programmes)
+                                    {
+                                        <option value="@p.Id">
+                                            @p.AnneeAcademique?.Libelle — @p.Niveau?.Libelle — @p.Matiere?.Code
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date début -->
+                        <div class="form-group">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-date-debut">Date de début</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <input type="date" name="dateDebut" id="create-date-debut" class="input" required />
+                        </div>
+                    </div>
+
+                    <!-- Hint clôture -->
+                    <div class="closure-hint">
+                        <span class="ch-icon" aria-hidden="true"><i data-lucide="info"></i></span>
+                        <p class="ch-text">
+                            <strong>Clôture :</strong> une affectation reste active jusqu'à ce qu'une date de fin
+                            soit renseignée. Vous pourrez la clôturer depuis le tableau ci-dessous.
+                        </p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">
+                            <i data-lucide="user-check" class="h-4 w-4" aria-hidden="true"></i>
+                            Affecter l'enseignant
+                        </button>
+                        <button type="button" class="btn btn-ghost"
+                                onclick="document.getElementById('create-panel').removeAttribute('open');">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    }
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="user-cog"></i></span>
+                <p class="te-title">Aucune affectation</p>
+                <p class="te-text">
+                    Les affectations relient un enseignant à un programme pour une période donnée.
+                </p>
+                @if (canCreate)
+                {
+                    <div class="te-actions">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="document.getElementById('create-panel').setAttribute('open',''); document.getElementById('create-panel').scrollIntoView({behavior:'smooth'});">
+                            <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                            Affecter un enseignant
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Enseignant</th>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Début</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model)
+                        {
+                            var nom = a.Enseignant?.User?.Nom;
+                            var prenom = a.Enseignant?.User?.Prenom;
+                            var nomComplet = $"{nom} {prenom}".Trim();
+                            var initiale = Initial(nom, prenom);
+
+                            <tr>
+                                <td>
+                                    @if (a.Enseignant?.User != null)
+                                    {
+                                        <div class="enseignant-cell">
+                                            <span class="ec-avatar" aria-hidden="true">@initiale</span>
+                                            <div class="ec-info">
+                                                <p class="ec-nom">@nomComplet</p>
+                                                @if (!string.IsNullOrWhiteSpace(a.Enseignant.User.Email))
+                                                {
+                                                    <p class="ec-email">@a.Enseignant.User.Email</p>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (a.Programme != null)
+                                    {
+                                        <div class="programme-cell">
+                                            <span class="pc-code">@a.Programme.Matiere?.Code</span>
+                                            <span class="pc-label">@a.Programme.Niveau?.Libelle</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="cell-mono">@a.DateDebut.ToString("dd MMM yyyy", ci)</span>
+                                </td>
+                                <td>
+                                    @if (a.DateFin == null)
+                                    {
+                                        <div class="affectation-status">
+                                            <span class="status-badge status-active">
+                                                <span class="dot" aria-hidden="true"></span>
+                                                Active
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="affectation-status">
+                                            <span class="status-badge status-inactive">
+                                                <span class="dot" aria-hidden="true"></span>
+                                                Clôturée
+                                            </span>
+                                            <span class="as-date">@a.DateFin.Value.ToString("dd MMM yyyy", ci)</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="cell-actions">
+                                    @if (a.DateFin == null)
+                                    {
+                                        <form asp-action="CloturerAffectation" method="post" class="closure-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <input type="hidden" name="programmeId" value="@a.ProgrammeId" />
+                                            <input type="date" name="dateFin" required
+                                                   aria-label="Date de fin de l'affectation" />
+                                            <button type="submit" title="Clôturer l'affectation">
+                                                <i data-lucide="x-circle" aria-hidden="true"></i>
+                                                Clôturer
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
 
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Enseignant</th><th class="border px-2 py-1">Programme</th><th class="border px-2 py-1">Début</th><th class="border px-2 py-1">Fin</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var a in Model)
-{
-    <tr>
-        <td class="border px-2 py-1">@a.Enseignant?.User?.Nom @a.Enseignant?.User?.Prenom</td>
-        <td class="border px-2 py-1">@a.Programme?.Niveau?.Libelle - @a.Programme?.Matiere?.Code</td>
-        <td class="border px-2 py-1">@a.DateDebut</td>
-        <td class="border px-2 py-1">@(a.DateFin?.ToString() ?? "Active")</td>
-        <td class="border px-2 py-1">
-            @if (a.DateFin == null)
-            {
-                <form asp-action="CloturerAffectation" method="post" class="flex gap-1 items-center">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@a.Id" />
-                    <input type="hidden" name="programmeId" value="@a.ProgrammeId" />
-                    <input type="date" name="dateFin" class="border rounded px-1 py-1" required />
-                    <button class="border rounded px-2 py-1" type="submit">Clôturer</button>
-                </form>
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-open si erreur POST
+            var hasError = document.querySelector('.create-panel-body .alert-error');
+            if (hasError) {
+                var panel = document.getElementById('create-panel');
+                if (panel) panel.setAttribute('open', '');
             }
-        </td>
-    </tr>
+
+            // Auto-set min=aujourd'hui sur les champs dateFin de clôture
+            var today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('.closure-inline input[type="date"]').forEach(function (inp) {
+                if (!inp.value) inp.min = today;
+            });
+        });
+    </script>
 }
-</tbody>
-</table>

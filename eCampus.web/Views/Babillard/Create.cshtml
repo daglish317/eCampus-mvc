@@ -1,21 +1,146 @@
 @{
     ViewData["Title"] = "Publier une annonce";
+    ViewData["Breadcrumb"] = "Publier une annonce";
 }
-<h1 class="text-2xl font-semibold mb-4">Publier une annonce</h1>
-<form asp-action="Create" method="post" class="max-w-2xl space-y-3 bg-white border rounded p-4">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="text-red-700"></div>
-    <div>
-        <label class="block font-medium">Titre</label>
-        <input name="titre" class="w-full border rounded px-3 py-2" required />
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Babillard
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Publier une annonce</h1>
+            <p>Partagez une information importante avec la communauté eCampus.</p>
+        </div>
     </div>
-    <div>
-        <label class="block font-medium">Contenu</label>
-        <textarea name="contenu" class="w-full border rounded px-3 py-2" rows="6" required></textarea>
+
+    <!-- Alerte non modifiable -->
+    <div class="info-banner" role="note" style="margin-bottom:1.5rem;">
+        <span class="ib-icon" aria-hidden="true"><i data-lucide="alert-triangle"></i></span>
+        <div>
+            <p class="ib-title">Annonce non modifiable après publication</p>
+            <p class="ib-text">
+                Une annonce publiée n'est pas modifiable directement.
+                Pour la corriger, vous devrez la supprimer puis en republier une nouvelle.
+            </p>
+        </div>
     </div>
-    <p class="text-sm text-slate-600">Une annonce publiée n'est pas modifiable directement. Pour corriger : supprimer puis republier.</p>
-    <div class="flex gap-2">
-        <button type="submit" class="rounded bg-slate-900 text-white px-4 py-2">Publier</button>
-        <a asp-action="Index" class="rounded border px-4 py-2">Annuler</a>
+
+    <!-- Carte formulaire -->
+    <div class="form-card form-card-wide">
+        <form asp-action="Create" method="post" class="form-stack">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-error" role="alert">
+                    <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <!-- Titre -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="titre">Titre</label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <input name="titre" id="titre" class="input"
+                       placeholder="ex. Réunion pédagogique — Vendredi 15h"
+                       required autofocus maxlength="200" />
+                <span class="form-help">Un titre clair et concis (max 200 caractères).</span>
+                <div class="char-counter" data-for="titre">
+                    <span class="cc-current">0</span> / 200 caractères
+                </div>
+            </div>
+
+            <!-- Contenu -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <label class="form-label" for="contenu">Contenu</label>
+                    <span class="label-hint">requis</span>
+                </div>
+                <textarea name="contenu" id="contenu" class="textarea"
+                          rows="8" required maxlength="5000"
+                          placeholder="Détaillez votre annonce : contexte, date, lieu, informations pratiques…"></textarea>
+                <span class="form-help">
+                    Le contenu préserve les retours à la ligne (max 5000 caractères).
+                </span>
+                <div class="char-counter" data-for="contenu">
+                    <span class="cc-current">0</span> / 5000 caractères
+                </div>
+            </div>
+
+            <!-- Aperçu (optionnel, mise à jour live) -->
+            <div class="form-group" style="margin-bottom:0;">
+                <div class="form-label-row">
+                    <span class="form-label">Aperçu</span>
+                    <span class="label-hint">live</span>
+                </div>
+                <div class="annonce-preview" id="annonce-preview">
+                    <p class="ap-label">Aperçu de l'annonce</p>
+                    <p class="ap-title" id="preview-title">—</p>
+                    <p class="ap-content" id="preview-content">Le contenu apparaîtra ici…</p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
+                    Publier l'annonce
+                </button>
+                <a class="btn btn-ghost" asp-action="Index">Annuler</a>
+            </div>
+        </form>
     </div>
-</form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Char counters
+            document.querySelectorAll('.char-counter').forEach(function (counter) {
+                var targetId = counter.getAttribute('data-for');
+                var input = document.getElementById(targetId);
+                if (!input) return;
+                var current = counter.querySelector('.cc-current');
+                var max = parseInt(input.getAttribute('maxlength') || '0', 10);
+
+                function update() {
+                    var len = input.value.length;
+                    if (current) current.textContent = len;
+                    counter.classList.remove('near-limit', 'over-limit');
+                    if (max > 0) {
+                        if (len > max * 0.9) counter.classList.add('over-limit');
+                        else if (len > max * 0.75) counter.classList.add('near-limit');
+                    }
+                }
+                input.addEventListener('input', update);
+                update();
+            });
+
+            // Preview live
+            var titleInput = document.getElementById('titre');
+            var contentInput = document.getElementById('contenu');
+            var previewTitle = document.getElementById('preview-title');
+            var previewContent = document.getElementById('preview-content');
+
+            if (titleInput && contentInput && previewTitle && previewContent) {
+                function updatePreview() {
+                    previewTitle.textContent = titleInput.value.trim() || '—';
+                    previewContent.textContent = contentInput.value.trim() || 'Le contenu apparaîtra ici…';
+                }
+                titleInput.addEventListener('input', updatePreview);
+                contentInput.addEventListener('input', updatePreview);
+                updatePreview();
+            }
+        });
+    </script>
+}

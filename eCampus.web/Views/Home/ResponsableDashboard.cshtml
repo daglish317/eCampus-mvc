@@ -1,153 +1,158 @@
 @{
     ViewData["Title"] = "Tableau de bord responsable pédagogique";
+    ViewData["Breadcrumb"] = "Tableau de bord";
+
+    var rawName = User.Identity?.Name ?? "Responsable";
+    var displayName = rawName.Contains('@') ? rawName.Split('@')[0] : rawName;
+    var initial = string.IsNullOrWhiteSpace(rawName) ? "R" : rawName.Trim().Substring(0, 1).ToUpperInvariant();
 }
 
-<!-- Header avec logo et bienvenue -->
-<div class="mb-8">
-    <div class="flex items-center gap-4 mb-4">
-        <div class="avatar h-16 w-16 text-2xl bg-purple-50 text-purple-600 border-2 border-purple-200">
-            @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "R")
+<div class="dash-shell">
+
+    <!-- ============================================================
+         EN-TÊTE
+         ============================================================ -->
+    <header class="dash-hero animate-in">
+        <div class="avatar-xl" aria-hidden="true">@initial</div>
+        <div class="min-w-0">
+            <h1 title="@rawName">Bonjour, @displayName</h1>
+            <p class="dash-subtitle">Bienvenue sur votre espace responsable pédagogique</p>
+            <span class="dash-role">
+                <i data-lucide="graduation-cap" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                Responsable pédagogique
+            </span>
         </div>
+    </header>
+
+    <!-- ============================================================
+         MODULES (actions rapides)
+         ============================================================ -->
+    <section aria-labelledby="modules-title">
+        <div class="section-block-header" style="margin-bottom:1rem;">
+            <h2 id="modules-title" class="heading-3">Mes modules</h2>
+        </div>
+
+        <div class="feature-grid">
+            <a class="feature animate-in animate-in-1" asp-controller="Academie" asp-action="Index"
+               aria-label="Ouvrir e-Académie">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="graduation-cap"></i>
+                </span>
+                <h3 class="feature-title">e-Académie</h3>
+                <p class="feature-desc">
+                    Structure académique, inscriptions, affectations et séances.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Classes</span>
+                    <span class="badge badge-cyan">Programmes</span>
+                </div>
+            </a>
+
+            <a class="feature animate-in animate-in-2" asp-controller="CahierTexte" asp-action="ValidationIndex"
+               aria-label="Ouvrir e-TextBook">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="book-open"></i>
+                </span>
+                <h3 class="feature-title">e-TextBook</h3>
+                <p class="feature-desc">
+                    Validation des cahiers et suivi des programmes de cours.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Validation</span>
+                    <span class="badge badge-cyan">Programmes</span>
+                </div>
+            </a>
+
+            <a class="feature animate-in animate-in-3" asp-controller="Presences" asp-action="Suivi"
+               aria-label="Ouvrir e-Présence">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="check-circle-2"></i>
+                </span>
+                <h3 class="feature-title">e-Présence</h3>
+                <p class="feature-desc">
+                    Corrections, statistiques, alertes et rapports de présence.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Suivi</span>
+                    <span class="badge badge-cyan">Rapports</span>
+                </div>
+            </a>
+
+            <a class="feature animate-in animate-in-4" asp-controller="Babillard" asp-action="Manage"
+               aria-label="Ouvrir e-Babillard">
+                <span class="feature-icon" aria-hidden="true">
+                    <i data-lucide="bell"></i>
+                </span>
+                <h3 class="feature-title">e-Babillard</h3>
+                <p class="feature-desc">
+                    Publier et gérer les annonces pour toute l'école.
+                </p>
+                <div class="feature-tags">
+                    <span class="badge badge-cyan">Annonces</span>
+                    <span class="badge badge-cyan">Événements</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         APERÇU GÉNÉRAL (stats)
+         ============================================================ -->
+    <section style="margin-top:2rem;" aria-labelledby="stats-title">
+        <div class="section-block-header" style="margin-bottom:1rem;">
+            <h2 id="stats-title" class="heading-3">Aperçu général</h2>
+        </div>
+
+        <div class="stat-grid">
+            <article class="stat-tile animate-in animate-in-1">
+                <div class="stat-body">
+                    <p class="stat-label">Classes actives</p>
+                    <p class="stat-value tnum">—</p>
+                    <p class="stat-hint">Année en cours</p>
+                </div>
+                <span class="stat-icon tone-cyan" aria-hidden="true"><i data-lucide="users"></i></span>
+            </article>
+
+            <article class="stat-tile animate-in animate-in-2">
+                <div class="stat-body">
+                    <p class="stat-label">Cahiers en attente</p>
+                    <p class="stat-value tnum">—</p>
+                    <p class="stat-hint">À valider</p>
+                </div>
+                <span class="stat-icon tone-accent" aria-hidden="true"><i data-lucide="book-open"></i></span>
+            </article>
+
+            <article class="stat-tile animate-in animate-in-3">
+                <div class="stat-body">
+                    <p class="stat-label">Taux de présence</p>
+                    <p class="stat-value tnum">—</p>
+                    <p class="stat-hint">Moyenne globale</p>
+                </div>
+                <span class="stat-icon tone-muted" aria-hidden="true"><i data-lucide="bar-chart-2"></i></span>
+            </article>
+
+            <article class="stat-tile animate-in animate-in-4">
+                <div class="stat-body">
+                    <p class="stat-label">Annonces actives</p>
+                    <p class="stat-value tnum">—</p>
+                    <p class="stat-hint">Publiées</p>
+                </div>
+                <span class="stat-icon tone-cyan" aria-hidden="true"><i data-lucide="megaphone"></i></span>
+            </article>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         INFO
+         ============================================================ -->
+    <aside class="info-banner animate-in animate-in-4" role="note" style="margin-top:2rem;">
+        <span class="ib-icon" aria-hidden="true"><i data-lucide="info"></i></span>
         <div>
-            <h1 class="page-title mb-1">Bonjour, @User.Identity?.Name</h1>
-            <p class="text-slate-600">Bienvenue sur votre espace responsable pédagogique</p>
-        </div>
-    </div>
-</div>
-
-<!-- Actions rapides -->
-<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-    <!-- e-Académie -->
-    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="Academie" asp-action="Index">
-        <div class="flex items-start justify-between mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors duration-150">
-                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                </svg>
-            </div>
-            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-        </div>
-        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-Académie</h2>
-        <p class="text-sm text-slate-600">Structure académique, inscriptions, affectations et séances</p>
-    </a>
-
-    <!-- e-TextBook -->
-    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="CahierTexte" asp-action="ValidationIndex">
-        <div class="flex items-start justify-between mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-indigo-50 flex items-center justify-center group-hover:bg-indigo-100 transition-colors duration-150">
-                <svg class="h-6 w-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-            </div>
-            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-        </div>
-        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-TextBook</h2>
-        <p class="text-sm text-slate-600">Validation des cahiers et suivi des programmes de cours</p>
-    </a>
-
-    <!-- e-Présence -->
-    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="Presences" asp-action="Suivi">
-        <div class="flex items-start justify-between mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-emerald-50 flex items-center justify-center group-hover:bg-emerald-100 transition-colors duration-150">
-                <svg class="h-6 w-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                </svg>
-            </div>
-            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-        </div>
-        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-Présence</h2>
-        <p class="text-sm text-slate-600">Corrections, statistiques, alertes et rapports de présence</p>
-    </a>
-
-    <!-- e-Babillard -->
-    <a class="card hover:shadow-md transition-all duration-150 hover:border-blue-200 group" asp-controller="Babillard" asp-action="Manage">
-        <div class="flex items-start justify-between mb-4">
-            <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-amber-50 flex items-center justify-center group-hover:bg-amber-100 transition-colors duration-150">
-                <svg class="h-6 w-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
-                </svg>
-            </div>
-            <svg class="h-5 w-5 text-slate-400 group-hover:text-blue-600 transition-colors duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-            </svg>
-        </div>
-        <h2 class="text-lg font-semibold text-slate-900 mb-2">e-Babillard</h2>
-        <p class="text-sm text-slate-600">Publier et gérer les annonces pour toute l'école</p>
-    </a>
-</div>
-
-<!-- Statistiques rapides -->
-<div class="mt-8">
-    <h2 class="section-title mb-4">Aperçu général</h2>
-    <div class="grid gap-4 md:grid-cols-4">
-        <div class="card bg-blue-50 border-blue-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-blue-700 font-medium mb-1">Classes actives</p>
-                    <p class="text-2xl font-bold text-blue-900">-</p>
-                </div>
-                <svg class="h-10 w-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
-            </div>
-        </div>
-
-        <div class="card bg-indigo-50 border-indigo-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-indigo-700 font-medium mb-1">Cahiers en attente</p>
-                    <p class="text-2xl font-bold text-indigo-900">-</p>
-                </div>
-                <svg class="h-10 w-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-            </div>
-        </div>
-
-        <div class="card bg-emerald-50 border-emerald-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-emerald-700 font-medium mb-1">Taux de présence</p>
-                    <p class="text-2xl font-bold text-emerald-900">-%</p>
-                </div>
-                <svg class="h-10 w-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                </svg>
-            </div>
-        </div>
-
-        <div class="card bg-amber-50 border-amber-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-amber-700 font-medium mb-1">Annonces actives</p>
-                    <p class="text-2xl font-bold text-amber-900">-</p>
-                </div>
-                <svg class="h-10 w-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
-                </svg>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Actions récentes -->
-<div class="mt-6 card bg-slate-50 border-slate-200">
-    <div class="flex items-start gap-3">
-        <svg class="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
-        <div class="flex-1">
-            <h3 class="font-semibold text-slate-900 mb-1">Centre de gestion pédagogique</h3>
-            <p class="text-sm text-slate-600">
-                Gérez toutes les activités académiques depuis cette interface centralisée. 
+            <p class="ib-title">Centre de gestion pédagogique</p>
+            <p class="ib-text">
+                Gérez toutes les activités académiques depuis cette interface centralisée.
                 Supervisez les enseignants, validez les contenus et suivez la progression des classes.
             </p>
         </div>
-    </div>
+    </aside>
 </div>

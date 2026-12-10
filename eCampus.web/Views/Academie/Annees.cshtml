@@ -1,20 +1,118 @@
 @model List<AnneeAcademique>
-@{ ViewData["Title"] = "Années académiques"; }
-<h1 class="text-xl font-semibold mb-3">Années académiques</h1>
-<p class="mb-3"><a class="rounded bg-slate-900 text-white px-3 py-2" asp-action="CreateAnnee">Nouvelle année</a></p>
-<table class="min-w-full border bg-white text-sm">
-<thead class="bg-slate-100"><tr><th class="border px-2 py-1">Libellé</th><th class="border px-2 py-1">Début</th><th class="border px-2 py-1">Fin</th><th class="border px-2 py-1">Active</th><th class="border px-2 py-1">Action</th></tr></thead>
-<tbody>
-@foreach (var a in Model){
-<tr>
-<td class="border px-2 py-1">@a.Libelle</td>
-<td class="border px-2 py-1">@a.DateDebut</td>
-<td class="border px-2 py-1">@a.DateFin</td>
-<td class="border px-2 py-1">@(a.EstActive?"Oui":"Non")</td>
-<td class="border px-2 py-1">
-@if(!a.EstActive){
-<form asp-action="ActiverAnnee" method="post" class="inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@a.Id"/><button class="border rounded px-2 py-1" type="submit">Activer</button></form>
+@{
+    ViewData["Title"] = "Années académiques";
+    ViewData["Breadcrumb"] = "Années académiques";
 }
-</td>
-</tr>}
-</tbody></table>
+
+<div class="dash-shell animate-in">
+
+    <!-- Lien retour -->
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        e-Académie
+    </a>
+
+    <!-- En-tête -->
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Années académiques</h1>
+            <p>
+                @if (Model.Count == 0)
+                {
+                    <text>Aucune année enregistrée pour le moment.</text>
+                }
+                else
+                {
+                    <text>@Model.Count année@(Model.Count > 1 ? "s" : "") au total · 
+                        @Model.Count(a => a.EstActive) active@(Model.Count(a => a.EstActive) > 1 ? "s" : "")</text>
+                }
+            </p>
+        </div>
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="CreateAnnee">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                Nouvelle année
+            </a>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        @if (Model.Count == 0)
+        {
+            <div class="table-empty">
+                <span class="te-icon" aria-hidden="true"><i data-lucide="calendar-off"></i></span>
+                <p class="te-title">Aucune année académique</p>
+                <p class="te-text">Commencez par créer votre première année académique.</p>
+                <a class="btn btn-primary btn-sm" asp-action="CreateAnnee">
+                    <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                    Créer une année
+                </a>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Libellé</th>
+                        <th scope="col">Début</th>
+                        <th scope="col">Fin</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col" class="cell-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong style="color:var(--ec-structure); font-weight:600;">@a.Libelle</strong>
+                            </td>
+                            <td class="cell-mono">
+                                @a.DateDebut.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                            </td>
+                            <td class="cell-mono">
+                                @a.DateFin.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                            </td>
+                            <td>
+                                @if (a.EstActive)
+                                {
+                                    <span class="status-badge status-active">
+                                        <span class="dot" aria-hidden="true"></span>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-inactive">
+                                        <span class="dot" aria-hidden="true"></span>
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+                            <td class="cell-actions">
+                                @if (!a.EstActive)
+                                {
+                                    <form asp-action="ActiverAnnee" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@a.Id" />
+                                        <button class="btn-table btn-table-accent" type="submit"
+                                                aria-label="Activer l'année @a.Libelle">
+                                            <i data-lucide="check" aria-hidden="true"></i>
+                                            Activer
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.75rem;">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
