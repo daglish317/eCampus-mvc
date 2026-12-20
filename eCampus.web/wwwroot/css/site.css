@@ -5820,3 +5820,212 @@ body.dark, body[data-theme="dark"] { background-color: var(--ec-bg); color: var(
 /* Dark */
 .dark .annonce-preview { background: #0E4046; border-color: var(--ec-border-hover); }
 .dark .annonce-preview .ap-title { color: var(--ec-text); }
+
+
+/* ==========================================================================
+   ADMIN USERS — Filtres (remarque 2 + 3)
+   --------------------------------------------------------------------------
+   Groupe de filtres par rôle + formulaire de recherche.
+   Utilisé dans Views/AdminUsers/Index.cshtml.
+   ========================================================================== */
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.875rem 1rem;
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+}
+
+/* Groupe de boutons de rôle */
+.filter-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Formulaire de recherche */
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 16rem;
+  min-width: 12rem;
+  max-width: 24rem;
+}
+
+.filter-input {
+  flex: 1;
+  min-height: 36px;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  background-color: var(--ec-white);
+  color: var(--ec-text);
+  font-family: var(--ec-font-body);
+  font-size: 0.875rem;
+  transition: border-color var(--ec-transition), box-shadow var(--ec-transition);
+}
+.filter-input::placeholder {
+  color: var(--ec-text-muted);
+  opacity: 1;
+}
+.filter-input:focus {
+  outline: none;
+  border-color: var(--ec-accent);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+/* Bouton de réinitialisation (croix) */
+.filter-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ec-radius);
+  border: 1px solid var(--ec-border);
+  background: transparent;
+  color: var(--ec-text-muted);
+  text-decoration: none;
+  transition: var(--ec-transition);
+  flex-shrink: 0;
+}
+.filter-reset:hover {
+  background: var(--ec-bg);
+  border-color: var(--ec-border-hover);
+  color: var(--ec-structure);
+}
+.filter-reset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+}
+
+/* Dark mode */
+.dark .filter-group {
+  background: var(--ec-surface);
+  border-color: var(--ec-border);
+}
+.dark .filter-input {
+  background-color: #0E4046;
+  border-color: var(--ec-border);
+  color: var(--ec-text);
+}
+.dark .filter-input:focus {
+  border-color: var(--ec-accent);
+}
+.dark .filter-reset {
+  border-color: var(--ec-border);
+  color: var(--ec-text-muted);
+}
+.dark .filter-reset:hover {
+  background: #0E4046;
+  color: var(--ec-text);
+}
+
+
+/* ==========================================================================
+   ADMIN USERS — Sélecteur de rôle (page ChooseRole)
+   --------------------------------------------------------------------------
+   Cartes cliquables pour choisir le rôle d'un nouveau compte.
+   Utilisé dans Views/AdminUsers/ChooseRole.cshtml.
+   ========================================================================== */
+.role-picker {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.875rem;
+  max-width: 42rem;
+}
+@media (min-width: 640px) {
+  .role-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.role-card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  text-decoration: none;
+  color: inherit;
+  transition: var(--ec-transition);
+  box-shadow: 0 1px 2px rgba(10, 37, 40, 0.04);
+}
+.role-card:hover {
+  border-color: var(--ec-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(10, 37, 40, 0.12);
+}
+.role-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);
+}
+
+/* Icône du rôle */
+.role-card .rc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--ec-radius);
+  background: var(--ec-accent-cyan-soft);
+  color: var(--ec-accent-cyan);
+  flex-shrink: 0;
+  transition: transform var(--ec-dur) var(--ec-ease-out);
+}
+.role-card:hover .rc-icon { transform: scale(1.05); }
+.role-card .rc-icon svg { width: 1.375rem; height: 1.375rem; }
+
+/* Corps : titre + description */
+.role-card .rc-body {
+  flex: 1;
+  min-width: 0;
+}
+.role-card .rc-title {
+  font-family: var(--ec-font-titles);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--ec-structure);
+  margin: 0 0 0.25rem 0;
+  letter-spacing: -0.01em;
+}
+.role-card .rc-desc {
+  font-size: 0.8125rem;
+  color: var(--ec-text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Chevron à droite */
+.role-card .rc-chevron {
+  flex-shrink: 0;
+  color: var(--ec-text-muted);
+  transition: color var(--ec-transition), transform var(--ec-transition);
+}
+.role-card:hover .rc-chevron {
+  color: var(--ec-accent);
+  transform: translateX(2px);
+}
+.role-card .rc-chevron svg { width: 1.125rem; height: 1.125rem; }
+
+/* Dark mode */
+.dark .role-card {
+  background: var(--ec-surface);
+  border-color: var(--ec-border);
+}
+.dark .role-card:hover {
+  border-color: var(--ec-accent);
+}
+.dark .role-card .rc-title { color: var(--ec-text); }
+.dark .role-card .rc-icon {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7DD3FC;
+}

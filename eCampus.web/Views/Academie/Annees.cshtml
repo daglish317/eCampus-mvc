@@ -92,22 +92,26 @@
                                 }
                             </td>
                             <td class="cell-actions">
-                                @if (!a.EstActive)
-                                {
-                                    <form asp-action="ActiverAnnee" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@a.Id" />
-                                        <button class="btn-table btn-table-accent" type="submit"
-                                                aria-label="Activer l'année @a.Libelle">
-                                            <i data-lucide="check" aria-hidden="true"></i>
-                                            Activer
-                                        </button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <span class="text-muted" style="font-size:0.75rem;">—</span>
-                                }
+                                <div class="cell-actions-group">
+                                    <a class="btn-table btn-table-accent"
+                                       asp-action="EditAnnee" asp-route-id="@a.Id"
+                                       aria-label="Modifier l'année @a.Libelle">
+                                        <i data-lucide="pencil" aria-hidden="true"></i>
+                                        Modifier
+                                    </a>
+                                    @if (!a.EstActive)
+                                    {
+                                        <form asp-action="ActiverAnnee" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <button class="btn-table btn-table-accent" type="submit"
+                                                    aria-label="Activer l'année @a.Libelle">
+                                                <i data-lucide="check" aria-hidden="true"></i>
+                                                Activer
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
                             </td>
                         </tr>
                     }

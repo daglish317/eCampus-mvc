@@ -7,13 +7,11 @@
 
 <div class="dash-shell animate-in">
 
-    <!-- Lien retour -->
     <a class="back-link" asp-action="Index">
         <i data-lucide="arrow-left" aria-hidden="true"></i>
         e-Académie
     </a>
 
-    <!-- En-tête -->
     <div class="page-head">
         <div class="page-head-left">
             <h1>Matières</h1>
@@ -36,7 +34,6 @@
         </div>
     </div>
 
-    <!-- Tableau -->
     <div class="table-container">
         @if (Model.Count == 0)
         {
@@ -62,6 +59,7 @@
                     <tr>
                         <th scope="col" style="width:8rem;">Code</th>
                         <th scope="col">Libellé</th>
+                        <th scope="col" class="cell-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,6 +72,16 @@
                             <td>
                                 <div class="matiere-cell">
                                     <span class="mc-label">@m.Libelle</span>
+                                </div>
+                            </td>
+                            <td class="cell-actions">
+                                <div class="cell-actions-group">
+                                    <a class="btn-table btn-table-accent"
+                                       asp-action="EditMatiere" asp-route-id="@m.Id"
+                                       aria-label="Modifier la matière @m.Libelle">
+                                        <i data-lucide="pencil" aria-hidden="true"></i>
+                                        Modifier
+                                    </a>
                                 </div>
                             </td>
                         </tr>

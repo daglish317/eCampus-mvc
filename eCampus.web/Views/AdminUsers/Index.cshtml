@@ -30,6 +30,13 @@
                 (!string.IsNullOrWhiteSpace(nom) ? nom.Trim()[0] : '?');
         return n.ToString().ToUpperInvariant();
     }
+
+    // Remarque 2 : helper pour surligner le bouton de filtre actif
+    var currentRole = (string?)ViewData["CurrentRole"] ?? "";
+    string RoleButtonCss(string r) => currentRole == r ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm";
+
+    // Remarque 3 : valeur courante de la recherche
+    var currentSearch = (string?)ViewData["CurrentSearch"] ?? "";
 }
 
 <div class="dash-shell animate-in">
@@ -49,24 +56,61 @@
                 }
             </p>
         </div>
-        <div class="page-head-actions create-menu">
-            <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-role="@AppRoles.Enseignant">
+        <div class="page-head-actions">
+            <a class="btn btn-primary btn-sm" asp-action="ChooseRole">
                 <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                Créer un compte
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         FILTRE : RÔLES + RECHERCHE
+         ============================================================ -->
+    <div class="filter-group">
+        <div class="filter-roles">
+            <a class="@RoleButtonCss("")" asp-action="Index" asp-route-search="@currentSearch">
+                Tous
+            </a>
+            <a class="@RoleButtonCss(AppRoles.Enseignant)"
+               asp-action="Index" asp-route-role="@AppRoles.Enseignant" asp-route-search="@currentSearch">
+                <i data-lucide="user" class="h-4 w-4" aria-hidden="true"></i>
                 Enseignant
             </a>
-            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.ResponsablePedagogique">
+            <a class="@RoleButtonCss(AppRoles.ResponsablePedagogique)"
+               asp-action="Index" asp-route-role="@AppRoles.ResponsablePedagogique" asp-route-search="@currentSearch">
                 <i data-lucide="shield" class="h-4 w-4" aria-hidden="true"></i>
                 Responsable
             </a>
-            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.Etudiant">
+            <a class="@RoleButtonCss(AppRoles.Etudiant)"
+               asp-action="Index" asp-route-role="@AppRoles.Etudiant" asp-route-search="@currentSearch">
                 <i data-lucide="graduation-cap" class="h-4 w-4" aria-hidden="true"></i>
                 Étudiant
             </a>
-            <a class="btn btn-ghost btn-sm" asp-action="Create" asp-route-role="@AppRoles.AdminSysteme">
+            <a class="@RoleButtonCss(AppRoles.AdminSysteme)"
+               asp-action="Index" asp-route-role="@AppRoles.AdminSysteme" asp-route-search="@currentSearch">
                 <i data-lucide="settings" class="h-4 w-4" aria-hidden="true"></i>
                 Admin
             </a>
         </div>
+
+        <form method="get" asp-action="Index" class="filter-search">
+            @if (!string.IsNullOrWhiteSpace(currentRole))
+            {
+                <input type="hidden" name="role" value="@currentRole" />
+            }
+            <input type="search" name="search" class="filter-input"
+                   placeholder="Nom, prénom ou email…" value="@currentSearch" />
+            <button type="submit" class="btn btn-primary btn-sm" aria-label="Rechercher">
+                <i data-lucide="search" class="h-4 w-4" aria-hidden="true"></i>
+            </button>
+            @if (!string.IsNullOrWhiteSpace(currentSearch) || !string.IsNullOrWhiteSpace(currentRole))
+            {
+                <a class="filter-reset" asp-action="Index" aria-label="Réinitialiser les filtres">
+                    <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                </a>
+            }
+        </form>
     </div>
 
     <!-- ============================================================
@@ -78,8 +122,17 @@
             <div class="table-empty">
                 <span class="te-icon" aria-hidden="true"><i data-lucide="users"></i></span>
                 <p class="te-title">Aucun compte utilisateur</p>
-                <p class="te-text">Commencez par créer votre premier compte.</p>
-                <a class="btn btn-primary btn-sm" asp-action="Create">
+                <p class="te-text">
+                    @if (!string.IsNullOrWhiteSpace(currentSearch) || !string.IsNullOrWhiteSpace(currentRole))
+                    {
+                        <text>Aucun résultat pour ce filtre.</text>
+                    }
+                    else
+                    {
+                        <text>Commencez par créer votre premier compte.</text>
+                    }
+                </p>
+                <a class="btn btn-primary btn-sm" asp-action="ChooseRole">
                     <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
                     Créer un compte
                 </a>

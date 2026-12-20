@@ -7,13 +7,11 @@
 
 <div class="dash-shell animate-in">
 
-    <!-- Lien retour -->
     <a class="back-link" asp-action="Index">
         <i data-lucide="arrow-left" aria-hidden="true"></i>
         e-Académie
     </a>
 
-    <!-- En-tête -->
     <div class="page-head">
         <div class="page-head-left">
             <h1>Niveaux</h1>
@@ -36,7 +34,6 @@
         </div>
     </div>
 
-    <!-- Tableau -->
     <div class="table-container">
         @if (Model.Count == 0)
         {
@@ -62,6 +59,7 @@
                     <tr>
                         <th scope="col" style="width:4rem;">#</th>
                         <th scope="col">Libellé</th>
+                        <th scope="col" class="cell-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -77,6 +75,16 @@
                             <td>
                                 <div class="level-cell">
                                     <span class="lc-label">@n.Libelle</span>
+                                </div>
+                            </td>
+                            <td class="cell-actions">
+                                <div class="cell-actions-group">
+                                    <a class="btn-table btn-table-accent"
+                                       asp-action="EditNiveau" asp-route-id="@n.Id"
+                                       aria-label="Modifier le niveau @n.Libelle">
+                                        <i data-lucide="pencil" aria-hidden="true"></i>
+                                        Modifier
+                                    </a>
                                 </div>
                             </td>
                         </tr>

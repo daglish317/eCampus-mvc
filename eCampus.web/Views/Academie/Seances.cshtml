@@ -15,6 +15,20 @@
 
     var ci = new System.Globalization.CultureInfo("fr-FR");
 
+    // Bornes min/max pour la date de séance : période du programme hebdo sélectionné
+    // (si aucun sélectionné, on prend la plus large fenêtre parmi tous les hebdos)
+    DateOnly? dateMin = null, dateMax = null;
+    if (selectedHebdo.HasValue)
+    {
+        var h = hebdos.FirstOrDefault(x => x.Id == selectedHebdo.Value);
+        if (h != null) { dateMin = h.SemaineDebut; dateMax = h.SemaineFin; }
+    }
+    else if (hebdos.Count > 0)
+    {
+        dateMin = hebdos.Min(h => h.SemaineDebut);
+        dateMax = hebdos.Max(h => h.SemaineFin);
+    }
+
     string Initial(string? nom, string? prenom)
     {
         var n = !string.IsNullOrWhiteSpace(prenom) ? prenom!.Trim()[0] :
@@ -139,9 +153,23 @@
                                     <option value="">— Choisir un programme hebdo —</option>
                                     @foreach (var h in hebdos)
                                     {
-                                        <option value="@h.Id">
-                                            @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
-                                        </option>
+                                        if (selectedHebdo == h.Id)
+                                        {
+                                            <option value="@h.Id"
+                                                    data-debut="@h.SemaineDebut.ToString("yyyy-MM-dd")"
+                                                    data-fin="@h.SemaineFin.ToString("yyyy-MM-dd")"
+                                                    selected>
+                                                @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
+                                            </option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@h.Id"
+                                                    data-debut="@h.SemaineDebut.ToString("yyyy-MM-dd")"
+                                                    data-fin="@h.SemaineFin.ToString("yyyy-MM-dd")">
+                                                @h.Programme?.Niveau?.Libelle — @h.Programme?.Matiere?.Code (@h.SemaineDebut.ToString("dd MMM", ci))
+                                            </option>
+                                        }
                                     }
                                 </select>
                             </div>
@@ -170,7 +198,15 @@
                                 <label class="form-label" for="create-date">Date de la séance</label>
                                 <span class="label-hint">requis</span>
                             </div>
-                            <input type="date" name="dateSeance" id="create-date" class="input" required />
+                            <input type="date" name="dateSeance" id="create-date" class="input" required
+                                   min="@(dateMin?.ToString("yyyy-MM-dd"))"
+                                   max="@(dateMax?.ToString("yyyy-MM-dd"))" />
+                            @if (dateMin.HasValue && dateMax.HasValue)
+                            {
+                                <span class="form-help">
+                                    Période autorisée : @dateMin.Value.ToString("dd MMM yyyy", ci) → @dateMax.Value.ToString("dd MMM yyyy", ci)
+                                </span>
+                            }
                         </div>
 
                         <!-- Salle -->
@@ -388,7 +424,9 @@
                 if (panel) panel.setAttribute('open', '');
             }
 
-            // Hint durée horaire
+            // =====================================================
+            // Hint durée horaire + cohérence heure début / fin
+            // =====================================================
             var hd = document.getElementById('create-heure-debut');
             var hf = document.getElementById('create-heure-fin');
             var hint = document.getElementById('horaire-hint');
@@ -396,6 +434,11 @@
 
             if (hd && hf && hint && hintText) {
                 function updateHoraire() {
+                    // Si l'heure de fin est antérieure à l'heure de début, on la vide
+                    // pour éviter que le navigateur efface silencieusement la valeur.
+                    if (hd.value && hf.value && hf.value <= hd.value) {
+                        hf.value = '';
+                    }
                     if (hd.value) hf.min = hd.value;
                     if (hd.value && hf.value) {
                         var [h1, m1] = hd.value.split(':').map(Number);
@@ -416,6 +459,34 @@
                 hd.addEventListener('change', updateHoraire);
                 hf.addEventListener('change', updateHoraire);
                 updateHoraire();
+            }
+
+            // =====================================================
+            // Cohérence date de séance / période du programme hebdo
+            // =====================================================
+            var hebdoSelect = document.getElementById('create-hebdo');
+            var dateInput = document.getElementById('create-date');
+
+            if (hebdoSelect && dateInput) {
+                function updateDateBounds() {
+                    var opt = hebdoSelect.options[hebdoSelect.selectedIndex];
+                    if (!opt || !opt.dataset || !opt.dataset.debut || !opt.dataset.fin) {
+                        dateInput.removeAttribute('min');
+                        dateInput.removeAttribute('max');
+                        return;
+                    }
+                    dateInput.min = opt.dataset.debut;
+                    dateInput.max = opt.dataset.fin;
+
+                    // Si la date saisie est hors période, on la vide pour guider l'utilisateur
+                    if (dateInput.value) {
+                        if (dateInput.value < opt.dataset.debut || dateInput.value > opt.dataset.fin) {
+                            dateInput.value = '';
+                        }
+                    }
+                }
+                hebdoSelect.addEventListener('change', updateDateBounds);
+                updateDateBounds();
             }
         });
     </script>

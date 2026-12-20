@@ -2,6 +2,14 @@
 @{
     ViewData["Title"] = "Créer une année académique";
     ViewData["Breadcrumb"] = "Créer une année académique";
+
+    // Format yyyy-MM-dd attendu par <input type="date">
+    var dateDebutVal = Model.DateDebut == default
+        ? ""
+        : Model.DateDebut.ToString("yyyy-MM-dd");
+    var dateFinVal = Model.DateFin == default
+        ? ""
+        : Model.DateFin.ToString("yyyy-MM-dd");
 }
 
 <div class="dash-shell animate-in">
@@ -56,7 +64,8 @@
                         <label asp-for="DateDebut" class="form-label"></label>
                         <span class="label-hint">requis</span>
                     </div>
-                    <input asp-for="DateDebut" type="date" class="input" id="date-debut" />
+                    <input asp-for="DateDebut" type="date" class="input" id="date-debut"
+                           value="@dateDebutVal" />
                     <span asp-validation-for="DateDebut" class="form-error" role="alert"></span>
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
@@ -64,7 +73,8 @@
                         <label asp-for="DateFin" class="form-label"></label>
                         <span class="label-hint">requis</span>
                     </div>
-                    <input asp-for="DateFin" type="date" class="input" id="date-fin" />
+                    <input asp-for="DateFin" type="date" class="input" id="date-fin"
+                           value="@dateFinVal" />
                     <span asp-validation-for="DateFin" class="form-error" role="alert"></span>
                 </div>
             </div>
@@ -110,14 +120,19 @@
             if (!debut || !fin || !hint || !hintText) return;
 
             function updateRange() {
+                // Si la date de fin est antérieure à la date de début, on la vide
+                // pour éviter que le navigateur l'efface silencieusement.
+                if (debut.value && fin.value && fin.value < debut.value) {
+                    fin.value = '';
+                }
                 // Bloque le picker : la fin ne peut pas être avant le début
                 if (debut.value) {
                     fin.min = debut.value;
                 }
 
                 if (debut.value && fin.value) {
-                    var d1 = new Date(debut.value);
-                    var d2 = new Date(fin.value);
+                    var d1 = new Date(debut.value + 'T00:00:00');
+                    var d2 = new Date(fin.value + 'T00:00:00');
                     if (d2 >= d1) {
                         var months = (d2.getFullYear() - d1.getFullYear()) * 12
                                    + (d2.getMonth() - d1.getMonth());

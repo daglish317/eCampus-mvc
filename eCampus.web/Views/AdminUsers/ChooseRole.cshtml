@@ -1,0 +1,46 @@
+@using eCampus.web.Models
+@{
+    ViewData["Title"] = "Choisir un rôle";
+    ViewData["Breadcrumb"] = "Créer un compte";
+
+    var roles = new[]
+    {
+        (Role: AppRoles.Enseignant, Label: "Enseignant", Icon: "presentation",
+         Desc: "Peut gérer ses séances, faire l'appel et renseigner ses cahiers de texte."),
+        (Role: AppRoles.ResponsablePedagogique, Label: "Responsable pédagogique", Icon: "shield-check",
+         Desc: "Supervise les enseignants, valide les contenus et suit les présences."),
+        (Role: AppRoles.Etudiant, Label: "Étudiant", Icon: "graduation-cap",
+         Desc: "Consulte les cahiers validés, ses présences et les annonces du campus."),
+        (Role: AppRoles.AdminSysteme, Label: "Administrateur système", Icon: "settings",
+         Desc: "Accès complet à la gestion des comptes et à la configuration du système.")
+    };
+}
+
+<div class="dash-shell animate-in">
+
+    <a class="back-link" asp-action="Index">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Comptes utilisateurs
+    </a>
+
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Créer un compte</h1>
+            <p>Choisissez le rôle du compte à créer.</p>
+        </div>
+    </div>
+
+    <div class="role-picker">
+        @foreach (var r in roles)
+        {
+            <a class="role-card" asp-action="Create" asp-route-role="@r.Role">
+                <span class="rc-icon" aria-hidden="true"><i data-lucide="@r.Icon"></i></span>
+                <div class="rc-body">
+                    <p class="rc-title">@r.Label</p>
+                    <p class="rc-desc">@r.Desc</p>
+                </div>
+                <i class="rc-chevron" data-lucide="chevron-right" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
+</div>

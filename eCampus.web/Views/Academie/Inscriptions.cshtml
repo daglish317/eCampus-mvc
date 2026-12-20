@@ -7,10 +7,21 @@
     var classes   = (List<Classe>?)ViewBag.Classes ?? new List<Classe>();
     var etudiants = (List<Etudiant>?)ViewBag.Etudiants ?? new List<Etudiant>();
 
+    // Pour chaque étudiant, on récupère sa classe ACTUELLE (dernière inscription)
+    // On construit un dictionnaire etudiantId -> classeId à partir des inscriptions chargées
+    var classeParEtudiant = new Dictionary<int, int?>();
+    foreach (var e in etudiants)
+    {
+        var derniereInscription = Model
+            .Where(i => i.EtudiantId == e.Id)
+            .OrderByDescending(i => i.AnneeAcademique?.DateDebut ?? DateOnly.MinValue)
+            .FirstOrDefault();
+        classeParEtudiant[e.Id] = derniereInscription?.ClasseId;
+    }
+
     var total = Model.Count;
     var canCreate = etudiants.Count > 0 && classes.Count > 0 && annees.Count > 0;
 
-    // Année académique active (pré-sélection)
     var anneeActive = annees.FirstOrDefault(a => a.EstActive);
 
     string Initial(string? nom, string? prenom)
@@ -23,13 +34,11 @@
 
 <div class="dash-shell animate-in">
 
-    <!-- Lien retour -->
     <a class="back-link" asp-action="Index">
         <i data-lucide="arrow-left" aria-hidden="true"></i>
         e-Académie
     </a>
 
-    <!-- En-tête -->
     <div class="page-head">
         <div class="page-head-left">
             <h1>Inscriptions des étudiants</h1>
@@ -46,7 +55,6 @@
         </div>
     </div>
 
-    <!-- Panneau de création -->
     @if (!canCreate)
     {
         <div class="alert alert-warning" role="alert">
@@ -63,7 +71,7 @@
             <summary>
                 <span class="cp-icon" aria-hidden="true"><i data-lucide="user-plus"></i></span>
                 Inscrire un étudiant
-                <span class="cp-count">Étudiant + Classe + Année</span>
+                <span class="cp-count">Classe + Étudiant + Année</span>
             </summary>
             <div class="create-panel-body">
                 <form asp-action="Inscrire" method="post" class="form-stack">
@@ -78,26 +86,7 @@
                     }
 
                     <div class="create-grid">
-                        <!-- Étudiant -->
-                        <div class="form-group span-full">
-                            <div class="form-label-row">
-                                <label class="form-label" for="create-etudiant">Étudiant</label>
-                                <span class="label-hint">requis</span>
-                            </div>
-                            <div class="select-wrap">
-                                <select name="etudiantId" id="create-etudiant" class="select" required>
-                                    <option value="">— Choisir un étudiant —</option>
-                                    @foreach (var e in etudiants)
-                                    {
-                                        <option value="@e.Id">
-                                            @e.User?.Nom @e.User?.Prenom (@e.Matricule)
-                                        </option>
-                                    }
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Classe -->
+                        <!-- Classe (d'abord : détermine les étudiants disponibles) -->
                         <div class="form-group">
                             <div class="form-label-row">
                                 <label class="form-label" for="create-classe">Classe</label>
@@ -137,6 +126,30 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Étudiant (filtré par classe) -->
+                        <div class="form-group span-full">
+                            <div class="form-label-row">
+                                <label class="form-label" for="create-etudiant">Étudiant</label>
+                                <span class="label-hint">requis</span>
+                            </div>
+                            <div class="select-wrap">
+                                <select name="etudiantId" id="create-etudiant" class="select" required>
+                                    <option value="">— Choisir d'abord une classe —</option>
+                                    @foreach (var e in etudiants)
+                                    {
+                                        var classeId = classeParEtudiant.TryGetValue(e.Id, out var cid) ? cid : null;
+                                        <option value="@e.Id"
+                                                data-classe-id="@(classeId?.ToString() ?? "")">
+                                            @e.User?.Nom @e.User?.Prenom (@e.Matricule)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <span class="form-help" id="etudiant-help">
+                                La liste est filtrée selon la classe sélectionnée.
+                            </span>
+                        </div>
                     </div>
 
                     <div class="form-actions">
@@ -154,7 +167,6 @@
         </details>
     }
 
-    <!-- Tableau -->
     <div class="table-container">
         @if (Model.Count == 0)
         {
@@ -260,11 +272,55 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             // Auto-open si erreur POST
             var hasError = document.querySelector('.create-panel-body .alert-error');
             if (hasError) {
                 var panel = document.getElementById('create-panel');
                 if (panel) panel.setAttribute('open', '');
+            }
+
+            // =====================================================
+            // Filtre des étudiants par classe (remarque 4)
+            // =====================================================
+            var classeSelect = document.getElementById('create-classe');
+            var etudiantSelect = document.getElementById('create-etudiant');
+            var helpText = document.getElementById('etudiant-help');
+
+            if (classeSelect && etudiantSelect) {
+                function filterEtudiants() {
+                    var classeId = classeSelect.value;
+                    var options = etudiantSelect.options;
+                    var visibleCount = 0;
+
+                    for (var i = 0; i < options.length; i++) {
+                        var opt = options[i];
+                        if (opt.value === "") continue; // garde l'option par défaut
+
+                        var optClasse = opt.dataset.classeId || "";
+                        var show = (classeId === "" || optClasse === classeId);
+                        opt.style.display = show ? "" : "none";
+                        opt.disabled = !show;
+                        if (show) visibleCount++;
+                    }
+
+                    // Réinitialiser la sélection
+                    etudiantSelect.value = "";
+
+                    // Mettre à jour le texte d'aide
+                    if (helpText) {
+                        if (classeId === "") {
+                            helpText.textContent = "La liste est filtrée selon la classe sélectionnée.";
+                        } else if (visibleCount === 0) {
+                            helpText.textContent = "Aucun étudiant trouvé pour cette classe.";
+                        } else {
+                            helpText.textContent = visibleCount + " étudiant" + (visibleCount > 1 ? "s" : "") + " disponible" + (visibleCount > 1 ? "s" : "") + " dans cette classe.";
+                        }
+                    }
+                }
+
+                classeSelect.addEventListener('change', filterEtudiants);
+                filterEtudiants();
             }
         });
     </script>

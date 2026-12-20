@@ -17,17 +17,54 @@ public class AdminUsersController : Controller
         _accounts = accounts;
     }
 
+    // Remarque 2 + 3 : Index accepte role et search
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? role, string? search)
     {
         var users = await _accounts.GetAllUsersAsync();
+
+        // Filtrage par rôle
+        if (!string.IsNullOrWhiteSpace(role) && AppRoles.All.Contains(role))
+        {
+            users = users.Where(u => u.Roles.Contains(role)).ToList();
+            ViewData["CurrentRole"] = role;
+        }
+        else
+        {
+            ViewData["CurrentRole"] = null;
+        }
+
+        // Filtrage texte (nom, prénom, email)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            users = users.Where(u =>
+                u.Nom.ToLowerInvariant().Contains(term) ||
+                u.Prenom.ToLowerInvariant().Contains(term) ||
+                u.Email.ToLowerInvariant().Contains(term) ||
+                ($"{u.Prenom} {u.Nom}").ToLowerInvariant().Contains(term)
+            ).ToList();
+            ViewData["CurrentSearch"] = search;
+        }
+        else
+        {
+            ViewData["CurrentSearch"] = null;
+        }
+
         return View(users);
     }
 
+    // Remarque 1 : page de sélection de rôle
     [HttpGet]
-    public IActionResult Create(string role)
+    public IActionResult ChooseRole() => View();
+
+    // Remarque 1 : Create sécurisé (redirige vers Index si rôle manquant/invalide)
+    [HttpGet]
+    public IActionResult Create(string? role)
     {
-        if (!AppRoles.All.Contains(role)) return BadRequest("Rôle invalide.");
+        if (!AppRoles.All.Contains(role))
+            return RedirectToAction(nameof(ChooseRole)); // au lieu de TempData["Error"] + Index
+
         ViewData["Role"] = role;
         return View(new CreateUserVm());
     }

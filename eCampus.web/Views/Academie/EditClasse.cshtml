@@ -1,0 +1,100 @@
+@model Classe
+@{
+    ViewData["Title"] = "Modifier une classe";
+    ViewData["Breadcrumb"] = "Modifier une classe";
+    var niveaux = (List<Niveau>)ViewBag.Niveaux;
+}
+
+<div class="dash-shell animate-in">
+
+    <a class="back-link" asp-action="Classes">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Classes
+    </a>
+
+    <div class="page-head">
+        <div class="page-head-left">
+            <h1>Modifier une classe</h1>
+            <p>Mettez à jour les informations de la classe <strong>@Model.Libelle</strong>.</p>
+        </div>
+    </div>
+
+    @if (niveaux == null || niveaux.Count == 0)
+    {
+        <div class="alert alert-warning" role="alert" style="max-width:36rem;">
+            <i data-lucide="alert-triangle" class="icon h-5 w-5" aria-hidden="true"></i>
+            <div>
+                <strong>Aucun niveau disponible.</strong>
+                Vous devez d'abord créer un niveau avant de pouvoir modifier une classe.
+                <div style="margin-top:0.625rem;">
+                    <a class="btn btn-primary btn-sm" asp-action="CreateNiveau">
+                        <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                        Créer un niveau
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="form-card">
+            <form asp-action="EditClasse" asp-route-id="@Model.Id" method="post" class="form-stack">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-error" role="alert">
+                        <i data-lucide="alert-circle" class="icon h-5 w-5" aria-hidden="true"></i>
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                }
+
+                <!-- Niveau -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="niveauId">Niveau</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <div class="select-wrap">
+                        <select name="NiveauId" id="niveauId" class="select" required>
+                            @foreach (var n in niveaux)
+                            {
+                                if (Model.NiveauId == n.Id)
+                                {
+                                    <option value="@n.Id" selected>@n.Libelle</option>
+                                }
+                                else
+                                {
+                                    <option value="@n.Id">@n.Libelle</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <span class="form-help">Le niveau auquel cette classe appartient.</span>
+                </div>
+
+                <!-- Libellé -->
+                <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-label-row">
+                        <label class="form-label" for="libelle">Libellé</label>
+                        <span class="label-hint">requis</span>
+                    </div>
+                    <input name="Libelle" id="libelle" class="input"
+                           value="@Model.Libelle"
+                           placeholder="ex. 6ème A, Terminale C, L1 Informatique"
+                           required autofocus maxlength="50" />
+                    <span class="form-help">Le nom affiché de la classe dans toute l'application.</span>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                        Enregistrer les modifications
+                    </button>
+                    <a class="btn btn-ghost" asp-action="Classes">Annuler</a>
+                </div>
+            </form>
+        </div>
+    }
+</div>

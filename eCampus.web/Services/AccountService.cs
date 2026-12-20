@@ -110,7 +110,6 @@ public class AccountService : IAccountService
             return new ServiceResult(false, "Le mot de passe initial est obligatoire.");
 
         var email = vm.Email.Trim();
-        var normalized = _userManager.NormalizeEmail(email);
         var existing = await _userManager.FindByEmailAsync(email);
         if (existing != null)
             return new ServiceResult(false, "Un compte avec cet email existe déjà.");
@@ -170,12 +169,20 @@ public class AccountService : IAccountService
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            _logger.LogInformation("Compte créé par admin {AdminId} pour utilisateur {UserIdMasked} rôle {Role}", MaskId(adminUserId), MaskId(user.Id), role);
+            _logger.LogInformation("Compte créé par admin {AdminId} pour utilisateur {UserIdMasked} rôle {Role}",
+                MaskId(adminUserId), MaskId(user.Id), role);
 
             // Notification après validation transaction ; échec ne détruit pas le compte
-            var notif = await _notification.SendAccountCreatedAsync(user.Email!, $"{user.Prenom} {user.Nom}", role, vm.TempPassword);
+            // Remarque 4 : on ne remonte plus l'erreur SMTP à l'utilisateur, on la loggue seulement.
+            var notif = await _notification.SendAccountCreatedAsync(
+                user.Email!, $"{user.Prenom} {user.Nom}", role, vm.TempPassword);
+
             if (!notif.Sent)
-                return new ServiceResult(true, null, $"Compte créé, mais notification non envoyée : {notif.Message}");
+            {
+                _logger.LogWarning(
+                    "Compte créé mais notification non envoyée pour {UserIdMasked} (rôle {Role}) : {Message}",
+                    MaskId(user.Id), role, notif.Message);
+            }
 
             return new ServiceResult(true);
         }
@@ -193,6 +200,7 @@ public class AccountService : IAccountService
         if (target == null) return new ServiceResult(false, "Compte introuvable.");
 
         var targetRoles = await _userManager.GetRolesAsync(target);
+
         // Contrôle du rôle administrateur dans le service
         var isAdminCaller = await IsAdminAsync(adminUserId);
         if (!isAdminCaller) return new ServiceResult(false, "Action réservée à l'administrateur système.");
@@ -227,7 +235,8 @@ public class AccountService : IAccountService
         if (!update.Succeeded)
             return new ServiceResult(false, string.Join(" | ", update.Errors.Select(e => e.Description)));
 
-        _logger.LogInformation("Compte {TargetIdMasked} {Action} par admin {AdminIdMasked}", MaskId(targetUserId), activate ? "réactivé" : "désactivé", MaskId(adminUserId));
+        _logger.LogInformation("Compte {TargetIdMasked} {Action} par admin {AdminIdMasked}",
+            MaskId(targetUserId), activate ? "réactivé" : "désactivé", MaskId(adminUserId));
         return new ServiceResult(true);
     }
 
